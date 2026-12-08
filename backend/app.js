@@ -35,11 +35,11 @@ const API_VERSION = 'v1';
 // edge -> Render internal); trust them so req.ip is the real client IP
 app.set('trust proxy', 3);
 
-// Public website (glosy.gr) shares this server with the API (api.glosy.gr)
-const WEBSITE_HOST = 'glosy.gr';
+// Public website (glosy.org) shares this server with the API (api.glosy.gr)
+const WEBSITE_HOST = 'glosy.org';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Redirect www.glosy.gr to the bare domain
+// Redirect www.glosy.org to the bare domain
 app.use((req, res, next) => {
   if (req.hostname === `www.${WEBSITE_HOST}`) {
     return res.redirect(301, `https://${WEBSITE_HOST}${req.originalUrl}`);
