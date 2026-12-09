@@ -2,7 +2,7 @@
 
 <img src="https://github.com/Matin-Marzie/Glosy/releases/download/media/cat.gif" alt="The Glosy cat mascot wagging its tail" width="180">
 
-[Glosy.org](https://glosy.org)
+[https://glosy.org](https://glosy.org)
 
 ### Developing a Mobile-Assisted Language Learning Application Utilizing Short-Form Video Reels and Hypercasual Games
 
