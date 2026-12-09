@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -71,23 +71,54 @@ export default function ExtraWordsPopup({
         return [...extraWords].reverse().flatMap((word) => getWordsByWrittenForm(word));
     }, [extraWords, getWordsByWrittenForm]);
 
+    // The running coin flights, and whether the current collect's reward has
+    // been handed out - so it is granted exactly once, whether the flights
+    // finish or the popup is closed mid-flight.
+    const runningAnims = useRef([]);
+    const collectDone = useRef(true);
+
+    const resetCoins = useCallback(() => {
+        coinAnims.forEach((coin) => {
+            coin.translateX.setValue(0);
+            coin.translateY.setValue(0);
+            coin.opacity.setValue(0);
+        });
+    }, [coinAnims]);
+
+    const finishCollect = useCallback(() => {
+        if (collectDone.current) return;
+        collectDone.current = true;
+        runningAnims.current = [];
+        onCollect?.();
+        setCollecting(false);
+    }, [onCollect]);
+
+    // Closing the popup unmounts the coins and interrupts their flights
+    // (finished: false), which used to leave them frozen mid-air, the Collect
+    // button disabled and the reward unpaid. Stop the flights, put every coin
+    // back at the chip, invisible, and still pay out the collect the user
+    // already pressed.
+    useEffect(() => {
+        if (visible || collectDone.current) return;
+        runningAnims.current.forEach((anim) => anim.stop());
+        resetCoins();
+        finishCollect();
+    }, [visible, resetCoins, finishCollect]);
+
     const canCollect = progress >= batchSize && !collecting;
     const fillPercent = Math.min(100, (progress / batchSize) * 100);
 
     const handleCollectPress = () => {
         if (!canCollect) return;
         setCollecting(true);
+        collectDone.current = false;
 
         // Unlike FinishScreen (which resets these in a useEffect keyed off
         // the modal re-opening), this popup can stay mounted across several
         // collects in a row - reset each coin back to the origin before
         // every flight, or a repeat collect would animate from wherever the
         // previous flight left off instead of from the reward chip again.
-        coinAnims.forEach((coin) => {
-            coin.translateX.setValue(0);
-            coin.translateY.setValue(0);
-            coin.opacity.setValue(0);
-        });
+        resetCoins();
 
         // Coins fly from the reward chip toward the header coin counter -
         // same animation shape as FinishScreen's level-complete Collect.
@@ -144,15 +175,16 @@ export default function ExtraWordsPopup({
 
         let finishedCoins = 0;
         const totalCoins = anims.length;
+        runningAnims.current = anims;
 
         anims.forEach((anim) => {
             anim.start(({ finished }) => {
+                // Interrupted (popup closed) - the close effect cleans up
                 if (!finished) return;
                 vibrate(20, { type: 'animation', game: 'wordOfWonders' });
                 finishedCoins += 1;
                 if (finishedCoins === totalCoins) {
-                    onCollect?.();
-                    setCollecting(false);
+                    finishCollect();
                 }
             });
         });
