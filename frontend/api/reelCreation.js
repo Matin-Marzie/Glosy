@@ -3,15 +3,51 @@ import reelsClient from './reelsClient.js';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 
-const uploadToCdn = async (asset, presigned, contentType) => {
+// `label` ('video' / 'thumbnail') names the file in any error, so a failed
+// publish says which of the two uploads broke.
+const uploadToCdn = async (asset, presigned, contentType, label) => {
   // The device sends bytes directly to R2; the API never receives the media body.
-  const upload = await FileSystem.uploadAsync(presigned.url, asset.uri, {
-    httpMethod: 'PUT',
-    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-    headers: { 'Content-Type': contentType },
-  });
+  let upload;
+  try {
+    upload = await FileSystem.uploadAsync(presigned.url, asset.uri, {
+      httpMethod: 'PUT',
+      uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+      headers: { 'Content-Type': contentType },
+    });
+  } catch (err) {
+    console.warn(`[createReel] ${label} upload failed for ${asset.uri}:`, err?.message);
+    throw new Error(`${label} upload failed: ${err?.message}`);
+  }
   if (upload.status < 200 || upload.status >= 300) {
-    throw new Error(`Media upload failed (${upload.status}): ${upload.body || 'Cloudflare R2 rejected the upload'}`);
+    throw new Error(`${label} upload failed (${upload.status}): ${upload.body || 'Cloudflare R2 rejected the upload'}`);
+  }
+};
+
+// Uploads a small local file by reading it into a Blob with React Native's
+// own networking instead of FileSystem.uploadAsync. Used for the generated
+// thumbnail: in Expo Go, expo-video-thumbnails writes to Expo Go's shared
+// cache/VideoThumbnails rather than the project's scoped
+// cache/ExperienceData/... directory, and FileSystem's permission check then
+// rejects it as "isn't readable" - even though the app created it. RN reads
+// the file through Android's ContentResolver (and natively on iOS), which
+// has no such check. Loads the whole file into memory, so keep it to small
+// files - videos still go through uploadToCdn.
+const uploadSmallFileToCdn = async (asset, presigned, contentType, label, blob) => {
+  let response;
+  try {
+    const body = blob ?? (await (await fetch(asset.uri)).blob());
+    response = await fetch(presigned.url, {
+      method: 'PUT',
+      headers: { 'Content-Type': contentType },
+      body,
+    });
+  } catch (err) {
+    console.warn(`[createReel] ${label} upload failed for ${asset.uri}:`, err?.message);
+    throw new Error(`${label} upload failed: ${err?.message}`);
+  }
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`${label} upload failed (${response.status}): ${body || 'Cloudflare R2 rejected the upload'}`);
   }
 };
 
@@ -49,17 +85,19 @@ export const createReel = async (
     const videoContentType = video.mimeType || 'video/mp4';
     const thumbnailFileName = uploadThumbnail.fileName || `thumbnail-${Date.now()}.jpg`;
     const thumbnailContentType = uploadThumbnail.mimeType || 'image/jpeg';
-    const thumbnailInfo = await FileSystem.getInfoAsync(uploadThumbnail.uri);
-    if (!thumbnailInfo.exists || !thumbnailInfo.size) {
+    // Read through RN rather than FileSystem.getInfoAsync, which hits the same
+    // Expo Go permission check as uploadAsync (see uploadSmallFileToCdn).
+    const thumbnailBlob = await (await fetch(uploadThumbnail.uri)).blob();
+    if (!thumbnailBlob.size) {
       throw new Error('The selected thumbnail file is unavailable on this device');
     }
     const presign = await reelsClient.post('/reel/uploads/presign', {
       video: { fileName: videoFileName, contentType: videoContentType, size: video.fileSizeBytes },
-      thumbnail: { fileName: thumbnailFileName, contentType: thumbnailContentType, size: thumbnailInfo.size },
+      thumbnail: { fileName: thumbnailFileName, contentType: thumbnailContentType, size: thumbnailBlob.size },
     });
-    await uploadToCdn(video, presign.data.video, videoContentType);
+    await uploadToCdn(video, presign.data.video, videoContentType, 'video');
     onUploadProgress?.({ loaded: 1, total: 2 });
-    await uploadToCdn(uploadThumbnail, presign.data.thumbnail, thumbnailContentType);
+    await uploadSmallFileToCdn(uploadThumbnail, presign.data.thumbnail, thumbnailContentType, 'thumbnail', thumbnailBlob);
     onUploadProgress?.({ loaded: 2, total: 2 });
 
     const response = await reelsClient.post('/reel', {

@@ -17,7 +17,8 @@ export default function CreatePickVideoScreen() {
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { setVideoAsset, reset } = useCreateReelWizard();
+  const { setVideoAsset, reset, videoAsset, lines, title, isDraftLoaded } = useCreateReelWizard();
+  const hasDraft = isDraftLoaded && !!videoAsset;
   const [isPicking, setIsPicking] = useState(false);
 
   const handlePickVideo = useCallback(async () => {
@@ -69,6 +70,32 @@ export default function CreatePickVideoScreen() {
     }
   }, [reset, setVideoAsset, router]);
 
+  // Back into the wizard where the draft left off: straight to the subtitle
+  // step once it has lines, otherwise to details. details stays underneath
+  // either way, so back still walks through the wizard.
+  const handleContinueDraft = useCallback(() => {
+    router.push('/(tabs)/create/details');
+    if (lines.length > 0) {
+      router.push('/(tabs)/create/sync-subtitles');
+    }
+  }, [lines.length, router]);
+
+  // Picking a new video replaces the draft, so confirm first
+  const handleNewVideo = useCallback(() => {
+    if (!hasDraft) {
+      handlePickVideo();
+      return;
+    }
+    Alert.alert(
+      'Discard your draft?',
+      'Choosing a new video deletes the saved draft, including its subtitles and translations.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Discard', style: 'destructive', onPress: handlePickVideo },
+      ]
+    );
+  }, [hasDraft, handlePickVideo]);
+
   if (!isAuthenticated) {
     return (
       <View style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
@@ -95,11 +122,31 @@ export default function CreatePickVideoScreen() {
         Pick a video from your library, then sync subtitles to it.
       </Text>
 
-      <Pressable style={styles.button} onPress={handlePickVideo} disabled={isPicking}>
-        {isPicking ? (
-          <ActivityIndicator color="#fff" />
+      {hasDraft && (
+        <View style={[styles.draftCard, isDark && { backgroundColor: DARK_COLORS.surface, borderColor: DARK_COLORS.border }]}>
+          <Text style={[styles.draftTitle, isDark && { color: DARK_COLORS.text }]} numberOfLines={1}>
+            {title.trim() || 'Untitled reel'}
+          </Text>
+          <Text style={[styles.draftMeta, isDark && { color: DARK_COLORS.textSecondary }]}>
+            Saved draft · {lines.length} {lines.length === 1 ? 'subtitle line' : 'subtitle lines'}
+          </Text>
+          <Pressable style={[styles.button, styles.draftButton]} onPress={handleContinueDraft}>
+            <Text style={styles.buttonText}>Continue draft</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <Pressable
+        style={[styles.button, hasDraft && styles.secondaryButton]}
+        onPress={handleNewVideo}
+        disabled={isPicking || !isDraftLoaded}
+      >
+        {isPicking || !isDraftLoaded ? (
+          <ActivityIndicator color={hasDraft ? PRIMARY_COLOR : '#fff'} />
         ) : (
-          <Text style={styles.buttonText}>Choose Video</Text>
+          <Text style={[styles.buttonText, hasDraft && styles.secondaryButtonText]}>
+            {hasDraft ? 'Choose a new video' : 'Choose Video'}
+          </Text>
         )}
       </Pressable>
 
@@ -142,6 +189,36 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  draftCard: {
+    alignSelf: 'stretch',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  draftTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  draftMeta: {
+    fontSize: 13,
+    color: '#666',
+    marginTop: 4,
+  },
+  draftButton: {
+    marginTop: 12,
+  },
+  secondaryButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: PRIMARY_COLOR,
+  },
+  secondaryButtonText: {
+    color: PRIMARY_COLOR,
   },
   hint: {
     fontSize: 12,

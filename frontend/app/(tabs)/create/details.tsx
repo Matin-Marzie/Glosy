@@ -27,6 +27,7 @@ export default function CreateDetailsScreen() {
     setLanguageId,
     title,
     setTitle,
+    reset,
   } = useCreateReelWizard();
   const { userProgress } = useProgress();
 
@@ -37,7 +38,7 @@ export default function CreateDetailsScreen() {
   const handlePickThumbnail = useCallback(async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Permission required', 'Allow access to your photos to choose a cover.');
+      Alert.alert('Permission required', 'Allow access to your photos to choose a thumbnail.');
       return;
     }
 
@@ -86,13 +87,32 @@ export default function CreateDetailsScreen() {
   }, [router, player]);
 
   const [preventLeave, setPreventLeave] = useState(true);
+  // Set when the user confirms Discard. The draft is deleted once this
+  // screen unmounts - after the back animation - rather than on the tap,
+  // which would blank the screen mid-transition and fire the no-video
+  // redirect above.
+  const discarded = useRef(false);
+  useEffect(() => () => {
+    if (discarded.current) reset();
+  }, [reset]);
+
   usePreventRemove(preventLeave, ({ repeat }) => {
-    Alert.alert('Discard changes?', "You'll lose what you've entered so far.", [
+    // Save Draft leaves without deleting anything - the draft is already
+    // saved as it's edited, and /create offers to continue it
+    Alert.alert('Leave this reel?', 'Save it as a draft to continue later, or discard it with its subtitles and translations.', [
       { text: 'Keep Editing', style: 'cancel' },
+      {
+        text: 'Save Draft',
+        onPress: () => {
+          setPreventLeave(false);
+          repeat();
+        },
+      },
       {
         text: 'Discard',
         style: 'destructive',
         onPress: () => {
+          discarded.current = true;
           setPreventLeave(false);
           repeat();
         },
@@ -124,53 +144,66 @@ export default function CreateDetailsScreen() {
               maxLength={100}
             />
 
-            <View style={styles.coverRow}>
+            {/* Each title is grouped with its field, so fieldsGroup's gap
+                only separates the sections, not a title from its field */}
+            <View>
+              <Text style={[styles.label, isDark && { color: DARK_COLORS.textSecondary }]}>Thumbnail (optional)</Text>
+              {/* The whole full-width card opens the picker; with a thumbnail
+                  chosen, "Remove" is its own tap target inside it */}
               <Pressable
-                style={[styles.coverPreview, isDark && { backgroundColor: DARK_COLORS.surface, borderColor: DARK_COLORS.border }]}
+                style={[styles.coverButton, isDark && { backgroundColor: DARK_COLORS.surface, borderColor: DARK_COLORS.border }]}
                 onPress={handlePickThumbnail}
               >
-                {thumbnailAsset ? (
-                  <Image source={{ uri: thumbnailAsset.uri }} style={styles.coverImage} />
-                ) : (
-                  <FontAwesome name="image" size={22} color={isDark ? DARK_COLORS.textSecondary : '#999'} />
-                )}
+                <View style={[styles.coverPreview, isDark && { backgroundColor: DARK_COLORS.background, borderColor: DARK_COLORS.border }]}>
+                  {thumbnailAsset ? (
+                    <Image source={{ uri: thumbnailAsset.uri }} style={styles.coverImage} />
+                  ) : (
+                    <FontAwesome name="image" size={22} color={isDark ? DARK_COLORS.textSecondary : '#999'} />
+                  )}
+                </View>
+                <View style={styles.coverInfo}>
+                  {thumbnailAsset ? (
+                    <Pressable onPress={handleRemoveThumbnail} hitSlop={8}>
+                      <Text style={styles.coverActionText}>Remove</Text>
+                    </Pressable>
+                  ) : (
+                    <Text style={styles.coverActionText}>Choose thumbnail from library</Text>
+                  )}
+                  <Text style={[styles.coverInfoText, isDark && { color: DARK_COLORS.textSecondary }]}>
+                    {thumbnailAsset
+                      ? "This image will be your reel's thumbnail. Tap to change it."
+                      : "We'll grab a frame from your video if you skip this."}
+                  </Text>
+                </View>
               </Pressable>
-              <View style={styles.coverInfo}>
-                <Text style={[styles.coverInfoText, isDark && { color: DARK_COLORS.textSecondary }]}>
-                  {thumbnailAsset
-                    ? "This image will be your reel's cover."
-                    : "We'll grab a frame from your video if you skip this."}
-                </Text>
-                <Pressable onPress={thumbnailAsset ? handleRemoveThumbnail : handlePickThumbnail}>
-                  <Text style={styles.coverActionText}>{thumbnailAsset ? 'Remove' : 'Choose from library'}</Text>
-                </Pressable>
-              </View>
             </View>
 
-            <Text style={[styles.label, isDark && { color: DARK_COLORS.textSecondary }]}>Reel / Subtitle language</Text>
-            <View style={[styles.pickerContainer, isDark && { backgroundColor: DARK_COLORS.surface, borderColor: DARK_COLORS.border }]}>
-              <Picker
-                selectedValue={languageId}
-                onValueChange={(value) => setLanguageId(Number(value))}
-                style={[styles.picker, Platform.OS === 'ios' && styles.pickerIOS, isDark && { color: DARK_COLORS.text }]}
-                itemStyle={[styles.pickerItem, Platform.OS === 'ios' && styles.pickerItemIOS, isDark && { color: DARK_COLORS.text }]}
-                dropdownIconColor={isDark ? DARK_COLORS.text : '#333'}
-                mode="dropdown"
-              >
-                {LANGUAGE_OPTIONS.map((lang) => (
-                  <Picker.Item
-                    key={lang.id}
-                    label={`${lang.flag} ${lang.name}`}
-                    value={lang.id}
-                    color={Platform.OS === 'android' ? (isDark ? DARK_COLORS.text : '#333') : undefined}
-                    style={
-                      Platform.OS === 'android'
-                        ? { backgroundColor: isDark ? DARK_COLORS.surface : '#fff' }
-                        : undefined
-                    }
-                  />
-                ))}
-              </Picker>
+            <View>
+              <Text style={[styles.label, isDark && { color: DARK_COLORS.textSecondary }]}>Reel / Subtitle language</Text>
+              <View style={[styles.pickerContainer, isDark && { backgroundColor: DARK_COLORS.surface, borderColor: DARK_COLORS.border }]}>
+                <Picker
+                  selectedValue={languageId}
+                  onValueChange={(value) => setLanguageId(Number(value))}
+                  style={[styles.picker, Platform.OS === 'ios' && styles.pickerIOS, isDark && { color: DARK_COLORS.text }]}
+                  itemStyle={[styles.pickerItem, Platform.OS === 'ios' && styles.pickerItemIOS, isDark && { color: DARK_COLORS.text }]}
+                  dropdownIconColor={isDark ? DARK_COLORS.text : '#333'}
+                  mode="dropdown"
+                >
+                  {LANGUAGE_OPTIONS.map((lang) => (
+                    <Picker.Item
+                      key={lang.id}
+                      label={`${lang.flag} ${lang.name}`}
+                      value={lang.id}
+                      color={Platform.OS === 'android' ? (isDark ? DARK_COLORS.text : '#333') : undefined}
+                      style={
+                        Platform.OS === 'android'
+                          ? { backgroundColor: isDark ? DARK_COLORS.surface : '#fff' }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </Picker>
+              </View>
             </View>
           </View>
 
@@ -201,10 +234,16 @@ const styles = StyleSheet.create({
     color: DARK_COLORS.text,
     backgroundColor: DARK_COLORS.surface,
   },
-  coverRow: {
+  coverButton: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
   },
   coverPreview: {
     width: 64,
@@ -230,11 +269,11 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   coverActionText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: PRIMARY_COLOR,
   },
-  label: { fontSize: 14, color: '#666', marginTop: 8 },
+  label: { fontSize: 14, color: '#666', marginTop: 8, marginBottom: 4 },
   pickerContainer: {
     backgroundColor: '#fff',
     overflow: 'hidden',

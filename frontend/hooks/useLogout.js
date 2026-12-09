@@ -20,6 +20,7 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_VOCABULARY_CHANGES } from './useVocabulary';
 import { DEFAULT_SENTENCE_CHANGES } from './useSentences';
+import { clearCreateReelDraft } from '../context/CreateReelWizardContext';
 
 /**
  * Custom hook that encapsulates all logout and data-clearing logic.
@@ -54,6 +55,10 @@ export function useLogout() {
       // Stop sync listeners, then clear tokens
       resetSyncState();
       await clearTokens();
+
+      // The unpublished reel draft (subtitles, translations, video copy)
+      // belongs to this user
+      await clearCreateReelDraft();
 
       if (clearAllData) {
         await clearAllPersistedData();

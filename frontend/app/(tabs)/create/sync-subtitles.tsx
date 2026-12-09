@@ -55,7 +55,8 @@ export default function SyncSubtitlesScreen() {
     return [{ localId: makeTranslationLocalId(), text: '', languageId: defaultTranslationLanguageId }];
   }, [defaultTranslationLanguageId]);
 
-  const [phase, setPhase] = useState<'record' | 'review'>('record');
+  // A resumed draft that already has lines opens on the review list
+  const [phase, setPhase] = useState<'record' | 'review'>(() => (lines.length > 0 ? 'review' : 'record'));
   const [draftText, setDraftText] = useState('');
   const [draftTranslations, setDraftTranslations] = useState<DraftTranslation[]>([]);
   const [draftStartMs, setDraftStartMs] = useState<number | null>(null);

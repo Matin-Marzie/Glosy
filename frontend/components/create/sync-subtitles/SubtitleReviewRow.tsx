@@ -1,10 +1,16 @@
-import React from 'react';
-import { View, Text, StyleSheet, Pressable, TextInput, Platform } from 'react-native';
+import React, { useCallback } from 'react';
+import { View, Text, StyleSheet, Pressable, TextInput, Platform, Dimensions } from 'react-native';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type { SharedValue } from 'react-native-reanimated';
+import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Picker } from '@react-native-picker/picker';
 import { FontAwesome } from '@expo/vector-icons';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import type { DraftSubtitleLine } from '@/types/createReel';
 import { formatMs } from './formatMs';
+
+// Swiping a line right past this point deletes it
+const SWIPE_THRESHOLD = Dimensions.get('window').width / 2;
 
 interface LanguageOption {
   id: number;
@@ -48,9 +54,38 @@ export function SubtitleReviewRow({
     (l) => l.id !== reelLanguageId && !usedLanguageIds.includes(l.id)
   );
 
+  const renderLeftActions = useCallback(
+    (_progress: SharedValue<number>, translation: SharedValue<number>) => (
+      <SwipeActionReveal translation={translation}>
+        <View style={styles.deleteAction}>
+          <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
+            <FontAwesome name="trash-o" size={22} color="#fff" />
+            <Text style={styles.deleteActionText}>Delete</Text>
+          </SwipeActionScale>
+        </View>
+      </SwipeActionReveal>
+    ),
+    []
+  );
+
   return (
+    <ReanimatedSwipeable
+      renderLeftActions={renderLeftActions}
+      onSwipeableWillOpen={(direction) => {
+        // ReanimatedSwipeable reports the left actions opening as 'right'
+        if (direction === 'right') onRemove(line.localId);
+      }}
+      leftThreshold={SWIPE_THRESHOLD}
+      overshootLeft={false}
+      containerStyle={styles.swipeContainer}
+    >
     <Pressable
-      style={[styles.reviewRow, !isActive && isDark && { borderColor: DARK_COLORS.border }, isActive && styles.reviewRowActive]}
+      style={[
+        styles.reviewRow,
+        isDark && { backgroundColor: DARK_COLORS.background },
+        !isActive && isDark && { borderColor: DARK_COLORS.border },
+        isActive && styles.reviewRowActive,
+      ]}
       onPress={() => onPress(line)}
     >
       <TextInput
@@ -139,21 +174,37 @@ export function SubtitleReviewRow({
       </View>
 
       {line.end_time_ms <= line.start_time_ms && <Text style={styles.errorText}>End must be after start</Text>}
-
-      <Pressable onPress={() => onRemove(line.localId)} style={styles.deleteRowButton}>
-        <FontAwesome name="trash" size={16} color="#c0392b" />
-      </Pressable>
     </Pressable>
+    </ReanimatedSwipeable>
   );
 }
 
 const styles = StyleSheet.create({
+  // Spacing and rounded clipping live on the swipeable's container, so the
+  // delete panel behind the row gets the same rounded corners
+  swipeContainer: {
+    marginBottom: 10,
+    borderRadius: 12,
+  },
   reviewRow: {
     borderWidth: 1,
     borderColor: '#eee',
     borderRadius: 12,
     padding: 12,
-    marginBottom: 10,
+    // Opaque, so the delete panel doesn't show through while swiping
+    backgroundColor: '#fff',
+  },
+  deleteAction: {
+    width: SWIPE_THRESHOLD,
+    backgroundColor: '#d32f2f',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deleteActionText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
   },
   reviewRowActive: { borderColor: PRIMARY_COLOR, borderWidth: 2 },
   reviewText: {
@@ -205,5 +256,4 @@ const styles = StyleSheet.create({
   },
   nudgeButtonText: { fontSize: 11 },
   errorText: { color: '#c0392b', fontSize: 12, marginTop: 6 },
-  deleteRowButton: { position: 'absolute', top: 10, right: 10 },
 });
