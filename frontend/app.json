@@ -2,7 +2,7 @@
   "expo": {
     "name": "glosy",
     "slug": "glosy",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/splash-icon.png",
     "scheme": "glosy",
@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.glosy.app",
-      "versionCode": 5
+      "versionCode": 6
     },
     "web": {
       "bundler": "metro",
