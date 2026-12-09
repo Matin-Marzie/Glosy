@@ -4,6 +4,7 @@ import { useProgress } from '@/context/ProgressContext';
 import React, { useState, useCallback, useMemo, useRef, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import { wiktionaryUrl } from '@/utils/wiktionary';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,6 +30,7 @@ function WordItem({ item, refreshedAt }) {
     const level = item.level ?? null;
 
     const current_language = userProgress?.languages?.find(lang => lang.is_current_language);
+    const learning_language_code = current_language?.learning_language?.code;
     // Wiktionary is opened in the user's native language, so the entry for
     // the word is explained in a language they already read
     const native_language_code = current_language?.native_language?.code || 'en';
@@ -109,11 +111,13 @@ function WordItem({ item, refreshedAt }) {
     // learning Greek
     const handleDictionaryLookup = useCallback(() => {
         if (!written_form) return;
-        const url = `https://${native_language_code}.wiktionary.org/wiki/${encodeURIComponent(written_form)}`;
+        // Normalized for Wiktionary's titles, e.g. vowel marks dropped from
+        // Persian words (داشتَن -> داشتن)
+        const url = wiktionaryUrl(written_form, learning_language_code, native_language_code);
         WebBrowser.openBrowserAsync(url).catch((err) => {
             console.warn('[wiktionary] Failed to open browser:', err?.message);
         });
-    }, [native_language_code, written_form]);
+    }, [learning_language_code, native_language_code, written_form]);
 
     // Don't render if item is being deleted
     if (isDeleting) {

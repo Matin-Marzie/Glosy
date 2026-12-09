@@ -278,11 +278,15 @@ function RootLayoutNav() {
         />
         <Stack.Screen
           name="games/wordle"
-          options={{ headerShown: false }}
+          // No iOS swipe-back: it would leave the game mid-play; the game's
+          // own quit button (with its confirmation) is the way out
+          options={{ headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen
           name="games/wordofwonders"
-          options={{ headerShown: false }}
+          // No iOS swipe-back: it would leave the game mid-play; the game's
+          // own quit button (with its confirmation) is the way out
+          options={{ headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen
           name="profileReel/[id]"
