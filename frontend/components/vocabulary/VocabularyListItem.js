@@ -1,11 +1,9 @@
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useNetwork } from '@/context/NetworkContext';
 import { useProgress } from '@/context/ProgressContext';
-import { FontAwesome5 } from '@expo/vector-icons';
 import React, { useState, useCallback, useMemo, useRef, memo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Dimensions } from 'react-native';
-import { getWikimediaDictionary, extractDefinitions } from '@/api/dictionary';
-import { ScrollView } from 'react-native-gesture-handler';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,14 +20,7 @@ function WordItem({ item, refreshedAt }) {
     const { isOnline } = useNetwork();
     const { userProgress } = useProgress();
     const vibrate = useVibration();
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [meanings, setMeanings] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
     const [isDeleting, setIsDeleting] = useState(false);
-
-    // Cache for Wikimedia results
-    const cache = useMemo(() => ({}), []);
 
     const word = item;
     const article = item.article ?? '';
@@ -37,9 +28,10 @@ function WordItem({ item, refreshedAt }) {
     const translations = item.translations?.join(', ') ?? '';
     const level = item.level ?? null;
 
-    // Get language code from current learning language
     const current_language = userProgress?.languages?.find(lang => lang.is_current_language);
-    const language_code = current_language?.learning_language?.code;
+    // Wiktionary is opened in the user's native language, so the entry for
+    // the word is explained in a language they already read
+    const native_language_code = current_language?.native_language?.code || 'en';
 
     const UserVocabularyEntry = word ? userVocabulary[word.id] : null;
     const swipeableRef = useRef(null);
@@ -110,46 +102,16 @@ function WordItem({ item, refreshedAt }) {
         });
     }, [word, vocabularyDispatch, current_language]);
 
-    const handleDictionaryLookup = useCallback(async () => {
-        if (language_code !== 'en') return; // SUPPORT ONLY ENGLISH FOR NOW, TO DO: ADD OTHER LANGUAGES
-        if (!isExpanded) {
-            // Opening - fetch if not cached
-            setIsExpanded(true);
-
-            if (meanings) {
-                return; // Already loaded
-            }
-
-            const cacheKey = `${language_code}-${written_form}`;
-            if (cache[cacheKey]) {
-                setMeanings(cache[cacheKey]);
-                return;
-            }
-
-            setLoading(true);
-            setError(null);
-
-            try {
-                const response = await getWikimediaDictionary(language_code, written_form);
-                const extractedMeanings = extractDefinitions(response, language_code);
-
-                if (extractedMeanings.length === 0) {
-                    setError('No definitions found');
-                } else {
-                    setMeanings(extractedMeanings);
-                    cache[cacheKey] = extractedMeanings;
-                }
-            } catch (err) {
-                console.error('Dictionary error:', err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        } else {
-            // Closing
-            setIsExpanded(false);
-        }
-    }, [isExpanded, meanings, language_code, written_form, cache]);
+    // Opens the word's page on the native-language Wiktionary in the in-app
+    // browser, e.g. en.wiktionary.org/wiki/σπίτι for an English speaker
+    // learning Greek
+    const handleDictionaryLookup = useCallback(() => {
+        if (!written_form) return;
+        const url = `https://${native_language_code}.wiktionary.org/wiki/${encodeURIComponent(written_form)}`;
+        WebBrowser.openBrowserAsync(url).catch((err) => {
+            console.warn('[wiktionary] Failed to open browser:', err?.message);
+        });
+    }, [native_language_code, written_form]);
 
     // Don't render if item is being deleted
     if (isDeleting) {
@@ -196,67 +158,23 @@ function WordItem({ item, refreshedAt }) {
                             </VibrantTouchableOpacity>
                         )}
                         {/* wiktionary icon */}
-                        {isOnline && language_code === 'en' && (
+                        {isOnline && (
                             <VibrantTouchableOpacity
                                 style={styles.dictionaryButton}
                                 onPress={handleDictionaryLookup}
                             >
-                                {isExpanded ? (
-                                    <FontAwesome5
-                                        name="chevron-up"
-                                        size={24}
-                                        color="#EBD0A3"
-                                    />
-                                ) : (
-                                    <Image
-                                        source={require("@/assets/images/Wiktionary-logo.svg.png")}
-                                        style={{
-                                            width: 35,
-                                            height: 35,
-                                        }}
-                                    />
-                                )}
+                                <Image
+                                    source={require("@/assets/images/Wiktionary-logo.svg.png")}
+                                    style={{
+                                        width: 35,
+                                        height: 35,
+                                    }}
+                                />
                             </VibrantTouchableOpacity>
                         )}
                     </View>
                 </View>
             </View>
-            {/* Wikimedia dictionary section */}
-            {isExpanded && isOnline && (
-                <ScrollView style={[styles.wikimediaDictionarySection, isDark && { backgroundColor: DARK_COLORS.surface }]} showsVerticalScrollIndicator={false}>
-                    {loading && (
-                        <View style={styles.loadingContainer}>
-                            <ActivityIndicator size="small" color="#007bff" />
-                            <Text style={[styles.loadingText, isDark && { color: DARK_COLORS.textSecondary }]}>Loading definitions...</Text>
-                        </View>
-                    )}
-
-                    {error && (
-                        <View style={styles.errorContainer}>
-                            <Text style={styles.errorText}>❌ {error}</Text>
-                        </View>
-                    )}
-
-                    {meanings && meanings.length > 0 && (
-                        <View>
-                            {meanings.map((item, index) => (
-                                <View key={index} style={styles.meaningItem}>
-                                    {item.partOfSpeech && (
-                                        <Text style={[styles.partOfSpeechText, isDark && { color: DARK_COLORS.textSecondary }]}>
-                                            {item.partOfSpeech}
-                                        </Text>
-                                    )}
-                                    {item.definitions && item.definitions.map((definition, defIndex) => (
-                                        <Text key={defIndex} style={[styles.definitionText, isDark && { color: DARK_COLORS.text }]}>
-                                            {defIndex + 1}. {definition}
-                                        </Text>
-                                    ))}
-                                </View>
-                            ))}
-                        </View>
-                    )}
-                </ScrollView>
-            )}
         </View>
         </ReanimatedSwipeable>
     );
@@ -331,77 +249,6 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    dictionaryButtonText: {
-        color: '#fff',
-        fontSize: 20,
-        lineHeight: 20,
-        color: '#007bff',
-    },
-    wikimediaDictionarySection: {
-        backgroundColor: '#f9f9f9',
-        borderTopLeftRadius: 8,
-        borderBottomLeftRadius: 8,
-        marginBottom: 5,
-        maxHeight: 250,
-        borderTopWidth: 3,
-        borderLeftWidth: 3,
-        borderRightWidth: 3,
-        borderBottomWidth: 3,
-        borderLeftColor: "#EBD0A3",
-        padding: 6,
-    },
-    loadingContainer: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 12,
-    },
-    loadingText: {
-        marginTop: 8,
-        color: '#666',
-        fontSize: 14,
-    },
-    errorContainer: {
-        paddingVertical: 10,
-    },
-    errorText: {
-        color: '#d32f2f',
-        fontSize: 14,
-    },
-    meaningItem: {
-        marginBottom: 12,
-    },
-    partOfSpeechText: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: '#555',
-        fontStyle: 'italic',
-        marginBottom: 6,
-    },
-    definitionText: {
-        fontSize: 13,
-        color: '#333',
-        marginBottom: 4,
-        lineHeight: 18,
-    },
-    meaningText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#333',
-        marginBottom: 6,
-        lineHeight: 20,
-    },
-    examplesContainer: {
-        paddingLeft: 12,
-        borderLeftWidth: 2,
-        borderLeftColor: '#e0e0e0',
-    },
-    exampleText: {
-        fontSize: 13,
-        color: '#555',
-        fontStyle: 'italic',
-        marginVertical: 4,
-        lineHeight: 18,
     },
 });
 export default memo(WordItem, (prevProps, nextProps) => {
