@@ -5,7 +5,7 @@ import React, { useState, useCallback, useMemo, useRef, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { SwipeActionScale } from '@/components/SwipeActionScale';
+import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
 import { useVibration } from '@/hooks/useVibration';
@@ -76,18 +76,20 @@ function WordItem({ item, refreshedAt }) {
         if (!UserVocabularyEntry) return null;
 
         return (
-            <TouchableOpacity
-                style={styles.deleteAction}
-                onPress={() => {
-                    handleRemoveWord();
-                    swipeableRef.current?.close();
-                }}
-            >
-                <SwipeActionScale translation={translation} threshold={swipeThreshold} style={{ alignItems: 'center' }}>
-                    <Ionicons name="trash-outline" size={24} color="#fff" />
-                    <Text style={styles.deleteActionText}>Delete</Text>
-                </SwipeActionScale>
-            </TouchableOpacity>
+            <SwipeActionReveal translation={translation}>
+                <TouchableOpacity
+                    style={styles.deleteAction}
+                    onPress={() => {
+                        handleRemoveWord();
+                        swipeableRef.current?.close();
+                    }}
+                >
+                    <SwipeActionScale translation={translation} threshold={swipeThreshold} style={{ alignItems: 'center' }}>
+                        <Ionicons name="trash-outline" size={24} color="#fff" />
+                        <Text style={styles.deleteActionText}>Delete</Text>
+                    </SwipeActionScale>
+                </TouchableOpacity>
+            </SwipeActionReveal>
         );
     }, [UserVocabularyEntry, handleRemoveWord, swipeThreshold]);
 

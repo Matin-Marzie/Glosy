@@ -19,3 +19,23 @@ export function SwipeActionScale({ translation, threshold, style, children }: Sw
 
     return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
 }
+
+interface SwipeActionRevealProps {
+    translation: SharedValue<number>;
+    children?: React.ReactNode;
+}
+
+// Keeps a left swipe action invisible until its row has actually moved right.
+// ReanimatedSwipeable (gesture-handler 3) always renders the actions under
+// the row - unlike the legacy Swipeable, which parked them off-screen until a
+// swipe began - and on Android they can show through a row at rest (e.g.
+// red delete panels over the whole list after a refresh or language change).
+// flexDirection: 'row' lets the action stretch to the full row height, as it
+// did as a direct child of the actions container.
+export function SwipeActionReveal({ translation, children }: SwipeActionRevealProps) {
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: translation.value > 0 ? 1 : 0,
+    }));
+
+    return <Animated.View style={[{ flexDirection: 'row' }, animatedStyle]}>{children}</Animated.View>;
+}

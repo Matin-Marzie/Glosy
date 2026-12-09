@@ -4,7 +4,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { SharedValue } from 'react-native-reanimated';
-import { SwipeActionScale } from '@/components/SwipeActionScale';
+import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import type { Sentence, Token } from '../../../types/dialogue';
 
@@ -42,12 +42,14 @@ export function SentenceRow({ sentence, isCurrentLine, isDark, isRightToLeft, is
     // the row stays in the list either way, unlike a swipe-to-delete.
     const renderLeftActions = (_progress: SharedValue<number>, translation: SharedValue<number>) => {
         return (
-            <View style={[styles.swipeAction, isSaved ? styles.swipeActionRemove : styles.swipeActionSave]}>
-                <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
-                    <FontAwesome name={isSaved ? 'bookmark' : 'bookmark-o'} size={20} color="#fff" />
-                    <Text style={styles.swipeActionText}>{isSaved ? 'Unsave' : 'Save'}</Text>
-                </SwipeActionScale>
-            </View>
+            <SwipeActionReveal translation={translation}>
+                <View style={[styles.swipeAction, isSaved ? styles.swipeActionRemove : styles.swipeActionSave]}>
+                    <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
+                        <FontAwesome name={isSaved ? 'bookmark' : 'bookmark-o'} size={20} color="#fff" />
+                        <Text style={styles.swipeActionText}>{isSaved ? 'Unsave' : 'Save'}</Text>
+                    </SwipeActionScale>
+                </View>
+            </SwipeActionReveal>
         );
     };
 

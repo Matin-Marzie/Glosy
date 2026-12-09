@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { SwipeActionScale } from '@/components/SwipeActionScale';
+import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { useSentenceContext } from '@/context/SentenceContext';
 import { SENTENCE_ACTIONS } from '@/hooks/useSentences';
 import { MASTERY_LEVELS } from '@/constants/Vocabulary';
@@ -32,18 +32,20 @@ function SentenceItem({ sentenceId, entry }) {
 
     const renderLeftActions = useCallback((progress, translation) => {
         return (
-            <TouchableOpacity
-                style={styles.deleteAction}
-                onPress={() => {
-                    handleRemove();
-                    swipeableRef.current?.close();
-                }}
-            >
-                <SwipeActionScale translation={translation} threshold={swipeThreshold} style={{ alignItems: 'center' }}>
-                    <Ionicons name="trash-outline" size={24} color="#fff" />
-                    <Text style={styles.deleteActionText}>Delete</Text>
-                </SwipeActionScale>
-            </TouchableOpacity>
+            <SwipeActionReveal translation={translation}>
+                <TouchableOpacity
+                    style={styles.deleteAction}
+                    onPress={() => {
+                        handleRemove();
+                        swipeableRef.current?.close();
+                    }}
+                >
+                    <SwipeActionScale translation={translation} threshold={swipeThreshold} style={{ alignItems: 'center' }}>
+                        <Ionicons name="trash-outline" size={24} color="#fff" />
+                        <Text style={styles.deleteActionText}>Delete</Text>
+                    </SwipeActionScale>
+                </TouchableOpacity>
+            </SwipeActionReveal>
         );
     }, [handleRemove, swipeThreshold]);
 

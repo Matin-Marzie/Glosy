@@ -5,7 +5,7 @@ import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { SharedValue } from 'react-native-reanimated';
-import { SwipeActionScale } from '@/components/SwipeActionScale';
+import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome } from '@expo/vector-icons';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -76,18 +76,20 @@ const LanguageRow = ({
 
     const renderLeftActions = useCallback((_progress: SharedValue<number>, translation: SharedValue<number>) => {
         return (
-            <TouchableOpacity
-                style={styles.deleteAction}
-                onPress={() => {
-                    swipeableRef.current?.close();
-                    onDelete();
-                }}
-            >
-                <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
-                    <FontAwesome name="trash-o" size={22} color="#fff" />
-                    <Text style={styles.deleteActionText}>Delete</Text>
-                </SwipeActionScale>
-            </TouchableOpacity>
+            <SwipeActionReveal translation={translation}>
+                <TouchableOpacity
+                    style={styles.deleteAction}
+                    onPress={() => {
+                        swipeableRef.current?.close();
+                        onDelete();
+                    }}
+                >
+                    <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
+                        <FontAwesome name="trash-o" size={22} color="#fff" />
+                        <Text style={styles.deleteActionText}>Delete</Text>
+                    </SwipeActionScale>
+                </TouchableOpacity>
+            </SwipeActionReveal>
         );
     }, [onDelete]);
 
