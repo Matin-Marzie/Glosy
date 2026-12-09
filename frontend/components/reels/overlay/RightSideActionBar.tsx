@@ -20,7 +20,7 @@ interface ReelActionsProps {
   // Animated style passed down from ReelItem so the spring animation stays outside this component
   animatedLikeStyle: StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
   onLike: () => void;
-  onComment: () => void;
+  onComment?: () => void; // Optional while commenting is disabled
   onDialogue: () => void;
   onShare: () => void;
   onMoreOptions: () => void;
@@ -89,11 +89,11 @@ export const ReelActions = React.memo(
         <Text style={styles.actionText}>{formatCount(likesCount)}</Text>
       </TouchableOpacity>
 
-      {/* Comment */}
-      <TouchableOpacity style={styles.actionButton} onPress={onComment}>
+      {/* Comment - disabled for now */}
+      {/* <TouchableOpacity style={styles.actionButton} onPress={onComment}>
         <FontAwesome name="comment-o" size={28} color="#fff" />
         <Text style={styles.actionText}>{formatCount(commentsCount)}</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       {/* Share */}
       <TouchableOpacity style={[styles.actionButton, { paddingHorizontal: 7 }]} onPress={onShare}>

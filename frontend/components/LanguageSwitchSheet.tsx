@@ -535,6 +535,12 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
                 >
                     <Text style={[styles.title, isDark && { color: DARK_COLORS.text }]}>Your Languages</Text>
 
+                    {!isOnline && (
+                        <Text style={[styles.note, styles.listNote, isDark && { color: DARK_COLORS.textMuted }]}>
+                            Connect to the internet to switch languages.
+                        </Text>
+                    )}
+
                     {errorMessage && <Text style={[styles.error, styles.listError]}>{errorMessage}</Text>}
 
                     {languages.map((language) => {
@@ -589,12 +595,6 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
                             Connect to the internet to add a language.
                         </Text>
                     ) : null}
-
-                    {!isOnline && (
-                        <Text style={[styles.note, isDark && { color: DARK_COLORS.textMuted }]}>
-                            Connect to the internet to switch languages.
-                        </Text>
-                    )}
                 </BottomSheetScrollView>
             ) : (
                 <BottomSheetView style={[styles.addFlowContainer, { paddingBottom: insets.bottom }]}>
@@ -736,6 +736,13 @@ const styles = StyleSheet.create({
         color: '#888',
         textAlign: 'center',
         marginTop: 4,
+    },
+    // Sits under the title like listError, so it's visible without
+    // scrolling past a long list
+    listNote: {
+        textAlign: 'left',
+        marginTop: -8,
+        marginBottom: 12,
     },
     error: {
         fontSize: 13,

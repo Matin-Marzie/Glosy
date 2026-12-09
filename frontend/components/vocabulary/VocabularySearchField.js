@@ -21,17 +21,17 @@ export default function VocabularySearchField({ search, onSearchChange, onFilter
         placeholderTextColor={isDark ? DARK_COLORS.textMuted : undefined}
         value={search}
         onChangeText={onSearchChange}
-        editable={editable}
+        editable={editable ?? true}
       />
 
-      {/* Filter Button */}
-      <TouchableOpacity
+      {/* Filters are disabled for now */}
+      {/* <TouchableOpacity
         style={[styles.filterButton, isDark && { backgroundColor: DARK_COLORS.surface, borderBottomColor: DARK_COLORS.border }]}
         onPress={onFilterPress}
       >
         <Ionicons name="funnel" size={20} color={PRIMARY_COLOR} style={{ marginRight: 6 }} />
         <Text style={styles.filterButtonText}>Filters</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 }
@@ -51,8 +51,9 @@ const styles = StyleSheet.create({
     height: 50,
     backgroundColor: '#f2f2f2',
     paddingHorizontal: 10,
-    borderTopLeftRadius: 8,
-    borderBottomLeftRadius: 8,
+    // Fully rounded while the Filters button beside it is disabled
+    // (was left corners only)
+    borderRadius: 8,
   },
   filterButton: {
     flexDirection: 'row',

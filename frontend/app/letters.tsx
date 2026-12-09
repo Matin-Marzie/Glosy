@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, SectionList, ActivityIndicator } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useProgress } from '@/context/ProgressContext';
 import { getLettersByCode } from '@/api/letters';
+import { getCachedByLanguage } from '@/utils/languageCache';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
@@ -35,10 +36,13 @@ export default function LettersScreen() {
     setLoading(true);
     setError(null);
 
-    getLettersByCode(learningLanguageCode)
-      .then((res) => {
+    getCachedByLanguage('letters_cache', learningLanguageCode, async () => {
+      const res = await getLettersByCode(learningLanguageCode);
+      return res?.letters || [];
+    })
+      .then((result) => {
         if (cancelled) return;
-        setLetters(res?.letters || []);
+        setLetters(result);
       })
       .catch((err) => {
         if (cancelled) return;

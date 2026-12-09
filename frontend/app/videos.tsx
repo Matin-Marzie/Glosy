@@ -6,6 +6,7 @@ import YoutubePlayer, { getYoutubeMeta } from 'react-native-youtube-iframe';
 import { FontAwesome } from '@expo/vector-icons';
 import { useProgress } from '@/context/ProgressContext';
 import { getVideosByCode } from '@/api/videos';
+import { getCachedByLanguage } from '@/utils/languageCache';
 import { extractYoutubeVideoId } from '@/utils/youtube';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
@@ -46,10 +47,13 @@ export default function VideosScreen() {
     setLoading(true);
     setError(null);
 
-    getVideosByCode(learningLanguageCode)
-      .then((res) => {
+    getCachedByLanguage('videos_cache', learningLanguageCode, async () => {
+      const res = await getVideosByCode(learningLanguageCode);
+      return res?.videos || [];
+    })
+      .then((result) => {
         if (cancelled) return;
-        setVideos(res?.videos || []);
+        setVideos(result);
       })
       .catch((err) => {
         if (cancelled) return;

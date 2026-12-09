@@ -6,7 +6,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useSentenceContext } from '@/context/SentenceContext';
 import { useDictionaryContext } from '@/context/DictionaryContext';
-import FilterBottomSheetModal from '@/components/vocabulary/FilterBottomSheetModal';
+// Filters are disabled for now
+// import FilterBottomSheetModal from '@/components/vocabulary/FilterBottomSheetModal';
 import VocabularySearchField from '@/components/vocabulary/VocabularySearchField';
 import VocabularyList from '@/components/vocabulary/VocabularyList';
 import SentenceList from '@/components/sentences/SentenceList';
@@ -36,7 +37,7 @@ export default function HomeScreen() {
   // Only the debounced search result lives in state - "my words" (empty
   // search) is derived during render, see myWords below
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  // const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   // True only while a non-empty search query is debouncing/being computed -
   // the empty-query "my words" path is immediate, so it never sets this.
   const [isSearching, setIsSearching] = useState(false);
@@ -78,18 +79,19 @@ export default function HomeScreen() {
     return sortByCreatedAtDesc(items, (sentenceItem) => sentenceItem.entry?.created_at);
   }, [userSentences, sortByCreatedAtDesc]);
 
-  // Ref for filter bottom sheet modal
-  const vocabularyFilterRef = useRef(null);
-
-  // Callbacks
-  const handleFilterOpen = useCallback(() => {
-    Keyboard.dismiss();
-    vocabularyFilterRef.current?.present();
-  }, []);
-
-  const handleFilterSheetChange = useCallback((index) => {
-    setIsFilterModalOpen(index >= 0);
-  }, []);
+  // Filters are disabled for now
+  // // Ref for filter bottom sheet modal
+  // const vocabularyFilterRef = useRef(null);
+  //
+  // // Callbacks
+  // const handleFilterOpen = useCallback(() => {
+  //   Keyboard.dismiss();
+  //   vocabularyFilterRef.current?.present();
+  // }, []);
+  //
+  // const handleFilterSheetChange = useCallback((index) => {
+  //   setIsFilterModalOpen(index >= 0);
+  // }, []);
 
   const words = useMemo(() => dictionary?.words || [], [dictionary]);
 
@@ -223,8 +225,9 @@ export default function HomeScreen() {
           <VocabularySearchField
             search={search}
             onSearchChange={setSearch}
-            onFilterPress={handleFilterOpen}
-            editable={!isFilterModalOpen}
+            // Filters are disabled for now
+            // onFilterPress={handleFilterOpen}
+            // editable={!isFilterModalOpen}
           />
 
           {/* Only block on the first load - a background refresh of a stale
@@ -249,8 +252,8 @@ export default function HomeScreen() {
             />
           )}
 
-          {/* Filter Bottom Sheet Modal */}
-          <FilterBottomSheetModal ref={vocabularyFilterRef} onSheetChange={handleFilterSheetChange} />
+          {/* Filters are disabled for now */}
+          {/* <FilterBottomSheetModal ref={vocabularyFilterRef} onSheetChange={handleFilterSheetChange} /> */}
         </>
       ) : (
         <SentenceList sentences={sortedSentences} />

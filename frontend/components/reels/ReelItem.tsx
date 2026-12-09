@@ -17,7 +17,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { getMediaUrl } from '@/utils/mediaUrl';
 import { ReelOverlay } from './overlay/ReelOverlay';
-import { CommentBottomSheetModal, snapPointsRatio as commentSnapPointsRatio } from './comments/CommentBottomSheetModal';
+// Commenting is disabled for now
+// import { CommentBottomSheetModal, snapPointsRatio as commentSnapPointsRatio } from './comments/CommentBottomSheetModal';
 import { DialogueBottomSheetModal, snapPointsRatio as dialogueSnapPointsRatio } from './subtitles/SubtitleBottomSheetModal';
 import { WordMeaningPopup } from './subtitles/WordMeaningPopup';
 import { toggleLikeReel, recordReelView } from '@/api/reelCreation';
@@ -48,7 +49,7 @@ export const ReelItem = React.memo(
     const [isLiked, setIsLiked] = useState(item.user_interaction?.is_liked || false);
     const [likesCount, setLikesCount] = useState(item.stats?.likes || 0);
     const [isPaused, setIsPaused] = useState(false);
-    const commentSheetRef = useRef<BottomSheetModal>(null);
+    // const commentSheetRef = useRef<BottomSheetModal>(null); // Commenting is disabled for now
     const dialogueSheetRef = useRef<BottomSheetModal>(null);
 
     // Some reel lists (e.g. the Node-backed creator profile) arrive without
@@ -209,11 +210,12 @@ export const ReelItem = React.memo(
     // sheet, rather than waiting for the sheet's own onChange to fire (which
     // only happens once its opening animation is already under way) - that
     // gap was visible as the sheet appearing before the video moved.
-    const handleCommentOpen = useCallback(() => {
-      sheetHeight.value = withTiming(SCREEN_HEIGHT * commentSnapPointsRatio[0], { duration: 250 });
-      commentSheetRef.current?.present();
-    }, [sheetHeight]);
-    const handleCommentClose = useCallback(() => commentSheetRef.current?.dismiss(), []);
+    // Commenting is disabled for now
+    // const handleCommentOpen = useCallback(() => {
+    //   sheetHeight.value = withTiming(SCREEN_HEIGHT * commentSnapPointsRatio[0], { duration: 250 });
+    //   commentSheetRef.current?.present();
+    // }, [sheetHeight]);
+    // const handleCommentClose = useCallback(() => commentSheetRef.current?.dismiss(), []);
 
     // Opens immediately (so the sheet's spinner is visible right away), and
     // kicks off the dialogue fetch the first time this reel turns out to
@@ -284,19 +286,20 @@ export const ReelItem = React.memo(
           isLiked={isLiked}
           likesCount={likesCount}
           animatedLikeStyle={animatedLikeStyle}
-          onComment={handleCommentOpen}
+          // onComment={handleCommentOpen} // Commenting is disabled for now
           onDialogue={handleDialogueOpen}
           onLike={handleLike}
           onMoreOptions={onMoreOptions}
           onReview={onReview}
         />
 
-        <CommentBottomSheetModal
+        {/* Commenting is disabled for now */}
+        {/* <CommentBottomSheetModal
           ref={commentSheetRef}
           reelId={item.id}
           onClose={handleCommentClose}
           sheetHeight={sheetHeight}
-        />
+        /> */}
 
         <DialogueBottomSheetModal
           ref={dialogueSheetRef}

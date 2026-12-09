@@ -11,7 +11,7 @@ interface ReelOverlayProps {
   likesCount: number;
   animatedLikeStyle: StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
   onLike: () => void;
-  onComment: () => void;
+  onComment?: () => void; // Optional while commenting is disabled
   onDialogue: () => void;
   onMoreOptions?: (item: any) => void;
   onReview?: (item: any) => void;
