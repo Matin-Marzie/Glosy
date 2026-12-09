@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ImageBackground, Animated, Easing, BackHandler } from 'react-native';
+import { View, Text, StyleSheet, Image, Animated, Easing, BackHandler } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useDictionaryContext } from '@/context/DictionaryContext';
@@ -106,11 +106,14 @@ export default function GameLoader() {
     if (isGenerating || !levelData) {
         return (
             <View style={styles.outerContainer}>
-                <ImageBackground
-                    source={{ uri: BACKGROUND_IMAGE_URI }}
-                    style={styles.container}
-                    resizeMode="cover"
-                >
+                {/* ImageBackground is deprecated - a View with an absolutely
+                    positioned Image behind its content does the same job */}
+                <View style={styles.container}>
+                    <Image
+                        source={{ uri: BACKGROUND_IMAGE_URI }}
+                        style={StyleSheet.absoluteFill}
+                        resizeMode="cover"
+                    />
 
                     <View style={{ alignItems: 'center', marginBottom: height * 0.20 }}>
                         <Animated.View style={{ transform: [{ rotate: spin }], marginBottom: 16 }}>
@@ -118,7 +121,7 @@ export default function GameLoader() {
                         </Animated.View>
                         <Text style={{ color: '#fff', fontSize: 18 }}>Generating Level...</Text>
                     </View>
-                </ImageBackground>
+                </View>
 
                 <ConfirmationPopup
                     visible={confirmVisible}

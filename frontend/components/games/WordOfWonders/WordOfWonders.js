@@ -5,7 +5,7 @@ import {
     StyleSheet,
     TouchableOpacity,
     Animated,
-    ImageBackground,
+    Image,
     PanResponder,
     BackHandler,
     Platform
@@ -820,11 +820,14 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
 
     return (
         <View style={styles.outerContainer} {...hammerPanResponder.panHandlers}>
-            <ImageBackground
-                source={{ uri: BACKGROUND_IMAGE_URI }}
-                style={styles.container}
-                resizeMode="cover"
-            >
+            {/* ImageBackground is deprecated - a View with an absolutely
+                positioned Image behind its content does the same job */}
+            <View style={styles.container}>
+                <Image
+                    source={{ uri: BACKGROUND_IMAGE_URI }}
+                    style={StyleSheet.absoluteFill}
+                    resizeMode="cover"
+                />
                 {/* Semi-transparent overlay filter */}
                 <View style={styles.overlay} />
 
@@ -1088,7 +1091,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                         />
                     )}
                 </SafeAreaView>
-            </ImageBackground>
+            </View>
         </View>
     );
 }
