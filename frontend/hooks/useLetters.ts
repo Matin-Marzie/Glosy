@@ -3,16 +3,24 @@ import { useProgress } from '@/context/ProgressContext';
 import { getLettersByCode } from '@/api/letters';
 import { getCachedByLanguage, refreshCachedByLanguage } from '@/utils/languageCache';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
-/** Teaching data stored in letters.metadata (migration 0018); every key is optional. */
-export type LetterMetadata = {
+/** A letter explained for speakers of one native language (letters.metadata.native.<code>). */
+export type LetterExplanation = {
+  /** The letter's name in the learner's script. */
   name?: string;
-  roman_name?: string;
+  /** Its sound in the learner's script. */
   transliteration?: string;
-  ipa?: string;
   sound_hint?: string;
   note?: string;
+};
+
+/** Teaching data stored in letters.metadata (migrations 0018, 0019); every key is optional. */
+export type LetterMetadata = {
+  /** The letter's name in its own language. */
+  name?: string;
+  ipa?: string;
   section?: 'alphabet' | 'vowel_signs' | 'extra';
   forms?: string[];
+  native?: Record<string, LetterExplanation>;
 };
 
 export type Letter = {
@@ -28,6 +36,10 @@ export type Letter = {
 
 const LETTERS_CACHE_KEY = 'letters_cache';
 
+/** The letter explained in the learner's native language, falling back to English. */
+export const explainLetter = (letter: Letter | undefined, nativeCode: string | undefined): LetterExplanation =>
+  (nativeCode && letter?.metadata?.native?.[nativeCode]) || letter?.metadata?.native?.en || {};
+
 // Languages whose letters were already refreshed from the API this session -
 // the cache is enough after that (the letters endpoint is rate limited).
 const refreshedThisSession = new Set<string>();
@@ -41,15 +53,14 @@ export function useLetters() {
 
   // ProgressContext is untyped JS, so its value comes through as a bare Object.
   const languages = (userProgress as { languages?: any[] } | null)?.languages;
-  const languageCode: string | undefined = useMemo(
-    () => languages?.find((l) => l.is_current_language)?.learning_language?.code,
-    [languages]
-  );
+  const current = useMemo(() => languages?.find((l) => l.is_current_language), [languages]);
+  const languageCode: string | undefined = current?.learning_language?.code;
+  const nativeCode: string | undefined = current?.native_language?.code;
 
-  const isRTL = useMemo(
-    () => Object.values(LANGUAGES_META).some((lang) => lang.code === languageCode && lang.rightToLeft),
-    [languageCode]
-  );
+  const isRtlCode = (code?: string) => Object.values(LANGUAGES_META).some((lang) => lang.code === code && lang.rightToLeft);
+  // Learning language's direction (letters, words) and the native language's (explanations).
+  const isRTL = isRtlCode(languageCode);
+  const isNativeRTL = isRtlCode(nativeCode);
 
   useEffect(() => {
     if (!languageCode) {
@@ -97,5 +108,5 @@ export function useLetters() {
     };
   }, [languageCode]);
 
-  return { letters, loading, error, languageCode, isRTL };
+  return { letters, loading, error, languageCode, nativeCode, isRTL, isNativeRTL };
 }

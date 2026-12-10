@@ -6,7 +6,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import { useVideoPlayer } from 'expo-video';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
-import { useLetters, type Letter } from '@/hooks/useLetters';
+import { explainLetter, useLetters, type Letter } from '@/hooks/useLetters';
 import { useDictionaryContext } from '@/context/DictionaryContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
@@ -29,7 +29,7 @@ export default function LetterDetailScreen() {
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { letters, loading, error, languageCode, isRTL } = useLetters();
+  const { letters, loading, error, languageCode, nativeCode, isRTL, isNativeRTL } = useLetters();
   const { dictionary } = useDictionaryContext() as { dictionary: { language_code?: string; words?: DictionaryWord[] } | null };
 
   // The API returns letters in alphabet order, which prev/next follows.
@@ -39,6 +39,8 @@ export default function LetterDetailScreen() {
   const next = index >= 0 && index < letters.length - 1 ? letters[index + 1] : undefined;
 
   const info = letter?.metadata ?? {};
+  // Name, sound and tip written for the learner's native language.
+  const local = explainLetter(letter, nativeCode);
   const formLabels = languageCode === 'fa' ? FARSI_FORM_LABELS : CASE_FORM_LABELS;
   // Letters of a language with the same IPA sound the same (ت/ط, س/ص/ث, ...).
   const sameSound = info.ipa ? letters.filter((l) => l !== letter && l.metadata?.ipa === info.ipa) : [];
@@ -74,11 +76,11 @@ export default function LetterDetailScreen() {
       vocabularyDispatch({ type: VOCABULARY_ACTIONS.ADD, payload: { wordId } });
       return;
     }
-    Alert.alert('Remove letter?', `Remove ${letter?.metadata?.roman_name ?? letter?.letter_sign} from your vocabulary? Its progress will be lost.`, [
+    Alert.alert('Remove letter?', `Remove ${local.name ?? letter?.letter_sign} from your vocabulary? Its progress will be lost.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: () => vocabularyDispatch({ type: VOCABULARY_ACTIONS.REMOVE, payload: { wordId } }) },
     ]);
-  }, [letter, isInVocabulary, vocabularyDispatch]);
+  }, [letter, local.name, isInVocabulary, vocabularyDispatch]);
 
   // replace, not push: stepping through the alphabet shouldn't pile up screens.
   const goTo = useCallback(
@@ -111,7 +113,7 @@ export default function LetterDetailScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
-      <Stack.Screen options={{ title: info.roman_name ?? letter.letter_sign }} />
+      <Stack.Screen options={{ title: local.name ?? letter.letter_sign }} />
       <ScrollView contentContainerStyle={styles.content}>
         {/* Hero: the letter, its name and its sound */}
         <View style={[styles.hero, card]}>
@@ -124,10 +126,10 @@ export default function LetterDetailScreen() {
               fit
             />
           </Pressable>
-          {!!info.roman_name && (
+          {!!local.name && (
             <Text style={[styles.heroName, subText]}>
-              {info.roman_name}
-              {info.name && info.name !== info.roman_name ? `  ·  ${info.name}` : ''}
+              {local.name}
+              {info.name && info.name !== local.name ? `  ·  ${info.name}` : ''}
             </Text>
           )}
           <View style={styles.chips}>
@@ -164,12 +166,12 @@ export default function LetterDetailScreen() {
         </View>
 
         {/* Sound */}
-        {!!(info.transliteration || info.ipa || info.sound_hint) && (
+        {!!(local.transliteration || info.ipa || local.sound_hint) && (
           <Section title="Sound" isDark={isDark}>
             <View style={[styles.card, card]}>
-              {!!info.transliteration && <Row label="Written in Latin" value={info.transliteration} isDark={isDark} />}
+              {!!local.transliteration && <Row label="In your alphabet" value={local.transliteration} isDark={isDark} />}
               {!!info.ipa && <Row label="IPA" value={`/${info.ipa}/`} isDark={isDark} />}
-              {!!info.sound_hint && <Row label="Sounds like" value={info.sound_hint} isDark={isDark} last />}
+              {!!local.sound_hint && <Row label="Sounds like" value={local.sound_hint} isDark={isDark} last />}
             </View>
           </Section>
         )}
@@ -188,10 +190,10 @@ export default function LetterDetailScreen() {
           </Section>
         )}
 
-        {!!info.note && (
+        {!!local.note && (
           <View style={[styles.note, isDark && { backgroundColor: '#15292b', borderColor: '#1f4447' }]}>
             <FontAwesome name="lightbulb-o" size={16} color={PRIMARY_COLOR} style={{ marginTop: 1 }} />
-            <Text style={[styles.noteText, text]}>{info.note}</Text>
+            <Text style={[styles.noteText, text, isNativeRTL && styles.rtlParagraph]}>{local.note}</Text>
           </View>
         )}
 
@@ -206,7 +208,7 @@ export default function LetterDetailScreen() {
                   style={({ pressed }) => [styles.letterChip, card, pressed && { opacity: 0.6 }]}
                 >
                   <LetterGlyph letter={l} fontSize={24} color={isDark ? DARK_COLORS.text : '#111827'} style={styles.letterChipSign} />
-                  <Text style={[styles.letterChipName, subText]}>{l.metadata?.roman_name ?? ''}</Text>
+                  <Text style={[styles.letterChipName, subText]}>{explainLetter(l, nativeCode).name ?? ''}</Text>
                 </Pressable>
               ))}
             </View>
@@ -246,8 +248,8 @@ export default function LetterDetailScreen() {
 
       {/* Step through the alphabet */}
       <View style={[styles.footer, isDark && { backgroundColor: DARK_COLORS.background, borderColor: DARK_COLORS.border }]}>
-        <NavButton letter={prev} direction="prev" onPress={goTo} isDark={isDark} />
-        <NavButton letter={next} direction="next" onPress={goTo} isDark={isDark} />
+        <NavButton letter={prev} direction="prev" onPress={goTo} isDark={isDark} nativeCode={nativeCode} />
+        <NavButton letter={next} direction="next" onPress={goTo} isDark={isDark} nativeCode={nativeCode} />
       </View>
     </SafeAreaView>
   );
@@ -278,11 +280,13 @@ function NavButton({
   direction,
   onPress,
   isDark,
+  nativeCode,
 }: {
   letter?: Letter;
   direction: 'prev' | 'next';
   onPress: (letter: Letter) => void;
   isDark: boolean;
+  nativeCode?: string;
 }) {
   if (!letter) return <View style={styles.navButton} />;
   const isNext = direction === 'next';
@@ -296,7 +300,7 @@ function NavButton({
       {!isNext && <FontAwesome name="chevron-left" size={12} color={PRIMARY_COLOR} />}
       <LetterGlyph letter={letter} fontSize={22} color={isDark ? DARK_COLORS.text : '#111827'} style={styles.navSign} />
       <Text style={[styles.navName, isDark && { color: DARK_COLORS.textSecondary }]} numberOfLines={1}>
-        {letter.metadata?.roman_name ?? ''}
+        {explainLetter(letter, nativeCode).name ?? ''}
       </Text>
       {isNext && <FontAwesome name="chevron-right" size={12} color={PRIMARY_COLOR} />}
     </Pressable>
@@ -542,6 +546,10 @@ const styles = StyleSheet.create({
   },
   rtlText: {
     writingDirection: 'rtl',
+  },
+  rtlParagraph: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
   footer: {
     flexDirection: 'row',

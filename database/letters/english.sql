@@ -1,36 +1,37 @@
 -- English alphabet (a-z).
--- metadata holds the teaching data (name, sound, note, section, forms) - see
--- migrations/0018_add_letter_metadata.sql. word_id is looked up from the
--- language's 'letter' word, so load the dictionaries (database/words/) first.
+-- metadata holds the teaching data: name, ipa, section and forms for
+-- everyone, and native.<language code> with the explanations for speakers of
+-- that language - see migrations/0018 and 0019. word_id is looked up from
+-- the language's 'letter' word, so load the dictionaries (database/words/) first.
 INSERT INTO letters (letter_sign, type, language_id, audio_url, metadata, image_url, word_id)
 SELECT v.*, w.id
 FROM (VALUES
-('a', 'vowel', 1, NULL, '{"name": "a", "roman_name": "a", "transliteration": "a", "section": "alphabet", "forms": ["A", "a"]}'::jsonb, NULL),
-('b', 'consonant', 1, NULL, '{"name": "bee", "roman_name": "bee", "transliteration": "b", "section": "alphabet", "forms": ["B", "b"]}'::jsonb, NULL),
-('c', 'consonant', 1, NULL, '{"name": "cee", "roman_name": "cee", "transliteration": "c", "section": "alphabet", "forms": ["C", "c"]}'::jsonb, NULL),
-('d', 'consonant', 1, NULL, '{"name": "dee", "roman_name": "dee", "transliteration": "d", "section": "alphabet", "forms": ["D", "d"]}'::jsonb, NULL),
-('e', 'vowel', 1, NULL, '{"name": "e", "roman_name": "e", "transliteration": "e", "section": "alphabet", "forms": ["E", "e"]}'::jsonb, NULL),
-('f', 'consonant', 1, NULL, '{"name": "ef", "roman_name": "ef", "transliteration": "f", "section": "alphabet", "forms": ["F", "f"]}'::jsonb, NULL),
-('g', 'consonant', 1, NULL, '{"name": "gee", "roman_name": "gee", "transliteration": "g", "section": "alphabet", "forms": ["G", "g"]}'::jsonb, NULL),
-('h', 'consonant', 1, NULL, '{"name": "aitch", "roman_name": "aitch", "transliteration": "h", "section": "alphabet", "forms": ["H", "h"]}'::jsonb, NULL),
-('i', 'vowel', 1, NULL, '{"name": "i", "roman_name": "i", "transliteration": "i", "section": "alphabet", "forms": ["I", "i"]}'::jsonb, NULL),
-('j', 'consonant', 1, NULL, '{"name": "jay", "roman_name": "jay", "transliteration": "j", "section": "alphabet", "forms": ["J", "j"]}'::jsonb, NULL),
-('k', 'consonant', 1, NULL, '{"name": "kay", "roman_name": "kay", "transliteration": "k", "section": "alphabet", "forms": ["K", "k"]}'::jsonb, NULL),
-('l', 'consonant', 1, NULL, '{"name": "el", "roman_name": "el", "transliteration": "l", "section": "alphabet", "forms": ["L", "l"]}'::jsonb, NULL),
-('m', 'consonant', 1, NULL, '{"name": "em", "roman_name": "em", "transliteration": "m", "section": "alphabet", "forms": ["M", "m"]}'::jsonb, NULL),
-('n', 'consonant', 1, NULL, '{"name": "en", "roman_name": "en", "transliteration": "n", "section": "alphabet", "forms": ["N", "n"]}'::jsonb, NULL),
-('o', 'vowel', 1, NULL, '{"name": "o", "roman_name": "o", "transliteration": "o", "section": "alphabet", "forms": ["O", "o"]}'::jsonb, NULL),
-('p', 'consonant', 1, NULL, '{"name": "pee", "roman_name": "pee", "transliteration": "p", "section": "alphabet", "forms": ["P", "p"]}'::jsonb, NULL),
-('q', 'consonant', 1, NULL, '{"name": "cue", "roman_name": "cue", "transliteration": "q", "section": "alphabet", "forms": ["Q", "q"]}'::jsonb, NULL),
-('r', 'consonant', 1, NULL, '{"name": "ar", "roman_name": "ar", "transliteration": "r", "section": "alphabet", "forms": ["R", "r"]}'::jsonb, NULL),
-('s', 'consonant', 1, NULL, '{"name": "ess", "roman_name": "ess", "transliteration": "s", "section": "alphabet", "forms": ["S", "s"]}'::jsonb, NULL),
-('t', 'consonant', 1, NULL, '{"name": "tee", "roman_name": "tee", "transliteration": "t", "section": "alphabet", "forms": ["T", "t"]}'::jsonb, NULL),
-('u', 'vowel', 1, NULL, '{"name": "u", "roman_name": "u", "transliteration": "u", "section": "alphabet", "forms": ["U", "u"]}'::jsonb, NULL),
-('v', 'consonant', 1, NULL, '{"name": "vee", "roman_name": "vee", "transliteration": "v", "section": "alphabet", "forms": ["V", "v"]}'::jsonb, NULL),
-('w', 'consonant', 1, NULL, '{"name": "double-u", "roman_name": "double-u", "transliteration": "w", "section": "alphabet", "forms": ["W", "w"]}'::jsonb, NULL),
-('x', 'consonant', 1, NULL, '{"name": "ex", "roman_name": "ex", "transliteration": "x", "section": "alphabet", "forms": ["X", "x"]}'::jsonb, NULL),
-('y', 'consonant', 1, NULL, '{"name": "wy", "roman_name": "wy", "transliteration": "y", "section": "alphabet", "forms": ["Y", "y"]}'::jsonb, NULL),
-('z', 'consonant', 1, NULL, '{"name": "zed / zee", "roman_name": "zed / zee", "transliteration": "z", "section": "alphabet", "forms": ["Z", "z"]}'::jsonb, NULL)
+('a', 'vowel', 1, NULL, '{"name": "a", "ipa": "æ", "section": "alphabet", "forms": ["A", "a"], "native": {"fa": {"name": "اِی", "transliteration": "اَ / اِی", "sound_hint": "مثل «اَ» در «اَسب» (cat)، یا «اِی» (name)"}, "el": {"name": "έι", "transliteration": "α / έι", "sound_hint": "σαν το α στο «άνθρωπος» (cat), ή «έι» (name)"}}}'::jsonb, NULL),
+('b', 'consonant', 1, NULL, '{"name": "bee", "ipa": "b", "section": "alphabet", "forms": ["B", "b"], "native": {"fa": {"name": "بی", "transliteration": "ب", "sound_hint": "مثل «ب» در «بابا»"}, "el": {"name": "μπι", "transliteration": "μπ", "sound_hint": "σαν το μπ στο «μπάλα»"}}}'::jsonb, NULL),
+('c', 'consonant', 1, NULL, '{"name": "cee", "ipa": "k", "section": "alphabet", "forms": ["C", "c"], "native": {"fa": {"name": "سی", "transliteration": "ک / س", "sound_hint": "معمولاً مثل «ک» (cat)؛ پیش از e، i و y مثل «س» (city)"}, "el": {"name": "σι", "transliteration": "κ / σ", "sound_hint": "συνήθως σαν κ (cat)· πριν από e, i και y σαν σ (city)"}}}'::jsonb, NULL),
+('d', 'consonant', 1, NULL, '{"name": "dee", "ipa": "d", "section": "alphabet", "forms": ["D", "d"], "native": {"fa": {"name": "دی", "transliteration": "د", "sound_hint": "مثل «د» در «در»"}, "el": {"name": "ντι", "transliteration": "ντ", "sound_hint": "σαν το ντ στο «ντομάτα»"}}}'::jsonb, NULL),
+('e', 'vowel', 1, NULL, '{"name": "e", "ipa": "e", "section": "alphabet", "forms": ["E", "e"], "native": {"fa": {"name": "ای", "transliteration": "اِ / ای", "sound_hint": "مثل «اِ» در «اِسم» (bed)، یا «ای» (me)"}, "el": {"name": "ι", "transliteration": "ε / ι", "sound_hint": "σαν το ε στο «έλα» (bed), ή ι (me)"}}}'::jsonb, NULL),
+('f', 'consonant', 1, NULL, '{"name": "ef", "ipa": "f", "section": "alphabet", "forms": ["F", "f"], "native": {"fa": {"name": "اِف", "transliteration": "ف", "sound_hint": "مثل «ف» در «فیل»"}, "el": {"name": "εφ", "transliteration": "φ", "sound_hint": "σαν το φ στο «φως»"}}}'::jsonb, NULL),
+('g', 'consonant', 1, NULL, '{"name": "gee", "ipa": "ɡ", "section": "alphabet", "forms": ["G", "g"], "native": {"fa": {"name": "جی", "transliteration": "گ / ج", "sound_hint": "معمولاً مثل «گ» (go)؛ گاهی مثل «ج» (gym)"}, "el": {"name": "τζι", "transliteration": "γκ / τζ", "sound_hint": "συνήθως σαν γκ (go)· μερικές φορές σαν τζ (gym)"}}}'::jsonb, NULL),
+('h', 'consonant', 1, NULL, '{"name": "aitch", "ipa": "h", "section": "alphabet", "forms": ["H", "h"], "native": {"fa": {"name": "اِیچ", "transliteration": "ه", "sound_hint": "مثل «ه» در «هوا»"}, "el": {"name": "έιτς", "transliteration": "χ", "sound_hint": "ένα απαλό χ, μόνο με ανάσα (hat)"}}}'::jsonb, NULL),
+('i', 'vowel', 1, NULL, '{"name": "i", "ipa": "ɪ", "section": "alphabet", "forms": ["I", "i"], "native": {"fa": {"name": "آی", "transliteration": "اِ / آی", "sound_hint": "مثل «اِ» کوتاه (sit)، یا «آی» (time)"}, "el": {"name": "άι", "transliteration": "ι / άι", "sound_hint": "σαν ένα σύντομο ι (sit), ή «άι» (time)"}}}'::jsonb, NULL),
+('j', 'consonant', 1, NULL, '{"name": "jay", "ipa": "d͡ʒ", "section": "alphabet", "forms": ["J", "j"], "native": {"fa": {"name": "جِی", "transliteration": "ج", "sound_hint": "مثل «ج» در «جوجه»"}, "el": {"name": "τζέι", "transliteration": "τζ", "sound_hint": "σαν το τζ στο «τζάκι»"}}}'::jsonb, NULL),
+('k', 'consonant', 1, NULL, '{"name": "kay", "ipa": "k", "section": "alphabet", "forms": ["K", "k"], "native": {"fa": {"name": "کِی", "transliteration": "ک", "sound_hint": "مثل «ک» در «کتاب»"}, "el": {"name": "κέι", "transliteration": "κ", "sound_hint": "σαν το κ στο «καλά»"}}}'::jsonb, NULL),
+('l', 'consonant', 1, NULL, '{"name": "el", "ipa": "l", "section": "alphabet", "forms": ["L", "l"], "native": {"fa": {"name": "اِل", "transliteration": "ل", "sound_hint": "مثل «ل» در «لب»"}, "el": {"name": "ελ", "transliteration": "λ", "sound_hint": "σαν το λ στο «λάθος»"}}}'::jsonb, NULL),
+('m', 'consonant', 1, NULL, '{"name": "em", "ipa": "m", "section": "alphabet", "forms": ["M", "m"], "native": {"fa": {"name": "اِم", "transliteration": "م", "sound_hint": "مثل «م» در «مادر»"}, "el": {"name": "εμ", "transliteration": "μ", "sound_hint": "σαν το μ στο «μήλο»"}}}'::jsonb, NULL),
+('n', 'consonant', 1, NULL, '{"name": "en", "ipa": "n", "section": "alphabet", "forms": ["N", "n"], "native": {"fa": {"name": "اِن", "transliteration": "ن", "sound_hint": "مثل «ن» در «نان»"}, "el": {"name": "εν", "transliteration": "ν", "sound_hint": "σαν το ν στο «νερό»"}}}'::jsonb, NULL),
+('o', 'vowel', 1, NULL, '{"name": "o", "ipa": "ɒ", "section": "alphabet", "forms": ["O", "o"], "native": {"fa": {"name": "اُو", "transliteration": "اُ / اُو", "sound_hint": "مثل «اُ» (hot)، یا «اُو» (go)"}, "el": {"name": "όου", "transliteration": "ο / όου", "sound_hint": "σαν το ο (hot), ή «όου» (go)"}}}'::jsonb, NULL),
+('p', 'consonant', 1, NULL, '{"name": "pee", "ipa": "p", "section": "alphabet", "forms": ["P", "p"], "native": {"fa": {"name": "پی", "transliteration": "پ", "sound_hint": "مثل «پ» در «پا»"}, "el": {"name": "πι", "transliteration": "π", "sound_hint": "σαν το π στο «πόρτα»"}}}'::jsonb, NULL),
+('q', 'consonant', 1, NULL, '{"name": "cue", "ipa": "k", "section": "alphabet", "forms": ["Q", "q"], "native": {"fa": {"name": "کیو", "transliteration": "ک", "sound_hint": "مثل «ک»؛ تقریباً همیشه با u می‌آید (queen)"}, "el": {"name": "κιου", "transliteration": "κ", "sound_hint": "σαν κ· σχεδόν πάντα ακολουθείται από u (queen)"}}}'::jsonb, NULL),
+('r', 'consonant', 1, NULL, '{"name": "ar", "ipa": "ɹ", "section": "alphabet", "forms": ["R", "r"], "native": {"fa": {"name": "آر", "transliteration": "ر", "sound_hint": "مثل «ر»، ولی زبان به سقف دهان نمی‌خورد"}, "el": {"name": "αρ", "transliteration": "ρ", "sound_hint": "ένα μαλακό ρ, χωρίς να χτυπά η γλώσσα"}}}'::jsonb, NULL),
+('s', 'consonant', 1, NULL, '{"name": "ess", "ipa": "s", "section": "alphabet", "forms": ["S", "s"], "native": {"fa": {"name": "اِس", "transliteration": "س", "sound_hint": "مثل «س» در «سیب»"}, "el": {"name": "ες", "transliteration": "σ", "sound_hint": "σαν το σ στο «σπίτι»"}}}'::jsonb, NULL),
+('t', 'consonant', 1, NULL, '{"name": "tee", "ipa": "t", "section": "alphabet", "forms": ["T", "t"], "native": {"fa": {"name": "تی", "transliteration": "ت", "sound_hint": "مثل «ت» در «توپ»"}, "el": {"name": "τι", "transliteration": "τ", "sound_hint": "σαν το τ στο «τώρα»"}}}'::jsonb, NULL),
+('u', 'vowel', 1, NULL, '{"name": "u", "ipa": "ʌ", "section": "alphabet", "forms": ["U", "u"], "native": {"fa": {"name": "یو", "transliteration": "اَ / او", "sound_hint": "مثل «اَ» (cup)، یا «او» (rule)"}, "el": {"name": "γιου", "transliteration": "α / ου", "sound_hint": "σαν το α (cup), ή ου (rule)"}}}'::jsonb, NULL),
+('v', 'consonant', 1, NULL, '{"name": "vee", "ipa": "v", "section": "alphabet", "forms": ["V", "v"], "native": {"fa": {"name": "وی", "transliteration": "و", "sound_hint": "مثل «و» در «ورزش»"}, "el": {"name": "βι", "transliteration": "β", "sound_hint": "σαν το β στο «βάρκα»"}}}'::jsonb, NULL),
+('w', 'consonant', 1, NULL, '{"name": "double-u", "ipa": "w", "section": "alphabet", "forms": ["W", "w"], "native": {"fa": {"name": "دابل‌یو", "transliteration": "و", "sound_hint": "مثل «و» با لب‌های گرد، شبیه «او»ی کوتاه (water)"}, "el": {"name": "ντάμπλγιου", "transliteration": "ου", "sound_hint": "σαν ένα σύντομο ου πριν από φωνήεν (water)"}}}'::jsonb, NULL),
+('x', 'consonant', 1, NULL, '{"name": "ex", "ipa": "ks", "section": "alphabet", "forms": ["X", "x"], "native": {"fa": {"name": "اِکس", "transliteration": "کس", "sound_hint": "مثل «کس» در «عکس» (box)"}, "el": {"name": "εξ", "transliteration": "ξ", "sound_hint": "σαν το ξ στο «ξύλο» (box)"}}}'::jsonb, NULL),
+('y', 'consonant', 1, NULL, '{"name": "wy", "ipa": "j", "section": "alphabet", "forms": ["Y", "y"], "native": {"fa": {"name": "وای", "transliteration": "ی", "sound_hint": "مثل «ی» در «یار» (yes)"}, "el": {"name": "γουάι", "transliteration": "γ", "sound_hint": "σαν το γ στο «γιατί» (yes)"}}}'::jsonb, NULL),
+('z', 'consonant', 1, NULL, '{"name": "zed / zee", "ipa": "z", "section": "alphabet", "forms": ["Z", "z"], "native": {"fa": {"name": "زِد / زی", "transliteration": "ز", "sound_hint": "مثل «ز» در «زمین»"}, "el": {"name": "ζεντ / ζι", "transliteration": "ζ", "sound_hint": "σαν το ζ στο «ζάχαρη»"}}}'::jsonb, NULL)
 ) AS v(letter_sign, type, language_id, audio_url, metadata, image_url)
 JOIN words w
   ON w.language_id = v.language_id

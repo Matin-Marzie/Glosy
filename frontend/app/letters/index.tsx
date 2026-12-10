@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
-import { useLetters, type Letter } from '@/hooks/useLetters';
+import { explainLetter, useLetters, type Letter } from '@/hooks/useLetters';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { wordProgress, type FsrsVocabEntry } from '@/utils/fsrs';
 import LetterGlyph from '@/components/letters/LetterGlyph';
@@ -24,7 +24,7 @@ const chunk = <T,>(items: T[]): T[][] => {
 export default function LettersScreen() {
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
-  const { letters, loading, error, languageCode, isRTL } = useLetters();
+  const { letters, loading, error, languageCode, nativeCode, isRTL } = useLetters();
   // Untyped JS context: a map of word id -> FSRS entry.
   const userVocabulary = useVocabularyContext().userVocabulary as Record<string, FsrsVocabEntry> | undefined;
 
@@ -53,7 +53,7 @@ export default function LettersScreen() {
     ({ item: row }: { item: Letter[] }) => (
       <View style={[styles.row, isRTL && styles.rowRTL]}>
         {row.map((letter) => {
-          const name = letter.metadata?.roman_name;
+          const name = explainLetter(letter, nativeCode).name;
           const progress = wordProgress(letter.word_id != null ? userVocabulary?.[letter.word_id] : undefined, undefined, LETTER_MASTERED_DAYS);
           return (
             <Pressable
@@ -90,7 +90,7 @@ export default function LettersScreen() {
           ))}
       </View>
     ),
-    [isDark, isRTL, openLetter, userVocabulary],
+    [isDark, isRTL, openLetter, userVocabulary, nativeCode],
   );
 
   const renderSectionHeader = useCallback(

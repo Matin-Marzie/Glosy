@@ -22,7 +22,7 @@ export default function LetterGlyph({ letter, fontSize, color, style, fit }: Pro
     return (
       <Image
         source={{ uri: letter.image_url }}
-        accessibilityLabel={letter.metadata?.roman_name ?? letter.letter_sign}
+        accessibilityLabel={letter.metadata?.name ?? letter.letter_sign}
         style={{ width, height: width * 0.82, marginVertical: fontSize * 0.25, tintColor: color }}
         resizeMode="contain"
       />
