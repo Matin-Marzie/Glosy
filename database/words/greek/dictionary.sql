@@ -13719,7 +13719,7 @@ VALUES
 (185049, 'ο', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185050, 'π', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185051, 'ρ', 'letter', NULL, NULL, 2, 'N', 'το'),
-(185052, 'σ, ς', 'letter', NULL, NULL, 2, 'N', 'το'),
+(185052, 'σ ς', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185053, 'τ', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185054, 'υ', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185055, 'φ', 'letter', NULL, NULL, 2, 'N', 'το'),

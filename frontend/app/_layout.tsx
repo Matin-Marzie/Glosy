@@ -246,19 +246,12 @@ function RootLayoutNav() {
             },
           }}
         />
+        {/* letters/ has its own stack (grid -> letter detail), with the headers set in letters/_layout.tsx */}
         <Stack.Screen
           name="letters"
           options={{
             presentation: 'modal',
-            headerShown: true,
-            title: 'Letters',
-            headerStyle: {
-              backgroundColor: PRIMARY_COLOR,
-            },
-            headerTintColor: '#fff',
-            headerTitleStyle: {
-              fontWeight: 'bold',
-            },
+            headerShown: false,
           }}
         />
         <Stack.Screen

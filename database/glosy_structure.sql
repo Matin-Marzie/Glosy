@@ -251,7 +251,9 @@ CREATE TABLE public.letters (
     audio_url text,
     image_url text,
     language_id bigint NOT NULL,
-    CONSTRAINT letters_type_check CHECK (((type)::text = ANY (ARRAY['vowel'::text, 'consonant'::text, 'short_vowel'::text, 'long_vowel'::text])))
+    word_id bigint,
+    metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
+    CONSTRAINT letters_type_check CHECK (((type)::text = ANY (ARRAY['vowel'::text, 'consonant'::text, 'short_vowel'::text, 'long_vowel'::text, 'sign'::text])))
 );
 
 
@@ -1202,6 +1204,13 @@ CREATE INDEX idx_words_language_id ON public.words USING btree (language_id);
 
 
 --
+-- Name: letters_word_id_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX letters_word_id_key ON public.letters USING btree (word_id);
+
+
+--
 -- Name: uq_user_sentences_user_sentence; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1283,6 +1292,14 @@ ALTER TABLE ONLY public.grammer_videos
 
 ALTER TABLE ONLY public.letters
     ADD CONSTRAINT letters_language_id_fkey FOREIGN KEY (language_id) REFERENCES public.languages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: letters letters_word_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.letters
+    ADD CONSTRAINT letters_word_id_fkey FOREIGN KEY (word_id) REFERENCES public.words(id) ON DELETE SET NULL;
 
 
 --

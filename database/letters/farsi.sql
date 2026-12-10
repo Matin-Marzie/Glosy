@@ -1,35 +1,52 @@
--- Farsi alphabet (32 letters). Only ا (Alef), و (Vav) and ی (Ye) mark long vowels in
--- written Farsi - short vowels aren't written, so everything else is a consonant.
-INSERT INTO letters (letter_sign, type, language_id) VALUES
-('الف', 'vowel', 3),   -- Alef
-('ب', 'consonant', 3),   -- Be
-('پ', 'consonant', 3),   -- Pe
-('ت', 'consonant', 3),   -- Te
-('ث', 'consonant', 3),   -- Se
-('ج', 'consonant', 3),   -- Jim
-('چ', 'consonant', 3),   -- Che
-('ح', 'consonant', 3),   -- He
-('خ', 'consonant', 3),   -- Khe
-('د', 'consonant', 3),   -- Dal
-('ذ', 'consonant', 3),   -- Zal
-('ر', 'consonant', 3),   -- Re
-('ز', 'consonant', 3),   -- Ze
-('ژ', 'consonant', 3),   -- Zhe
-('س', 'consonant', 3),   -- Sin
-('ش', 'consonant', 3),   -- Shin
-('ص', 'consonant', 3),   -- Sad
-('ض', 'consonant', 3),   -- Zad
-('ط', 'consonant', 3),   -- Ta
-('ظ', 'consonant', 3),   -- Za
-('ع', 'consonant', 3),   -- Ayn
-('غ', 'consonant', 3),   -- Ghayn
-('ف', 'consonant', 3),   -- Fe
-('ق', 'consonant', 3),   -- Qaf
-('ک', 'consonant', 3),   -- Kaf
-('گ', 'consonant', 3),   -- Gaf
-('ل', 'consonant', 3),   -- Lam
-('م', 'consonant', 3),   -- Mim
-('ن', 'consonant', 3),   -- Nun
-('و', 'vowel', 3),   -- Vav
-('ه', 'consonant', 3),   -- He
-('ی', 'vowel', 3);   -- Ye
+-- Farsi letters: the 32-letter alphabet, the vowel signs (short vowels shown on a
+-- bearer alef, long vowels in both spellings), Hamze and Tashdid.
+-- metadata holds the teaching data (name, sound, note, section, forms) - see
+-- migrations/0018_add_letter_metadata.sql. word_id is looked up from the
+-- language's 'letter' word, so load the dictionaries (database/words/) first.
+INSERT INTO letters (letter_sign, type, language_id, audio_url, metadata, image_url, word_id)
+SELECT v.*, w.id
+FROM (VALUES
+('آ ا', 'long_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/aa.mp3', '{"name": "الف", "roman_name": "Alef", "transliteration": "â", "ipa": "ɒː", "sound_hint": "a in \"father\"", "note": "آ (with the madda) is used at the start of a word, ا everywhere else. At the start of a word a bare ا only carries a short vowel (اَ اِ اُ).", "section": "alphabet", "forms": ["ا", "آ", "ـا", "ـا"]}'::jsonb, NULL),
+('ب', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/b.mp3', '{"name": "بِ", "roman_name": "Be", "transliteration": "b", "ipa": "b", "sound_hint": "b in \"book\"", "section": "alphabet", "forms": ["ب", "بـ", "ـبـ", "ـب"]}'::jsonb, NULL),
+('پ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/p.mp3', '{"name": "پِ", "roman_name": "Pe", "transliteration": "p", "ipa": "p", "sound_hint": "p in \"pen\"", "section": "alphabet", "forms": ["پ", "پـ", "ـپـ", "ـپ"]}'::jsonb, NULL),
+('ت', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/t.mp3', '{"name": "تِ", "roman_name": "Te", "transliteration": "t", "ipa": "t", "sound_hint": "t in \"ten\"", "section": "alphabet", "forms": ["ت", "تـ", "ـتـ", "ـت"]}'::jsonb, NULL),
+('ث', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/s-senoghte.mp3', '{"name": "ثِ", "roman_name": "Se", "transliteration": "s", "ipa": "s", "sound_hint": "s in \"sad\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ث", "ثـ", "ـثـ", "ـث"]}'::jsonb, NULL),
+('ج', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/jim.mp3', '{"name": "جیم", "roman_name": "Jim", "transliteration": "j", "ipa": "d͡ʒ", "sound_hint": "j in \"job\"", "section": "alphabet", "forms": ["ج", "جـ", "ـجـ", "ـج"]}'::jsonb, NULL),
+('چ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/ch.mp3', '{"name": "چِ", "roman_name": "Che", "transliteration": "ch", "ipa": "t͡ʃ", "sound_hint": "ch in \"cheese\"", "section": "alphabet", "forms": ["چ", "چـ", "ـچـ", "ـچ"]}'::jsonb, NULL),
+('ح', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/h-jim.mp3', '{"name": "حِ", "roman_name": "He (jimi)", "transliteration": "h", "ipa": "h", "sound_hint": "h in \"hit\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ح", "حـ", "ـحـ", "ـح"]}'::jsonb, NULL),
+('خ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/kh.mp3', '{"name": "خِ", "roman_name": "Khe", "transliteration": "kh", "ipa": "x", "sound_hint": "ch in Scottish \"loch\"", "section": "alphabet", "forms": ["خ", "خـ", "ـخـ", "ـخ"]}'::jsonb, NULL),
+('د', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/d.mp3', '{"name": "دال", "roman_name": "Dal", "transliteration": "d", "ipa": "d", "sound_hint": "d in \"do\"", "section": "alphabet", "forms": ["د", "د", "ـد", "ـد"]}'::jsonb, NULL),
+('ذ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/de-ze.mp3', '{"name": "ذال", "roman_name": "Zal", "transliteration": "z", "ipa": "z", "sound_hint": "z in \"zoo\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ذ", "ذ", "ـذ", "ـذ"]}'::jsonb, NULL),
+('ر', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/r.mp3', '{"name": "رِ", "roman_name": "Re", "transliteration": "r", "ipa": "ɾ", "sound_hint": "tapped r, as in Spanish \"pero\"", "section": "alphabet", "forms": ["ر", "ر", "ـر", "ـر"]}'::jsonb, NULL),
+('ز', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/z.mp3', '{"name": "زِ", "roman_name": "Ze", "transliteration": "z", "ipa": "z", "sound_hint": "z in \"zoo\"", "section": "alphabet", "forms": ["ز", "ز", "ـز", "ـز"]}'::jsonb, NULL),
+('ژ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/zh.mp3', '{"name": "ژِ", "roman_name": "Zhe", "transliteration": "zh", "ipa": "ʒ", "sound_hint": "s in \"measure\"", "section": "alphabet", "forms": ["ژ", "ژ", "ـژ", "ـژ"]}'::jsonb, NULL),
+('س', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/s.mp3', '{"name": "سین", "roman_name": "Sin", "transliteration": "s", "ipa": "s", "sound_hint": "s in \"sad\"", "section": "alphabet", "forms": ["س", "سـ", "ـسـ", "ـس"]}'::jsonb, NULL),
+('ش', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/sh.mp3', '{"name": "شین", "roman_name": "Shin", "transliteration": "sh", "ipa": "ʃ", "sound_hint": "sh in \"she\"", "section": "alphabet", "forms": ["ش", "شـ", "ـشـ", "ـش"]}'::jsonb, NULL),
+('ص', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/sad.mp3', '{"name": "صاد", "roman_name": "Sad", "transliteration": "s", "ipa": "s", "sound_hint": "s in \"sad\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ص", "صـ", "ـصـ", "ـص"]}'::jsonb, NULL),
+('ض', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/zad.mp3', '{"name": "ضاد", "roman_name": "Zad", "transliteration": "z", "ipa": "z", "sound_hint": "z in \"zoo\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ض", "ضـ", "ـضـ", "ـض"]}'::jsonb, NULL),
+('ط', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/t-daste-dar.mp3', '{"name": "طا", "roman_name": "Ta", "transliteration": "t", "ipa": "t", "sound_hint": "t in \"ten\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ط", "طـ", "ـطـ", "ـط"]}'::jsonb, NULL),
+('ظ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/z-daste-dar.mp3', '{"name": "ظا", "roman_name": "Za", "transliteration": "z", "ipa": "z", "sound_hint": "z in \"zoo\"", "note": "Found mostly in words borrowed from Arabic.", "section": "alphabet", "forms": ["ظ", "ظـ", "ـظـ", "ـظ"]}'::jsonb, NULL),
+('ع', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/ayn.mp3', '{"name": "عِین", "roman_name": "Eyn", "transliteration": "''", "ipa": "ʔ", "sound_hint": "the catch in \"uh-oh\"", "note": "Often silent between vowels, where it just lengthens the vowel.", "section": "alphabet", "forms": ["ع", "عـ", "ـعـ", "ـع"]}'::jsonb, NULL),
+('غ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/ghayn.mp3', '{"name": "غِین", "roman_name": "Gheyn", "transliteration": "gh", "ipa": "ɢ", "sound_hint": "like a French r", "section": "alphabet", "forms": ["غ", "غـ", "ـغـ", "ـغ"]}'::jsonb, NULL),
+('ف', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/f.mp3', '{"name": "فِ", "roman_name": "Fe", "transliteration": "f", "ipa": "f", "sound_hint": "f in \"food\"", "section": "alphabet", "forms": ["ف", "فـ", "ـفـ", "ـف"]}'::jsonb, NULL),
+('ق', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/gh.mp3', '{"name": "قاف", "roman_name": "Ghaf", "transliteration": "gh", "ipa": "ɢ", "sound_hint": "like a French r", "note": "In Farsi it sounds the same as غ.", "section": "alphabet", "forms": ["ق", "قـ", "ـقـ", "ـق"]}'::jsonb, NULL),
+('ک', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/k.mp3', '{"name": "کاف", "roman_name": "Kaf", "transliteration": "k", "ipa": "k", "sound_hint": "k in \"kite\"", "section": "alphabet", "forms": ["ک", "کـ", "ـکـ", "ـک"]}'::jsonb, NULL),
+('گ', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/g.mp3', '{"name": "گاف", "roman_name": "Gaf", "transliteration": "g", "ipa": "ɡ", "sound_hint": "g in \"get\"", "section": "alphabet", "forms": ["گ", "گـ", "ـگـ", "ـگ"]}'::jsonb, NULL),
+('ل', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/l.mp3', '{"name": "لام", "roman_name": "Lam", "transliteration": "l", "ipa": "l", "sound_hint": "l in \"let\"", "section": "alphabet", "forms": ["ل", "لـ", "ـلـ", "ـل"]}'::jsonb, NULL),
+('م', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/m.mp3', '{"name": "میم", "roman_name": "Mim", "transliteration": "m", "ipa": "m", "sound_hint": "m in \"milk\"", "section": "alphabet", "forms": ["م", "مـ", "ـمـ", "ـم"]}'::jsonb, NULL),
+('ن', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/n.mp3', '{"name": "نون", "roman_name": "Nun", "transliteration": "n", "ipa": "n", "sound_hint": "n in \"nice\"", "section": "alphabet", "forms": ["ن", "نـ", "ـنـ", "ـن"]}'::jsonb, NULL),
+('و', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/v.mp3', '{"name": "واو", "roman_name": "Vav", "transliteration": "v", "ipa": "v", "sound_hint": "v in \"very\"", "note": "Also spells the vowels \"u\" and \"o\" (see او و).", "section": "alphabet", "forms": ["و", "و", "ـو", "ـو"]}'::jsonb, NULL),
+('ه', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/h.mp3', '{"name": "هِ", "roman_name": "He (do-cheshm)", "transliteration": "h", "ipa": "h", "sound_hint": "h in \"hit\"", "note": "At the end of a word it is often silent and marks a final \"e\" sound (خانه).", "section": "alphabet", "forms": ["ه", "هـ", "ـهـ", "ـه"]}'::jsonb, NULL),
+('ی', 'consonant', 3, 'https://media.glosy.gr/noamuz/audio/letters/y.mp3', '{"name": "یِ", "roman_name": "Ye", "transliteration": "y", "ipa": "j", "sound_hint": "y in \"yes\"", "note": "Also spells the vowel \"i\" (see ای ی).", "section": "alphabet", "forms": ["ی", "یـ", "ـیـ", "ـی"]}'::jsonb, NULL),
+('اَ َ', 'short_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/a.mp3', '{"name": "زِبَر", "roman_name": "Zebar (fathe)", "transliteration": "a", "ipa": "æ", "sound_hint": "a in \"cat\"", "note": "Usually not written. Placed above the letter it follows.", "section": "vowel_signs"}'::jsonb, NULL),
+('اِ ِ', 'short_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/e.mp3', '{"name": "زیر", "roman_name": "Zir (kasre)", "transliteration": "e", "ipa": "e", "sound_hint": "e in \"get\"", "note": "Usually not written. Placed below the letter it follows.", "section": "vowel_signs"}'::jsonb, NULL),
+('اُ ُ', 'short_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/o.mp3', '{"name": "پیش", "roman_name": "Pish (zamme)", "transliteration": "o", "ipa": "o", "sound_hint": "o in \"more\"", "note": "Usually not written. Placed above the letter it follows.", "section": "vowel_signs"}'::jsonb, NULL),
+('او و', 'long_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/u.mp3', '{"name": "او", "roman_name": "U", "transliteration": "u", "ipa": "uː", "sound_hint": "oo in \"food\"", "note": "Written او at the start of a word, و elsewhere.", "section": "vowel_signs", "forms": ["و", "او", "ـو", "ـو"]}'::jsonb, NULL),
+('ای ی', 'long_vowel', 3, 'https://media.glosy.gr/noamuz/audio/letters/i.mp3', '{"name": "ای", "roman_name": "I", "transliteration": "i", "ipa": "iː", "sound_hint": "ee in \"see\"", "note": "Written ای at the start of a word, ی elsewhere.", "section": "vowel_signs", "forms": ["ی", "ایـ", "ـیـ", "ـی"]}'::jsonb, NULL),
+('ء', 'consonant', 3, NULL, '{"name": "هَمزه", "roman_name": "Hamze", "transliteration": "''", "ipa": "ʔ", "sound_hint": "the catch in \"uh-oh\"", "note": "Also written on a seat: أ ؤ ئ (رئیس, مؤمن).", "section": "extra"}'::jsonb, NULL),
+('ـّ', 'sign', 3, NULL, '{"name": "تَشدید", "roman_name": "Tashdid", "sound_hint": "say the letter twice as long, like \"kk\" in \"bookkeeper\"", "note": "Doubles the consonant it sits on: بَچّه (bachche), اوّل (avval). Usually not written.", "section": "extra"}'::jsonb, 'https://media.glosy.gr/noamuz/images/letters/tashdid.png')
+) AS v(letter_sign, type, language_id, audio_url, metadata, image_url)
+JOIN words w
+  ON w.language_id = v.language_id
+ AND w.part_of_speech = 'letter'
+ AND w.written_form = v.letter_sign;

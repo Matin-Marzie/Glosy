@@ -14282,7 +14282,7 @@ VALUES
 -- Farsi alphabet, as its own dictionary entries (letters table already has
 -- these for the Letters screen, including the short/long vowels added in
 -- migration 0012; these mirror them as reviewable words).
-(214348, 'الف', 'letter', NULL, NULL, 3, 'N', NULL),   -- Alef
+(214348, 'آ ا', 'letter', NULL, NULL, 3, 'N', NULL),   -- Alef
 (214349, 'ب', 'letter', NULL, NULL, 3, 'N', NULL),   -- Be
 (214350, 'پ', 'letter', NULL, NULL, 3, 'N', NULL),   -- Pe
 (214351, 'ت', 'letter', NULL, NULL, 3, 'N', NULL),   -- Te
@@ -14317,4 +14317,7 @@ VALUES
 (214380, 'اَ َ', 'letter', NULL, NULL, 3, 'N', NULL),   -- Zebar/Fatha (short a)
 (214381, 'اِ ِ', 'letter', NULL, NULL, 3, 'N', NULL),   -- Zir/Kasra (short e/i)
 (214382, 'اُ ُ', 'letter', NULL, NULL, 3, 'N', NULL),   -- Pish/Damma (short o/u)
-(214383, 'او و', 'letter', NULL, NULL, 3, 'N', NULL);   -- initial-position long "u"
+(214383, 'او و', 'letter', NULL, NULL, 3, 'N', NULL),   -- initial-position long "u"
+(214384, 'ای ی', 'letter', NULL, NULL, 3, 'N', NULL),   -- initial-position long "i"
+(214385, 'ء', 'letter', NULL, NULL, 3, 'N', NULL),   -- Hamze
+(214386, 'ـّ', 'letter', NULL, NULL, 3, 'N', NULL);   -- Tashdid

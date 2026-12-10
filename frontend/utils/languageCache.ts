@@ -43,3 +43,23 @@ export async function getCachedByLanguage<T>(
 
   return data;
 }
+
+/**
+ * Fetches fresh data and stores it as the cache entry for `languageCode`,
+ * whatever the age of the current entry. Used to revalidate in the
+ * background after showing cached data.
+ */
+export async function refreshCachedByLanguage<T>(
+  key: string,
+  languageCode: string,
+  fetcher: () => Promise<T>
+): Promise<T> {
+  const data = await fetcher();
+  try {
+    const entry: CacheEntry<T> = { languageCode, fetchedAt: Date.now(), data };
+    await AsyncStorage.setItem(key, JSON.stringify(entry));
+  } catch (err) {
+    console.warn(`[languageCache] Failed to cache ${key}:`, (err as Error)?.message);
+  }
+  return data;
+}

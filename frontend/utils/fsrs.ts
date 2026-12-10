@@ -134,3 +134,29 @@ export function getDueWords<T extends FsrsVocabEntry>(
     .map(([wordId, e]) => ({ wordId, ...e }))
     .sort((a, b) => new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime());
 }
+
+// Stability (days) at which a word counts as fully mastered, ~3 months.
+const MASTERED_STABILITY_DAYS = 90;
+// Shown for a word that's in the vocabulary but has no FSRS state yet.
+const STARTED_PROGRESS = 0.05;
+
+/**
+ * How well a word is known right now, 0..1:
+ *   retrievability (chance of recalling it now - drops while a review is due)
+ *   x stability on a log scale (how long the memory lasts; full at ~90 days).
+ * Both must be high for a full bar: a word just learned has high recall but
+ * little stability, and a stable word left long overdue loses recall.
+ * 0 when the word isn't in the vocabulary at all. `masteredDays` lets a
+ * screen make a full bar easier to reach (e.g. letters).
+ */
+export function wordProgress(
+  entry: FsrsVocabEntry | undefined,
+  now: Date = new Date(),
+  masteredDays: number = MASTERED_STABILITY_DAYS,
+): number {
+  if (!entry) return 0;
+  if (entry.stability == null || entry.fsrs_state == null) return STARTED_PROGRESS;
+  const recall = scheduler.get_retrievability(entryToCard(entry, now), now, false);
+  const strength = Math.min(1, Math.log1p(entry.stability) / Math.log1p(masteredDays));
+  return Math.max(STARTED_PROGRESS, recall * strength);
+}
