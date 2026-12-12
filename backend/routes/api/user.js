@@ -100,9 +100,10 @@ router.get('/me', verifyJWT, userController.getUserProfileProgress);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-// Before '/:id', which would otherwise take 'streak' as a user id. Its docs
-// are further down, with the other streak routes.
+// Before '/:id', which would otherwise take 'streak' and 'activity' as a user
+// id. Their docs are further down, with the other streak routes.
 router.get('/streak', verifyJWT, streakController.getStreak);
+router.get('/activity', verifyJWT, streakController.getActivity);
 
 router.get('/:id', userController.getUserById);
 
@@ -538,6 +539,55 @@ router.post('/sync', verifyJWT, syncController.sync);
  *                     type: string
  *                     format: date
  *                   description: Dates with a finished game in the last two weeks
+ *                 first_day:
+ *                   type: string
+ *                   format: date
+ *                   nullable: true
+ *                   description: Date of the first finished game ever
+ *       500:
+ *         description: Internal server error
+ */
+
+/**
+ * @swagger
+ * /user/activity:
+ *   get:
+ *     summary: Get the user's finished games per day
+ *     description: For the activity heatmap. Counts finished game sessions per local date between from and to (both included, at most 400 days apart). Days without a game are left out.
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: from
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: '2026-12-01'
+ *       - in: query
+ *         name: to
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: '2026-12-31'
+ *     responses:
+ *       200:
+ *         description: Games per day
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 days:
+ *                   type: object
+ *                   additionalProperties:
+ *                     type: integer
+ *                   example: { '2026-12-11': 3, '2026-12-12': 7 }
+ *       400:
+ *         description: Invalid from/to
  *       500:
  *         description: Internal server error
  */

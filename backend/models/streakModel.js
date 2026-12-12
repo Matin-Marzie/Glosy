@@ -29,6 +29,9 @@ const streakModel = {
     //   length   - days in a row in the latest run, ending at last_day
     //   last_day - the latest date with a finished game (YYYY-MM-DD), or null
     //   longest  - the longest run ever
+    //   first_day - the date of the first finished game ever (YYYY-MM-DD),
+    //              or null; the activity heatmap starts there if it's before
+    //              the account was created (games played as a guest)
     //   recent_days - the dates with a finished game in the last two weeks,
     //              e.g. for a row of this week's days; more than a week, so
     //              any timezone's "last 7 days" is covered
@@ -67,7 +70,8 @@ const streakModel = {
                 (SELECT COALESCE(MAX(length), 0) FROM runs) AS longest,
                 CASE WHEN latest.last_day >= user_today.day - 1 THEN latest.length ELSE 0 END AS current,
                 (SELECT COALESCE(array_agg(to_char(day, 'YYYY-MM-DD') ORDER BY day), '{}')
-                 FROM days WHERE day >= CURRENT_DATE - 14) AS recent_days
+                 FROM days WHERE day >= CURRENT_DATE - 14) AS recent_days,
+                (SELECT to_char(MIN(day), 'YYYY-MM-DD') FROM days) AS first_day
             FROM (SELECT 1) AS one
             LEFT JOIN latest ON true
             LEFT JOIN user_today ON true
@@ -79,7 +83,22 @@ const streakModel = {
             longest: row.longest,
             current: row.current ?? 0,
             recent_days: row.recent_days,
+            first_day: row.first_day,
         };
+    },
+
+    // Finished games per local date from `from` to `to` (YYYY-MM-DD, both
+    // included), for the activity heatmap: { 'YYYY-MM-DD': count }, with
+    // days without a game left out.
+    async getActivity(user_id, from, to) {
+        const query = `
+            SELECT to_char(local_date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
+            FROM user_game_sessions
+            WHERE user_id = $1 AND local_date BETWEEN $2 AND $3
+            GROUP BY local_date
+        `;
+        const { rows } = await pool.query(query, [user_id, from, to]);
+        return Object.fromEntries(rows.map((row) => [row.day, row.count]));
     },
 };
 

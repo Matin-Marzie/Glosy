@@ -12,6 +12,8 @@ export type ServerStreak = {
   longest: number;
   // Dates with a finished game in the last two weeks (missing from older servers)
   recent_days?: string[];
+  // The first finished game ever (missing from older servers)
+  first_day?: string | null;
 };
 
 // A finished game, recorded on the phone and synced later.

@@ -7,11 +7,13 @@ import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import LanguageSwitchSheet from '@/components/LanguageSwitchSheet';
+import StreakActivitySheet from '@/components/streak/StreakActivitySheet';
 
 export default function ProgressHeaderTitle() {
   const { userProgress } = useProgress();
   const { streak } = useStreak();
   const languageSwitchRef = useRef<BottomSheetModal>(null);
+  const activityRef = useRef<BottomSheetModal>(null);
 
   // Find the current language object
   const currentLang = userProgress?.languages?.find(l => l.is_current_language);
@@ -33,14 +35,16 @@ export default function ProgressHeaderTitle() {
         <Text style={styles.text}>{currentLang?.proficiency_level || 'A1'}</Text>
       </TouchableOpacity>
 
-      {/* Daily streak - faded until a game is finished today */}
-      <View
+      {/* Daily streak - faded until a game is finished today; opens the activity heatmap */}
+      <TouchableOpacity
         style={[styles.item, !streak.extendedToday && styles.pending]}
-        accessibilityLabel={`${streak.current} day streak${streak.extendedToday ? '' : ', finish a game today to extend it'}`}
+        onPress={() => activityRef.current?.present()}
+        accessibilityRole="button"
+        accessibilityLabel={`${streak.current} day streak${streak.extendedToday ? '' : ', finish a game today to extend it'}. Shows your activity`}
       >
         <Text style={styles.icon}>🔥</Text>
         <Text style={styles.text}>{streak.current}</Text>
-      </View>
+      </TouchableOpacity>
 
       {/* Coins */}
       <View style={styles.item}>
@@ -55,6 +59,7 @@ export default function ProgressHeaderTitle() {
       </View>
 
       <LanguageSwitchSheet ref={languageSwitchRef} />
+      <StreakActivitySheet ref={activityRef} />
     </View>
   );
 }

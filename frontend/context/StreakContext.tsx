@@ -31,6 +31,8 @@ type StreakContextType = {
   isStreakLoaded: boolean;
   // After a sync: drops the sessions it sent and shows the server's streak.
   onGameSessionsSynced: (sent: GameSessionChanges, serverStreak?: ServerStreak) => void;
+  // The first finished game ever (YYYY-MM-DD), here or on the server, or null
+  firstGameDay: string | null;
   // Reads the streak from the server, e.g. after signing in.
   refreshStreak: () => Promise<void>;
   // Forgets this phone's streak data, on logout.
@@ -166,8 +168,16 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     })();
   }, [streak.extendedToday, isStreakReminderSettingsLoaded, streakReminderSettings.enabled, streakReminderSettings.askedPermission, setStreakReminderSettings]);
 
+  const firstGameDay = useMemo(() => {
+    const dates = Object.values((gameSessions as GameSessionChanges).inserts).map((session) => session.local_date);
+    const serverFirst = (serverStreak as ServerStreak | null)?.first_day;
+    if (serverFirst) dates.push(serverFirst);
+    return dates.length ? dates.sort()[0] : null;
+  }, [gameSessions, serverStreak]);
+
   const value = useMemo(() => ({
     streak,
+    firstGameDay,
     recordGameFinished,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
@@ -176,7 +186,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };

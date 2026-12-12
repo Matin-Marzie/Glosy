@@ -71,6 +71,13 @@ export const getStreak = async () => {
   return response.data;
 };
 
+// Finished games per day between two dates (YYYY-MM-DD, both included):
+// { days: { 'YYYY-MM-DD': count } }, days without a game left out.
+export const getActivity = async (from, to) => {
+  const response = await apiClient.get('/user/activity', { params: { from, to }, silent: true });
+  return response.data;
+};
+
 export const syncUserData = async (syncPayload, options = {}) => {
   try {
     const response = await apiClient.post('/user/sync', syncPayload, {
