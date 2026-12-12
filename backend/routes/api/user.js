@@ -1,6 +1,7 @@
 import express from 'express';
 import userController from '../../controllers/userController.js';
 import syncController from '../../controllers/syncController.js';
+import streakController from '../../controllers/streakController.js';
 import verifyJWT from '../../middleware/verifyJWT.js';
 import optionalVerifyJWT from '../../middleware/optionalVerifyJWT.js';
 import { profilePictureLimiter } from '../../middleware/rateLimiter.js';
@@ -74,7 +75,18 @@ router.get('/me', verifyJWT, userController.getUserProfileProgress);
  *                   type: object
  *                   properties:
  *                     user:
- *                       $ref: '#/components/schemas/User'
+ *                       allOf:
+ *                         - $ref: '#/components/schemas/User'
+ *                         - type: object
+ *                           properties:
+ *                             streak:
+ *                               type: object
+ *                               description: Their daily streak; current is 0 once they missed a whole day in their own timezone
+ *                               properties:
+ *                                 current:
+ *                                   type: integer
+ *                                 longest:
+ *                                   type: integer
  *       404:
  *         description: User not found
  *         content:
@@ -444,6 +456,27 @@ router.delete('/me', verifyJWT, userController.deleteAccount);
  *                     type: object
  *                   deletes:
  *                     type: object
+ *               game_sessions:
+ *                 type: object
+ *                 description: Finished game sessions for the streak, keyed by a session id made by the app. Invalid sessions are dropped and listed in results.game_sessions.rejected; results.streak is the updated streak.
+ *                 properties:
+ *                   inserts:
+ *                     type: object
+ *                     additionalProperties:
+ *                       type: object
+ *                       properties:
+ *                         game:
+ *                           type: string
+ *                           example: wordle
+ *                         completed_at:
+ *                           type: string
+ *                           format: date-time
+ *                         local_date:
+ *                           type: string
+ *                           format: date
+ *                         utc_offset_minutes:
+ *                           type: integer
+ *                           example: 210
  *     responses:
  *       200:
  *         description: Sync completed successfully
@@ -462,6 +495,43 @@ router.delete('/me', verifyJWT, userController.deleteAccount);
  *         description: Internal server error
  */
 router.post('/sync', verifyJWT, syncController.sync);
+
+/**
+ * @swagger
+ * /user/streak:
+ *   get:
+ *     summary: Get the user's daily streak
+ *     description: Calculated from the distinct local dates on which the user finished a game. The latest run is still alive if last_day is today or yesterday in the user's own timezone, which the app decides.
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: The streak
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 length:
+ *                   type: integer
+ *                   description: Days in a row in the latest run, ending at last_day
+ *                 last_day:
+ *                   type: string
+ *                   format: date
+ *                   nullable: true
+ *                   description: The latest local date with a finished game
+ *                 longest:
+ *                   type: integer
+ *                   description: The longest run ever
+ *                 current:
+ *                   type: integer
+ *                   description: length while last_day is the user's today or yesterday (in the timezone of their latest game), else 0
+ *       500:
+ *         description: Internal server error
+ */
+router.get('/streak', verifyJWT, streakController.getStreak);
 
 export default router;
 

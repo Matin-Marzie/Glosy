@@ -1,0 +1,80 @@
+import pool from "../config/db.js";
+
+const streakModel = {
+
+    // Stores finished game sessions. A session already stored (same id, sent
+    // again after a failed sync) is skipped. Returns the ids stored now.
+    async addSessions(user_id, sessions) {
+        if (sessions.length === 0) return [];
+        const query = `
+            INSERT INTO user_game_sessions (user_id, id, game, completed_at, local_date, utc_offset_minutes)
+            SELECT $1, s.id, s.game, s.completed_at, s.local_date, s.utc_offset_minutes
+            FROM UNNEST($2::varchar[], $3::varchar[], $4::timestamptz[], $5::date[], $6::smallint[])
+                AS s(id, game, completed_at, local_date, utc_offset_minutes)
+            ON CONFLICT (user_id, id) DO NOTHING
+            RETURNING id
+        `;
+        const result = await pool.query(query, [
+            user_id,
+            sessions.map((s) => s.id),
+            sessions.map((s) => s.game),
+            sessions.map((s) => s.completed_at),
+            sessions.map((s) => s.local_date),
+            sessions.map((s) => s.utc_offset_minutes),
+        ]);
+        return result.rows.map((row) => row.id);
+    },
+
+    // The user's streak, from the distinct local dates they finished a game:
+    //   length   - days in a row in the latest run, ending at last_day
+    //   last_day - the latest date with a finished game (YYYY-MM-DD), or null
+    //   longest  - the longest run ever
+    //   current  - length while the run is alive, else 0. Alive means last_day
+    //              is the user's today or yesterday, with "today" taken in the
+    //              timezone of their latest game. It's for showing the streak
+    //              to other people; the user's own app works it out from its
+    //              own clock instead, which also knows about unsynced games.
+    // Consecutive dates minus their row number give the same value, so each
+    // run of days in a row is one group ("gaps and islands").
+    async getStreak(user_id) {
+        const query = `
+            WITH days AS (
+                SELECT DISTINCT local_date AS day
+                FROM user_game_sessions
+                WHERE user_id = $1
+            ),
+            runs AS (
+                SELECT MAX(day) AS last_day, COUNT(*)::int AS length
+                FROM (SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS run FROM days) grouped
+                GROUP BY run
+            ),
+            latest AS (
+                SELECT last_day, length FROM runs ORDER BY last_day DESC LIMIT 1
+            ),
+            user_today AS (
+                SELECT (now() AT TIME ZONE 'UTC' + make_interval(mins => utc_offset_minutes::int))::date AS day
+                FROM user_game_sessions
+                WHERE user_id = $1
+                ORDER BY completed_at DESC
+                LIMIT 1
+            )
+            SELECT
+                latest.length,
+                to_char(latest.last_day, 'YYYY-MM-DD') AS last_day,
+                (SELECT COALESCE(MAX(length), 0) FROM runs) AS longest,
+                CASE WHEN latest.last_day >= user_today.day - 1 THEN latest.length ELSE 0 END AS current
+            FROM (SELECT 1) AS one
+            LEFT JOIN latest ON true
+            LEFT JOIN user_today ON true
+        `;
+        const { rows: [row] } = await pool.query(query, [user_id]);
+        return {
+            length: row.length ?? 0,
+            last_day: row.last_day ?? null,
+            longest: row.longest,
+            current: row.current ?? 0,
+        };
+    },
+};
+
+export default streakModel;

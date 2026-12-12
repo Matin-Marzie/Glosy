@@ -65,6 +65,12 @@ export const getUserReels = async (userId, limit) => {
  * @param {Object} options
  * @param {boolean} [options.silent=false] - If true, suppress error banner (for background sync)
  */
+// The signed-in user's streak: { length, last_day, longest }.
+export const getStreak = async () => {
+  const response = await apiClient.get('/user/streak', { silent: true });
+  return response.data;
+};
+
 export const syncUserData = async (syncPayload, options = {}) => {
   try {
     const response = await apiClient.post('/user/sync', syncPayload, {

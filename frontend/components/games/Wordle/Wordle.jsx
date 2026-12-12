@@ -27,6 +27,7 @@ import { normalizeWord } from '@/utils/wordNormalizer';
 import WordleCellPopup from './pop-ups/WordleCellPopup';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { useStreak } from '@/context/StreakContext';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -39,6 +40,7 @@ const COLORS = {
 
 export default function Wordle({ onClose }) {
     const { userProgress, setUserProgress } = useProgress();
+    const { recordGameFinished } = useStreak();
     const { dictionary, getWordsByWrittenForm } = useDictionaryContext();
     const { userVocabulary, reviewWord } = useVocabularyContext();
     const vibrate = useVibration();
@@ -81,6 +83,11 @@ export default function Wordle({ onClose }) {
     const [currentGuess, setCurrentGuess] = useState('');
     const [gameOver, setGameOver] = useState(false);
     const [won, setWon] = useState(false);
+
+    // A finished game extends the daily streak, won or lost, offline too.
+    useEffect(() => {
+        if (gameOver) recordGameFinished('wordle');
+    }, [gameOver, recordGameFinished]);
     const [loading, setLoading] = useState(true);
     const [cellPopupVisible, setCellPopupVisible] = useState(false);
     const [selectedWordItems, setSelectedWordItems] = useState([]);

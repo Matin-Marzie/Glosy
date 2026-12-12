@@ -4,6 +4,7 @@ import userLanguagesModel from '../models/userLanguagesModel.js';
 import userVocabularyModel, { VOCABULARY_FIELD_COLUMNS } from '../models/userVocabularyModel.js';
 import userSentencesModel from '../models/userSentencesModel.js';
 import reelModel from '../models/reelModel.js';
+import streakModel from '../models/streakModel.js';
 import { logEvents } from '../middleware/logEvents.js';
 import { CDN_PREFIXES, createObjectKey, deleteObject, deletePrefix, headObject, isOwnedObjectUrl, presignUpload, publicObjectUrl } from '../utils/cdn.js';
 import { toColumnarFromKeyedObject } from '../utils/columnar.js';
@@ -279,6 +280,10 @@ const userController = {
           message: 'User not found',
         });
       }
+
+      // Their daily streak, shown on their profile
+      const { current, longest } = await streakModel.getStreak(id);
+      user.streak = { current, longest };
 
       res.status(200).json({
         success: true,

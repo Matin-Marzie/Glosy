@@ -7,6 +7,7 @@ import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { getMediaUrl } from '@/utils/mediaUrl';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileReels } from '@/components/profile/ProfileReels';
+import { ProfileStats } from '@/components/profile/ProfileStats';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { getUserById, getUserReels } from '@/api/user';
 
@@ -17,6 +18,8 @@ interface CreatorProfile {
   last_name: string | null;
   profile_picture: string | null;
   joined_date: string | null;
+  // Missing from a backend older than the streak feature
+  streak?: { current: number; longest: number };
 }
 
 // Public, read-only profile for ANOTHER user - reached by tapping a creator's
@@ -100,6 +103,8 @@ export default function CreatorProfileScreen() {
               profilePicture={getMediaUrl(profile.profile_picture)}
               showSettingsLink={false}
             />
+
+            {profile.streak && <ProfileStats isDark={isDark} streak={profile.streak.current} />}
 
             <ProfileReels
               isDark={isDark}

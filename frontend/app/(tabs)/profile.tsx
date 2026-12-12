@@ -17,6 +17,7 @@ import { getMediaUrl } from '@/utils/mediaUrl';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfilePictureOptionsSheet } from '@/components/profile/ProfilePictureOptionsSheet';
 import { ProfileStats } from '@/components/profile/ProfileStats';
+import { useStreak } from '@/context/StreakContext';
 import { ProfileReels } from '@/components/profile/ProfileReels';
 import { ProfileAuthButtons } from '@/components/profile/ProfileAuthButtons';
 
@@ -24,6 +25,7 @@ export default function ProfileScreen() {
   const isDark = useColorScheme() === 'dark';
   const { userProfile, setUserProfile, updateUserProfile } = useProfile();
   const { userProgress, setUserProgress } = useProgress();
+  const { streak } = useStreak();
   const { userReels, isFetchingUserReels, refreshUserReels } = useUserReels();
   const { isAuthenticated, forceSync } = useAuth();
   const { isOnline } = useNetwork();
@@ -144,6 +146,7 @@ export default function ProfileScreen() {
 
               <ProfileStats
                 isDark={isDark}
+                streak={streak.current}
                 flag={languageMeta?.flag}
                 level={currentLanguage?.proficiency_level || 'A1'}
                 xp={currentLanguage?.experience || 0}

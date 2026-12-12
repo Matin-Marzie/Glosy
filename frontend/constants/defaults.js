@@ -72,6 +72,10 @@ export const STORAGE_KEYS = {
   ONBOARDING_COMPLETE: 'onboarding_complete',
   VIBRATION_SETTINGS: 'vibration_settings',
   REMINDER_SETTINGS: 'reminder_settings',
+  // Finished games not yet synced, as a change-set ({ inserts: { [id]: session } })
+  GAME_SESSIONS: 'game_sessions',
+  // The streak the server last returned ({ length, last_day, longest })
+  STREAK: 'streak',
 };
 
 // Validators for loaded data
@@ -104,6 +108,18 @@ export const validators = {
     typeof data.inserts === 'object' &&
     typeof data.updates === 'object' &&
     typeof data.deletes === 'object',
+
+  gameSessions: (data) =>
+    data && typeof data === 'object' &&
+    typeof data.inserts === 'object' &&
+    typeof data.updates === 'object' &&
+    typeof data.deletes === 'object',
+
+  streak: (data) =>
+    data && typeof data === 'object' &&
+    Number.isInteger(data.length) &&
+    Number.isInteger(data.longest) &&
+    (data.last_day === null || typeof data.last_day === 'string'),
 
   onboardingComplete: (data) =>
     typeof data === 'boolean',

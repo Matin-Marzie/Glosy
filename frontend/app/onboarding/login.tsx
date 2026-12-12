@@ -19,6 +19,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { useProgress } from '@/context/ProgressContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useSentenceContext } from '@/context/SentenceContext';
+import { useStreak } from '@/context/StreakContext';
 import { useUserReels } from '@/context/UserReelsContext';
 import { useAuth } from '@/context/AuthContext';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
@@ -52,6 +53,7 @@ export default function LoginScreen() {
   const { userProgress, setUserProgress } = useProgress();
   const { vocabularyChanges, vocabularyDispatch, setVocabularyChanges } = useVocabularyContext();
   const { sentenceChanges, sentenceDispatch, setSentenceChanges } = useSentenceContext();
+  const { discardUnsyncedGames } = useStreak();
   const { refreshUserReels } = useUserReels();
   const { setIsAuthenticated, setHasCompletedOnboarding, hasCompletedOnboarding, setPendingGoogleAuth } = useAuth();
   const router = useRouter();
@@ -161,6 +163,9 @@ export default function LoginScreen() {
           // resend it and hit a duplicate-key error.
           setVocabularyChanges(DEFAULT_VOCABULARY_CHANGES);
           setSentenceChanges(DEFAULT_SENTENCE_CHANGES);
+          // Games finished as a guest go to the account with the next sync
+          // on Merge; Overwrite discards them with the rest of this session.
+          if (!merge) discardUnsyncedGames();
           router.replace('/(tabs)');
         }
 
@@ -212,6 +217,9 @@ export default function LoginScreen() {
             // resend it and hit a duplicate-key error.
             setVocabularyChanges(DEFAULT_VOCABULARY_CHANGES);
             setSentenceChanges(DEFAULT_SENTENCE_CHANGES);
+            // Games finished as a guest go to the account with the next sync
+            // on Merge; Overwrite discards them with the rest of this session.
+            if (!merge) discardUnsyncedGames();
             router.replace('/(tabs)');
           }
         } catch (apiError: any) {

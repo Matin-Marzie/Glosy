@@ -31,6 +31,7 @@ import { isRTL } from './languageUtils';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { useVibration } from '@/hooks/useVibration';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
+import { useStreak } from '@/context/StreakContext';
 
 
 // Fisher-Yates shuffle algorithm for shuffling letters
@@ -47,6 +48,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
 
     const { userVocabulary, reviewWord } = useVocabularyContext();
     const { userProgress, setUserProgress } = useProgress();
+    const { recordGameFinished } = useStreak();
     const { dictionary, getWordsByWrittenForm } = useDictionaryContext();
     const vibrate = useVibration();
 
@@ -106,6 +108,11 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     // keeps finding words without opening the popup.
     const [extraWordsCollected, setExtraWordsCollected] = useState(0);
     const [gameFinished, setGameFinished] = useState(false);
+
+    // A finished level extends the daily streak, offline too.
+    useEffect(() => {
+        if (gameFinished) recordGameFinished('wordofwonders');
+    }, [gameFinished, recordGameFinished]);
     const [shuffledLetters, setShuffledLetters] = useState(() => shuffleArray(letters));
     const [animatingWord, setAnimatingWord] = useState(null);
     const [shakeWord, setShakeWord] = useState(null);

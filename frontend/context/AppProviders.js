@@ -6,12 +6,13 @@ import { SentenceProvider } from './SentenceContext';
 import { UserReelsProvider } from './UserReelsContext';
 import { VibrationProvider } from './VibrationContext';
 import { ReminderProvider } from './ReminderContext';
+import { StreakProvider } from './StreakContext';
 import { AuthProvider } from './AuthContext';
 
 /**
  * Composes the app's domain contexts. AuthProvider must stay innermost —
  * it reads loaded-state from every other provider to gate initApp/useBackendSync.
- * The other six are independent leaves and can nest in any order.
+ * The others are independent leaves and can nest in any order.
  */
 export const AppProviders = ({ children }) => (
   <NetworkProvider>
@@ -22,7 +23,9 @@ export const AppProviders = ({ children }) => (
             <UserReelsProvider>
               <VibrationProvider>
                 <ReminderProvider>
-                  <AuthProvider>{children}</AuthProvider>
+                  <StreakProvider>
+                    <AuthProvider>{children}</AuthProvider>
+                  </StreakProvider>
                 </ReminderProvider>
               </VibrationProvider>
             </UserReelsProvider>

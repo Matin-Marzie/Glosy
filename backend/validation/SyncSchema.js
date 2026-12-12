@@ -198,8 +198,21 @@ const SyncSchema = Joi.object({
 
   }),
 
+  // Finished game sessions, for the streak: { inserts: { [session id]: session } }.
+  // Only the shape is checked here; each session is checked on its own in
+  // utils/gameSessions.js, so one bad session is dropped instead of failing
+  // the whole sync.
+  game_sessions: Joi.object({
+    inserts: Joi.object().pattern(Joi.string(), Joi.any()).max(1000).default({}).messages({
+      'object.base': 'inserts must be an object',
+      'object.max': 'At most 1000 game sessions per sync',
+    }),
+    updates: Joi.object().max(0).default({}),
+    deletes: Joi.object().max(0).default({}),
+  }),
+
 }).min(1).messages({
-  'object.min': 'Request body must contain at least user_progress, vocabulary_changes, or sentence_changes',
+  'object.min': 'Request body must contain at least user_progress, vocabulary_changes, sentence_changes or game_sessions',
 });
 
 export default SyncSchema;

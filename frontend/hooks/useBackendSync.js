@@ -34,6 +34,11 @@ const hasPendingChanges = (changes) =>
  *   performSync re-reads storage directly, same as before, to avoid stale-closure changes)
  * @property {Function} setValue - setter to reset this change-set to defaultValue after a successful sync
  * @property {Object} defaultValue - the DEFAULT_*_CHANGES object for this change-set
+ * @property {(changes: Object) => Object} [prepare] - picks what to send this sync, e.g. only
+ *   a batch of a long queue; whatever is left stays pending for the next sync
+ * @property {(sent: Object, results: Object) => void} [onSynced] - instead of resetting to
+ *   defaultValue after a successful sync: given what was sent and the server's `results`
+ *   (e.g. to remove only the sent entries, keeping any added during the sync)
  */
 
 /**
@@ -153,15 +158,20 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
           current_user_languages_id: current_user_lang?.id,
         },
       };
+      const sentChanges = readChanges.map((changes, i) =>
+        currentChangeSets[i].prepare ? currentChangeSets[i].prepare(changes) : changes
+      );
       for (const i of dirtyIndexes) {
-        syncPayload[currentChangeSets[i].key] = readChanges[i];
+        syncPayload[currentChangeSets[i].key] = sentChanges[i];
       }
 
-      await syncUserData(syncPayload, { silent: hasShownSyncError });
+      const response = await syncUserData(syncPayload, { silent: hasShownSyncError });
 
       // Clear each dirty change-set via its React state setter (usePersistedState will persist it)
       for (const i of dirtyIndexes) {
-        currentChangeSets[i].setValue(currentChangeSets[i].defaultValue);
+        const changeSet = currentChangeSets[i];
+        if (changeSet.onSynced) changeSet.onSynced(sentChanges[i], response?.results ?? {});
+        else changeSet.setValue(changeSet.defaultValue);
       }
 
       hasUnsyncedChanges = false;

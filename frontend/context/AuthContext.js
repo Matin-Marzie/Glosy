@@ -12,6 +12,7 @@ import { useVocabularyContext } from './VocabularyContext';
 import { useSentenceContext } from './SentenceContext';
 import { useVibrationSettings } from './VibrationContext';
 import { useReminderSettings } from './ReminderContext';
+import { useStreak, DEFAULT_GAME_SESSIONS, gameSessionsSyncBatch } from './StreakContext';
 import { DEFAULT_VOCABULARY_CHANGES } from '../hooks/useVocabulary';
 import { DEFAULT_SENTENCE_CHANGES } from '../hooks/useSentences';
 
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }) => {
   const { isSentencesLoaded, sentenceChanges, isSentenceChangesLoaded, setSentenceChanges } = useSentenceContext();
   const { isVibrationSettingsLoaded } = useVibrationSettings();
   const { isReminderSettingsLoaded } = useReminderSettings();
+  const { gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak } = useStreak();
 
   // UI state
   const [isLoading, setIsLoading] = useState(true);
@@ -76,7 +78,18 @@ export const AuthProvider = ({ children }) => {
       setValue: setSentenceChanges,
       defaultValue: DEFAULT_SENTENCE_CHANGES,
     },
-  ], [isVocabularyChangesLoaded, vocabularyChanges, setVocabularyChanges, isSentenceChangesLoaded, sentenceChanges, setSentenceChanges]);
+    {
+      // Finished games, for the streak. Only the sent sessions are removed
+      // after a sync, and the server's streak comes back with it.
+      key: 'game_sessions',
+      storageKey: STORAGE_KEYS.GAME_SESSIONS,
+      isLoaded: isGameSessionsLoaded,
+      changes: gameSessions,
+      defaultValue: DEFAULT_GAME_SESSIONS,
+      prepare: gameSessionsSyncBatch,
+      onSynced: (sent, results) => onGameSessionsSynced(sent, results.streak),
+    },
+  ], [isVocabularyChangesLoaded, vocabularyChanges, setVocabularyChanges, isSentenceChangesLoaded, sentenceChanges, setSentenceChanges, isGameSessionsLoaded, gameSessions, onGameSessionsSynced]);
 
   // Backend sync periodically from custom hook
   const { forceSync } = useBackendSync(isOnline, isAuthenticated, userProgress, isProgressLoaded, changeSets);
@@ -137,12 +150,20 @@ export const AuthProvider = ({ children }) => {
   // 1. Wait for persisted state to load
   // 2. Check auth status and if dirty data needs to be synced
   useEffect(() => {
-    if (isProfileLoaded && isProgressLoaded && isVocabularyLoaded && isVocabularyChangesLoaded && isSentencesLoaded && isSentenceChangesLoaded && isOnboardingLoaded && isVibrationSettingsLoaded && isReminderSettingsLoaded && isOnline !== null) {
+    if (isProfileLoaded && isProgressLoaded && isVocabularyLoaded && isVocabularyChangesLoaded && isSentencesLoaded && isSentenceChangesLoaded && isOnboardingLoaded && isVibrationSettingsLoaded && isReminderSettingsLoaded && isGameSessionsLoaded && isStreakLoaded && isOnline !== null) {
       // [1] All persisted state is loaded - check the code above
       // [2] reroute to /onboarding/landing if user hasn't completed onboarding - check /app/_layout.js
       initApp(); // (check auth, sync dirty data if online, etc)
     }
-  }, [isProfileLoaded, isProgressLoaded, isVocabularyLoaded, isVocabularyChangesLoaded, isSentencesLoaded, isSentenceChangesLoaded, isOnboardingLoaded, isVibrationSettingsLoaded, isReminderSettingsLoaded, initApp, isOnline]);
+  }, [isProfileLoaded, isProgressLoaded, isVocabularyLoaded, isVocabularyChangesLoaded, isSentencesLoaded, isSentenceChangesLoaded, isOnboardingLoaded, isVibrationSettingsLoaded, isReminderSettingsLoaded, isGameSessionsLoaded, isStreakLoaded, initApp, isOnline]);
+
+  // Reads the streak from the server once signed in and online: at app start,
+  // after logging in or registering, and when coming back online, so a
+  // streak extended on another phone shows here. Only a read: games finished
+  // here reach the server through the regular sync.
+  useEffect(() => {
+    if (isAuthenticated && isOnline) refreshStreak();
+  }, [isAuthenticated, isOnline, refreshStreak]);
 
   const value = useMemo(() => ({
     isAuthenticated, setIsAuthenticated, initApp,

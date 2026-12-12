@@ -9,6 +9,7 @@ import { useProgress } from '../context/ProgressContext';
 import { useVocabularyContext } from '../context/VocabularyContext';
 import { useSentenceContext } from '../context/SentenceContext';
 import { useUserReels } from '../context/UserReelsContext';
+import { useStreak } from '../context/StreakContext';
 import { useAuth } from '../context/AuthContext';
 import {
   DEFAULT_USER_PROFILE,
@@ -35,6 +36,7 @@ export function useLogout() {
   const { setUserSentences, setSentenceChanges } = useSentenceContext();
   const { setUserReels } = useUserReels();
   const { setIsAuthenticated, setHasCompletedOnboarding, forceSync } = useAuth();
+  const { clearStreak } = useStreak();
 
   const logout = useCallback(async (clearAllData = false) => {
     try {
@@ -76,6 +78,10 @@ export function useLogout() {
         setSentenceChanges(DEFAULT_SENTENCE_CHANGES);
       }
 
+      // The streak belongs to the account; its unsynced games were sent by
+      // the forceSync above.
+      clearStreak();
+
       setIsAuthenticated(false);
       setHasCompletedOnboarding(false);
       setUserProfile(DEFAULT_USER_PROFILE);
@@ -83,19 +89,20 @@ export function useLogout() {
     } catch (error) {
       console.error('Logout error:', error);
     }
-  }, [setUserProfile, setUserProgress, setUserVocabulary, setVocabularyChanges, setUserSentences, setSentenceChanges, setUserReels, setIsAuthenticated, setHasCompletedOnboarding, forceSync]);
+  }, [setUserProfile, setUserProgress, setUserVocabulary, setVocabularyChanges, setUserSentences, setSentenceChanges, setUserReels, setIsAuthenticated, setHasCompletedOnboarding, forceSync, clearStreak]);
 
   const clearAllOfflineData = useCallback(async () => {
     try {
       await clearAllPersistedData();
       setUserProfile(DEFAULT_USER_PROFILE);
       setUserProgress(DEFAULT_USER_PROGRESS);
+      clearStreak();
       resetSyncState();
       console.log('[clearAllOfflineData] All offline data cleared');
     } catch (error) {
       console.error('[clearAllOfflineData] Error:', error);
     }
-  }, [setUserProfile, setUserProgress]);
+  }, [setUserProfile, setUserProgress, clearStreak]);
 
   return { logout, clearAllOfflineData };
 }
