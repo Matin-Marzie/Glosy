@@ -83,6 +83,8 @@ export const STORAGE_KEYS = {
   // The streak the server last returned ({ length, last_day, longest })
   STREAK: 'streak',
   STREAK_REMINDER_SETTINGS: 'streak_reminder_settings',
+  // The last day of the lost streak the "streak ended" message was shown for
+  STREAK_LOST_SEEN: 'streak_lost_seen',
 };
 
 // Validators for loaded data
@@ -138,6 +140,8 @@ export const validators = {
     typeof data.animations === 'boolean' &&
     typeof data.wordOfWonders === 'boolean' &&
     typeof data.wordle === 'boolean',
+
+  streakLostSeen: (data) => data === null || typeof data === 'string',
 
   streakReminderSettings: (data) =>
     data && typeof data === 'object' && typeof data.enabled === 'boolean',

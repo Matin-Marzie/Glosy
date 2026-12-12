@@ -68,6 +68,18 @@ export function newGameSession(game: string, when: Date = new Date()): { id: str
  * everything once it arrives.
  */
 export function computeStreak(server: ServerStreak | null, pendingDates: string[], today: string): Streak {
+  const { length, lastDay, longest } = latestRun(server, pendingDates);
+  const alive = lastDay !== null && lastDay >= addDays(today, -1);
+  return {
+    current: alive ? length : 0,
+    longest,
+    extendedToday: lastDay === today,
+  };
+}
+
+// The latest run of days in a row (alive or not), from the server's run and
+// the games not yet synced, and the longest run ever
+function latestRun(server: ServerStreak | null, pendingDates: string[]): { length: number; lastDay: string | null; longest: number } {
   let length = server?.last_day ? server.length : 0;
   let lastDay = server?.last_day ?? null;
   let longest = Math.max(server?.longest ?? 0, length);
@@ -78,13 +90,25 @@ export function computeStreak(server: ServerStreak | null, pendingDates: string[
     lastDay = date;
     longest = Math.max(longest, length);
   }
+  return { length, lastDay, longest };
+}
 
-  const alive = lastDay !== null && lastDay >= addDays(today, -1);
-  return {
-    current: alive ? length : 0,
-    longest,
-    extendedToday: lastDay === today,
-  };
+// A streak this long or longer gets the "streak ended" message when lost
+export const LOST_STREAK_MIN_LENGTH = 2;
+
+export type LostStreak = { length: number; lastDay: string; longest: number };
+
+/**
+ * The streak that ended, for the "your streak ended" message: the latest run
+ * of days, if a whole day has passed since its last day (so it's over) and
+ * it was at least LOST_STREAK_MIN_LENGTH days. null otherwise. `lastDay`
+ * identifies it, so the message is shown once per lost streak.
+ */
+export function lostStreak(server: ServerStreak | null, pendingDates: string[], today: string): LostStreak | null {
+  const { length, lastDay, longest } = latestRun(server, pendingDates);
+  if (!lastDay || lastDay >= addDays(today, -1)) return null;
+  if (length < LOST_STREAK_MIN_LENGTH) return null;
+  return { length, lastDay, longest };
 }
 
 // The most sessions sent in one sync. The server refuses a sync with more than

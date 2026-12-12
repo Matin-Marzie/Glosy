@@ -5,7 +5,7 @@ import { STORAGE_KEYS, validators } from '../constants/defaults';
 import { getStreak } from '../api/user';
 import { useReminderSettings } from './ReminderContext';
 import { cancelStreakReminder, getNotificationPermissionStatus, requestNotificationPermission, scheduleStreakReminder } from '../utils/notifications';
-import { computeStreak, localDate, newGameSession, playedDates, streakExtension, streakReminder, takeSyncBatch, type GameSession, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
+import { computeStreak, localDate, lostStreak as findLostStreak, newGameSession, playedDates, streakExtension, streakReminder, takeSyncBatch, type GameSession, type LostStreak, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
 
 // Finished games not yet on the server, in the same shape as the vocabulary
 // and sentence change-sets, so useBackendSync sends them with everything else.
@@ -33,6 +33,10 @@ type StreakContextType = {
   onGameSessionsSynced: (sent: GameSessionChanges, serverStreak?: ServerStreak) => void;
   // The first finished game ever (YYYY-MM-DD), here or on the server, or null
   firstGameDay: string | null;
+  // A streak that ended and hasn't had its "streak ended" message yet, or null
+  lostStreak: LostStreak | null;
+  // The message was shown: don't show it again for this streak
+  dismissLostStreak: () => void;
   // Reads the streak from the server, e.g. after signing in.
   refreshStreak: () => Promise<void>;
   // Forgets this phone's streak data, on logout.
@@ -100,6 +104,17 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
   // replace its newer streak with an older one.
   const syncedVersion = useRef(0);
 
+  // Whether the server's streak was confirmed since the app started (a
+  // refresh or a sync answered). Until then the saved copy may be out of
+  // date (e.g. a game played on another phone), too unsure to tell the user
+  // their streak ended.
+  const [isServerStreakFresh, setIsServerStreakFresh] = useState(false);
+  const {
+    value: lostSeen,
+    setValue: setLostSeen,
+    isLoaded: isLostSeenLoaded,
+  } = usePersistedState(STORAGE_KEYS.STREAK_LOST_SEEN, null, validators.streakLostSeen);
+
   const onGameSessionsSynced = useCallback((sent: GameSessionChanges, synced?: ServerStreak) => {
     // Only the sent ones: a game finished while the sync was running stays.
     setGameSessions((prev: GameSessionChanges) => {
@@ -110,6 +125,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     if (synced) {
       syncedVersion.current += 1;
       setServerStreak(synced);
+      setIsServerStreakFresh(true);
     }
   }, [setGameSessions, setServerStreak]);
 
@@ -118,6 +134,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const fresh = await getStreak();
       if (syncedVersion.current === version) setServerStreak(fresh);
+      setIsServerStreakFresh(true);
     } catch {
       // Offline or the server is busy: keep showing the saved streak.
     }
@@ -127,7 +144,9 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     syncedVersion.current += 1;
     setGameSessions(DEFAULT_GAME_SESSIONS);
     setServerStreak(null);
-  }, [setGameSessions, setServerStreak]);
+    setIsServerStreakFresh(false);
+    setLostSeen(null);
+  }, [setGameSessions, setServerStreak, setLostSeen]);
 
   const discardUnsyncedGames = useCallback(() => {
     setGameSessions(DEFAULT_GAME_SESSIONS);
@@ -175,9 +194,25 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     return dates.length ? dates.sort()[0] : null;
   }, [gameSessions, serverStreak]);
 
+  // A guest has no server copy, so the phone's own games are the whole story
+  const lost = useMemo(() => {
+    if (!isLostSeenLoaded || !isStreakLoaded || !isGameSessionsLoaded) return null;
+    const server = serverStreak as ServerStreak | null;
+    if (server && !isServerStreakFresh) return null;
+    const pending = Object.values((gameSessions as GameSessionChanges).inserts).map((session) => session.local_date);
+    const found = findLostStreak(server, pending, today);
+    return found && found.lastDay !== lostSeen ? found : null;
+  }, [isLostSeenLoaded, isStreakLoaded, isGameSessionsLoaded, serverStreak, isServerStreakFresh, gameSessions, today, lostSeen]);
+
+  const dismissLostStreak = useCallback(() => {
+    if (lost) setLostSeen(lost.lastDay);
+  }, [lost, setLostSeen]);
+
   const value = useMemo(() => ({
     streak,
     firstGameDay,
+    lostStreak: lost,
+    dismissLostStreak,
     recordGameFinished,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
@@ -186,7 +221,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, firstGameDay, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, lost, dismissLostStreak, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };
