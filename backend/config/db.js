@@ -12,16 +12,31 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+  // Keeps idle connections from being silently dropped by the network or the
+  // database host, which is what usually resets them (ECONNRESET)
+  keepAlive: true,
 });
 
-// Test database connection
-pool.on('connect', () => {
+// A connection the database or the network closes (e.g. ECONNRESET) must not
+// take the server down: the pool replaces it, and a request using it at the
+// time gets the error from its query and answers 500.
+//
+// While code holds a connection from pool.connect() (transactions, e.g.
+// POST /refresh), the pool removes its own error listener from it, and an
+// 'error' event nobody listens to crashes Node. So every connection gets a
+// listener of its own, for its whole life. A broken connection is thrown away
+// when it is released (pg-pool drops clients that are no longer queryable).
+pool.on('connect', (client) => {
   console.log('✓ Database connected successfully');
+  client.on('error', (err) => {
+    console.error('✗ Database connection lost:', err.code || err.message);
+  });
 });
 
+// The same for idle connections in the pool: log it; the pool removes the
+// broken connection and opens a new one when needed.
 pool.on('error', (err) => {
-  console.error('✗ Unexpected database error:', err);
-  process.exit(-1);
+  console.error('✗ Idle database connection lost:', err.code || err.message);
 });
 
 // Function to check database connection
