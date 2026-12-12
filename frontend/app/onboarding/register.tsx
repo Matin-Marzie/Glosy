@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { GoogleSigninButton, GoogleSignin, statusCodes, isSuccessResponse, isErrorWithCode } from '@react-native-google-signin/google-signin';
+import { googleSignin } from '@/utils/googleSignin';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { requestVerificationCode, registerWithGoogle } from '../../api/auth';
 import { useProfile } from '@/context/ProfileContext';
@@ -48,7 +48,7 @@ export default function RegisterScreen({ onRegisterSuccess }: RegisterScreenProp
 
   // Configure Google Sign-In on mount
   useEffect(() => {
-    GoogleSignin.configure({
+    googleSignin?.GoogleSignin.configure({
       webClientId: GOOGLE_CLIENT_ID_WEB,
       offlineAccess: true,
     });
@@ -143,6 +143,9 @@ export default function RegisterScreen({ onRegisterSuccess }: RegisterScreenProp
 
 
   const handleGoogleSignIn = async () => {
+    // The button isn't shown without Google Sign-In (Expo Go)
+    if (!googleSignin) return;
+    const { GoogleSignin, statusCodes, isSuccessResponse, isErrorWithCode } = googleSignin;
     setLoading(true);
     setErrors({});
     try {
@@ -369,16 +372,18 @@ export default function RegisterScreen({ onRegisterSuccess }: RegisterScreenProp
           </View>
         </View>
 
-        {/* Google Sign-In Button */}
-        <View style={{ alignItems: 'center' }}>
-          <GoogleSigninButton
-            style={{ width: width * 0.8, height: 56 }}
-            size={GoogleSigninButton.Size.Wide}
-            color={GoogleSigninButton.Color.Dark}
-            onPress={handleGoogleSignIn}
-            disabled={loading}
-          />
-        </View>
+        {/* Google Sign-In - not in Expo Go, which lacks its native code */}
+        {googleSignin && (
+          <View style={{ alignItems: 'center' }}>
+            <googleSignin.GoogleSigninButton
+              style={{ width: width * 0.8, height: 56 }}
+              size={googleSignin.GoogleSigninButton.Size.Wide}
+              color={googleSignin.GoogleSigninButton.Color.Dark}
+              onPress={handleGoogleSignIn}
+              disabled={loading}
+            />
+          </View>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );

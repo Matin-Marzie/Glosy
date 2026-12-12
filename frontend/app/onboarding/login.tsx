@@ -26,7 +26,7 @@ import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
 import { useColorScheme } from '@/components/useColorScheme';
 import TouchableOpacity from '@/components/TouchableOpacity';
-import { GoogleSigninButton, GoogleSignin, statusCodes, isSuccessResponse, isErrorWithCode } from '@react-native-google-signin/google-signin';
+import { googleSignin } from '@/utils/googleSignin';
 
 const USERNAME_REGEX = /^[a-zA-Z][a-zA-Z0-9._-]{3,30}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +39,7 @@ export default function LoginScreen() {
 
   // Configure Google Sign-In on mount
   useEffect(() => {
-      GoogleSignin.configure({
+      googleSignin?.GoogleSignin.configure({
         webClientId: GOOGLE_CLIENT_ID_WEB,
         offlineAccess: true,
       });
@@ -173,6 +173,9 @@ export default function LoginScreen() {
   };
 
   const handleGoogleSignIn = () => {
+    // The button isn't shown without Google Sign-In (Expo Go)
+    if (!googleSignin) return;
+    const { GoogleSignin, statusCodes, isSuccessResponse, isErrorWithCode } = googleSignin;
     setError('');
     promptLoginStrategy(async (merge) => {
       setLoading(true);
@@ -362,15 +365,18 @@ export default function LoginScreen() {
           </View>
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: 24 }}>
-            <GoogleSigninButton
+        {/* Google Sign-In - not in Expo Go, which lacks its native code */}
+        {googleSignin && (
+          <View style={{ alignItems: 'center', marginTop: 24 }}>
+            <googleSignin.GoogleSigninButton
               style={{ width: width * 0.8, height: 56 }}
-              size={GoogleSigninButton.Size.Wide}
-              color={GoogleSigninButton.Color.Dark}
+              size={googleSignin.GoogleSigninButton.Size.Wide}
+              color={googleSignin.GoogleSigninButton.Color.Dark}
               onPress={handleGoogleSignIn}
               disabled={loading}
             />
-        </View>
+          </View>
+        )}
 
       </ScrollView>
     </KeyboardAvoidingView>
