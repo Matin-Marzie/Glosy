@@ -30,6 +30,8 @@ const LEVEL_COLORS_DARK = ['#2c2c2e', `${PRIMARY_COLOR}59`, `${PRIMARY_COLOR}8C`
 const STREAK_BORDER = '#FFA41B';
 // Orange, close to the streak celebration's, at about two-thirds strength
 const STREAK_BAND = '#FF7A00A6';
+// Today's outline before a game is finished today
+const TODAY_PENDING = '#FF7A00';
 // How far the band reaches past the squares. Less than half the space
 // between rows (MONTH_ROW_GAP), so bands in neighbouring rows stay apart.
 const BAND_INSET = 2;
@@ -53,9 +55,10 @@ const loaded = new Map<string, DayCounts>();
 
 type Palette = { colors: string[]; text: string; secondary: string; isDark: boolean };
 
-// What every view needs: colors, today, the current streak, and the first
-// day to show (the arrows don't go back past its month or year)
-type DayContext = { palette: Palette; today: string; streakDates: Set<string>; start: string };
+// What every view needs: colors, today, the current streak, whether today
+// already extends it, and the first day to show (the arrows don't go back
+// past its month or year)
+type DayContext = { palette: Palette; today: string; streakDates: Set<string>; extendedToday: boolean; start: string };
 
 /**
  * The activity heatmap: each day colored by how many games were finished
@@ -157,19 +160,26 @@ function ActivityContent({ isDark }: { isDark: boolean }) {
   // From when the user joined, or their first game if earlier (played as a guest)
   const joined = (userProfile as { joined_date?: string | null })?.joined_date;
   const start = activityStart(joined ? localDate(new Date(joined)) : null, firstGameDay, today);
-  const ctx: DayContext = { palette, today, streakDates, start };
+  const ctx: DayContext = { palette, today, streakDates, extendedToday: streak.extendedToday, start };
 
   return (
     <View style={styles.container}>
-      {/* Streak */}
-      <View style={styles.streakRow}>
+      {/* Streak: faded grey until a game is finished today, like the header's 🔥 */}
+      <View style={[styles.streakRow, !streak.extendedToday && styles.streakPending]}>
         <Text style={styles.flame}>🔥</Text>
-        <Text style={[styles.streakNumber, { color: palette.text }]}>{streak.current}</Text>
-        <Text style={[styles.streakLabel, { color: palette.text }]}>day streak</Text>
+        <Text style={[styles.streakNumber, { color: streak.extendedToday ? palette.text : palette.secondary }]}>{streak.current}</Text>
+        <Text style={[styles.streakLabel, { color: streak.extendedToday ? palette.text : palette.secondary }]}>day streak</Text>
       </View>
-      <Text style={[styles.best, { color: palette.secondary }]}>
+      <Text style={[styles.best, { color: palette.secondary }, !streak.extendedToday && styles.bestWithHint]}>
         Best: {streak.longest} {streak.longest === 1 ? 'day' : 'days'}
       </Text>
+      {!streak.extendedToday && (
+        <Text style={styles.hint}>
+          {streak.current > 0
+            ? 'Finish a game today to extend your streak'
+            : 'Finish a game today to start a streak'}
+        </Text>
+      )}
 
       {/* Month | Year */}
       <View style={[styles.switch, { backgroundColor: isDark ? '#2c2c2e' : '#eef0f2' }]}>
@@ -239,9 +249,12 @@ function FailedNote({ palette }: { palette: Palette }) {
   );
 }
 
-// The outline of today; in the year view, days in the current streak get
-// the gold-orange one instead (the month view shows the streak as a band)
-function dayBorder(date: string, { palette, today, streakDates }: DayContext, width: number, streakBorder: boolean) {
+// A day's outline: today, before a game is finished, a dashed orange one -
+// the spot the streak still needs; in the year view, days in the current
+// streak a gold-orange one (the month view shows the streak as a band); else
+// today's usual outline
+function dayBorder(date: string, { palette, today, streakDates, extendedToday }: DayContext, width: number, streakBorder: boolean) {
+  if (date === today && !extendedToday) return { borderWidth: width, borderColor: TODAY_PENDING, borderStyle: 'dashed' as const };
   if (streakBorder && streakDates.has(date)) return { borderWidth: width, borderColor: STREAK_BORDER };
   if (date === today) return { borderWidth: width, borderColor: palette.isDark ? '#fff' : '#222' };
   return null;
@@ -452,6 +465,18 @@ const styles = StyleSheet.create({
   best: {
     fontSize: 14,
     marginTop: 2,
+    marginBottom: 14,
+  },
+  bestWithHint: {
+    marginBottom: 4,
+  },
+  streakPending: {
+    opacity: 0.5,
+  },
+  hint: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: TODAY_PENDING,
     marginBottom: 14,
   },
   switch: {
