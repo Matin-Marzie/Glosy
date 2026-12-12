@@ -528,6 +528,12 @@ router.post('/sync', verifyJWT, syncController.sync);
  *                 current:
  *                   type: integer
  *                   description: length while last_day is the user's today or yesterday (in the timezone of their latest game), else 0
+ *                 recent_days:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                     format: date
+ *                   description: Dates with a finished game in the last two weeks
  *       500:
  *         description: Internal server error
  */

@@ -6,7 +6,13 @@
 // saving's 23- and 25-hour days can't shift a date.
 
 // What the server last said: the latest run of days ending at last_day.
-export type ServerStreak = { length: number; last_day: string | null; longest: number };
+export type ServerStreak = {
+  length: number;
+  last_day: string | null;
+  longest: number;
+  // Dates with a finished game in the last two weeks (missing from older servers)
+  recent_days?: string[];
+};
 
 // A finished game, recorded on the phone and synced later.
 export type GameSession = {
@@ -113,4 +119,44 @@ export function streakReminder(streak: Streak, now: Date = new Date()): { at: Da
   const at = new Date(now.getFullYear(), now.getMonth(), day, STREAK_REMINDER_HOUR, 0, 0, 0);
   if (at.getTime() <= now.getTime()) return null;
   return { at, length: streak.current };
+}
+
+// One day in the row of the last 7 days that the streak screen shows.
+export type StreakDay = { date: string; label: string; played: boolean; isToday: boolean };
+
+// What finishing a game did to the streak, for the streak screen.
+export type StreakExtension = { from: number; to: number; days: StreakDay[] };
+
+const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+const weekdayLetter = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return WEEKDAY_LETTERS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+};
+
+// The dates known to have a finished game: the server's recent days, the
+// days of its latest run (for a server without recent_days) and the games
+// not yet synced.
+export function playedDates(server: ServerStreak | null, pendingDates: string[]): string[] {
+  const dates = [...(server?.recent_days ?? []), ...pendingDates];
+  if (server?.last_day) {
+    for (let i = 0; i < Math.min(server.length, 14); i++) dates.push(addDays(server.last_day, -i));
+  }
+  return dates;
+}
+
+/**
+ * What finishing a game today does, given the streak just before it: null
+ * when a game was already finished today (the streak doesn't grow twice a
+ * day), otherwise the count going up by one and the last 7 days ending today,
+ * with today played.
+ */
+export function streakExtension(before: Streak, played: string[], today: string): StreakExtension | null {
+  if (before.extendedToday) return null;
+  const playedSet = new Set(played);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    return { date, label: weekdayLetter(date), played: date === today || playedSet.has(date), isToday: date === today };
+  });
+  return { from: before.current, to: before.current + 1, days };
 }

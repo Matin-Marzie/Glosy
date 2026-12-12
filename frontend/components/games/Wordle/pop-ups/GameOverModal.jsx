@@ -14,6 +14,7 @@ import { PRIMARY_COLOR } from '@/constants/App';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import StreakExtended, { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -41,8 +42,14 @@ export default function GameOverModal({
     onClose,
     isRTL = false,
     coinTarget,
+    // Set when this game extended the streak: shown after the coins land
+    streakExtension = null,
 }) {
     const vibrate = useVibration();
+    const [showStreak, setShowStreak] = useState(false);
+    const afterStreakRef = useRef(null);
+    const afterStreakTimer = useRef(null);
+    useEffect(() => () => clearTimeout(afterStreakTimer.current), []);
     const reward = won ? 5 : 1;
     const rtlText = isRTL ? { writingDirection: 'rtl', textAlign: 'center' } : {};
 
@@ -74,6 +81,7 @@ export default function GameOverModal({
 
     useEffect(() => {
         if (!visible) return;
+        setShowStreak(false);
         setCollecting(false);
         coinAnims.forEach(c => {
             c.translateX.setValue(0);
@@ -153,7 +161,14 @@ export default function GameOverModal({
                 if (!finished) return;
                 vibrate(20, { type: 'animation', game: 'wordle' });
                 finishedCoins += 1;
-                if (finishedCoins === totalCoins) closeAfterAllCoins();
+                if (finishedCoins !== totalCoins) return;
+                // The streak celebration comes between the coins and closing
+                if (streakExtension) {
+                    afterStreakRef.current = closeAfterAllCoins;
+                    setShowStreak(true);
+                } else {
+                    closeAfterAllCoins();
+                }
             });
         });
     };
@@ -233,6 +248,16 @@ export default function GameOverModal({
                         </Animated.View>
                     ))}
                 </View>
+
+                <StreakExtended
+                    extension={showStreak ? streakExtension : null}
+                    onContinue={() => {
+                        setShowStreak(false);
+                        // A pause on the finish screen before it closes
+                        afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
+                    }}
+                    vibrationGame="wordle"
+                />
             </Animated.View>
         </Modal>
     );

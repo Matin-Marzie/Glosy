@@ -109,9 +109,11 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     const [extraWordsCollected, setExtraWordsCollected] = useState(0);
     const [gameFinished, setGameFinished] = useState(false);
 
-    // A finished level extends the daily streak, offline too.
+    // A finished level extends the daily streak, offline too. The first one
+    // of the day gets the streak celebration after the coins.
+    const [streakExtension, setStreakExtension] = useState(null);
     useEffect(() => {
-        if (gameFinished) recordGameFinished('wordofwonders');
+        setStreakExtension(gameFinished ? recordGameFinished('wordofwonders') : null);
     }, [gameFinished, recordGameFinished]);
     const [shuffledLetters, setShuffledLetters] = useState(() => shuffleArray(letters));
     const [animatingWord, setAnimatingWord] = useState(null);
@@ -1043,6 +1045,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                         getWordsByWrittenForm={getWordsByWrittenForm}
                         reviewWordText={reviewWordText}
                         onRateReviewWord={handleRateReviewWord}
+                        streakExtension={streakExtension}
                     />
 
                     {/* Settings Popup */}

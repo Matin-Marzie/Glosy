@@ -85,8 +85,10 @@ export default function Wordle({ onClose }) {
     const [won, setWon] = useState(false);
 
     // A finished game extends the daily streak, won or lost, offline too.
+    // The first one of the day gets the streak celebration after the coins.
+    const [streakExtension, setStreakExtension] = useState(null);
     useEffect(() => {
-        if (gameOver) recordGameFinished('wordle');
+        setStreakExtension(gameOver ? recordGameFinished('wordle') : null);
     }, [gameOver, recordGameFinished]);
     const [loading, setLoading] = useState(true);
     const [cellPopupVisible, setCellPopupVisible] = useState(false);
@@ -349,6 +351,7 @@ export default function Wordle({ onClose }) {
                     onClose={onClose}
                     isRTL={config.isRTL}
                     coinTarget={coinTarget}
+                    streakExtension={streakExtension}
                 />
             </View>
         </SafeAreaView>

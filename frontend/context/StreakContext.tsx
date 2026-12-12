@@ -5,7 +5,7 @@ import { STORAGE_KEYS, validators } from '../constants/defaults';
 import { getStreak } from '../api/user';
 import { useReminderSettings } from './ReminderContext';
 import { cancelStreakReminder, getNotificationPermissionStatus, requestNotificationPermission, scheduleStreakReminder } from '../utils/notifications';
-import { computeStreak, localDate, newGameSession, streakReminder, takeSyncBatch, type GameSession, type ServerStreak, type Streak } from '../utils/streak';
+import { computeStreak, localDate, newGameSession, playedDates, streakExtension, streakReminder, takeSyncBatch, type GameSession, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
 
 // Finished games not yet on the server, in the same shape as the vocabulary
 // and sentence change-sets, so useBackendSync sends them with everything else.
@@ -23,7 +23,9 @@ export const gameSessionsSyncBatch = (changes: GameSessionChanges) => takeSyncBa
 type StreakContextType = {
   streak: Streak;
   // Call when the user finishes a game: extends the streak, offline too.
-  recordGameFinished: (game: string) => void;
+  // Returns what it did to the streak, for <StreakExtended>, or null when a
+  // game was already finished today (the streak grows once a day).
+  recordGameFinished: (game: string) => StreakExtension | null;
   gameSessions: GameSessionChanges;
   isGameSessionsLoaded: boolean;
   isStreakLoaded: boolean;
@@ -72,10 +74,24 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     return () => clearTimeout(timer);
   }, [today]);
 
-  const recordGameFinished = useCallback((game: string) => {
+  // The latest values, so recordGameFinished can read them and still never
+  // change: games call it from an effect, which would re-run (and record
+  // the game again) if it changed with every streak update.
+  const latest = useRef({ serverStreak, gameSessions });
+  latest.current = { serverStreak, gameSessions };
+
+  const recordGameFinished = useCallback((game: string): StreakExtension | null => {
     const { id, session } = newGameSession(game);
+    const server = latest.current.serverStreak as ServerStreak | null;
+    const pending = Object.values((latest.current.gameSessions as GameSessionChanges).inserts).map((s) => s.local_date);
+    const extension = streakExtension(
+      computeStreak(server, pending, session.local_date),
+      playedDates(server, pending),
+      session.local_date,
+    );
     setToday(session.local_date);
     setGameSessions((prev: GameSessionChanges) => ({ ...prev, inserts: { ...prev.inserts, [id]: session } }));
+    return extension;
   }, [setGameSessions]);
 
   // Bumped by every sync result, so a slower read started before it can't

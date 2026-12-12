@@ -29,6 +29,9 @@ const streakModel = {
     //   length   - days in a row in the latest run, ending at last_day
     //   last_day - the latest date with a finished game (YYYY-MM-DD), or null
     //   longest  - the longest run ever
+    //   recent_days - the dates with a finished game in the last two weeks,
+    //              e.g. for a row of this week's days; more than a week, so
+    //              any timezone's "last 7 days" is covered
     //   current  - length while the run is alive, else 0. Alive means last_day
     //              is the user's today or yesterday, with "today" taken in the
     //              timezone of their latest game. It's for showing the streak
@@ -62,7 +65,9 @@ const streakModel = {
                 latest.length,
                 to_char(latest.last_day, 'YYYY-MM-DD') AS last_day,
                 (SELECT COALESCE(MAX(length), 0) FROM runs) AS longest,
-                CASE WHEN latest.last_day >= user_today.day - 1 THEN latest.length ELSE 0 END AS current
+                CASE WHEN latest.last_day >= user_today.day - 1 THEN latest.length ELSE 0 END AS current,
+                (SELECT COALESCE(array_agg(to_char(day, 'YYYY-MM-DD') ORDER BY day), '{}')
+                 FROM days WHERE day >= CURRENT_DATE - 14) AS recent_days
             FROM (SELECT 1) AS one
             LEFT JOIN latest ON true
             LEFT JOIN user_today ON true
@@ -73,6 +78,7 @@ const streakModel = {
             last_day: row.last_day ?? null,
             longest: row.longest,
             current: row.current ?? 0,
+            recent_days: row.recent_days,
         };
     },
 };
