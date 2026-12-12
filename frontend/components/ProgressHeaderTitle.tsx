@@ -42,12 +42,6 @@ export default function ProgressHeaderTitle() {
         <Text style={styles.text}>{streak.current}</Text>
       </View>
 
-      {/* Experience */}
-      <View style={styles.item}>
-        <Text style={styles.icon}>⭐</Text>
-        <Text style={styles.text}>{currentLang?.experience || 0}</Text>
-      </View>
-
       {/* Coins */}
       <View style={styles.item}>
         <Text style={styles.icon}>🪙</Text>
