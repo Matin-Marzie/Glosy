@@ -46,7 +46,9 @@ const YEAR_STEP = YEAR_CELL + YEAR_GAP;
 const YEAR_WEEKDAY_WIDTH = 22;
 
 // Ranges already loaded from the server, kept while the app runs, so going
-// back and forth, switching views or reopening the sheet shows them at once
+// back and forth, switching views or reopening the sheet shows them at once.
+// Keyed by account too, so after logging out and into another account (the
+// app still running), one never sees the other's activity.
 const loaded = new Map<string, DayCounts>();
 
 type Palette = { colors: string[]; text: string; secondary: string; isDark: boolean };
@@ -91,8 +93,10 @@ const StreakActivitySheet = forwardRef<BottomSheetModal>((_props, ref) => {
  * kept in `loaded`) plus the games on this phone not yet synced. Guests only
  * have the latter.
  */
-function useActivity(key: string, from: string, to: string) {
+function useActivity(rangeKey: string, from: string, to: string) {
   const { isAuthenticated } = useAuth();
+  const { userProfile } = useProfile();
+  const key = `${(userProfile as { id?: number | string } | null)?.id ?? 'guest'}:${rangeKey}`;
   const { isOnline } = useNetwork();
   const { gameSessions } = useStreak();
   const [server, setServer] = useState<DayCounts | undefined>(() => loaded.get(key));
