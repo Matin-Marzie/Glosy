@@ -100,6 +100,10 @@ router.get('/me', verifyJWT, userController.getUserProfileProgress);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
+// Before '/:id', which would otherwise take 'streak' as a user id. Its docs
+// are further down, with the other streak routes.
+router.get('/streak', verifyJWT, streakController.getStreak);
+
 router.get('/:id', userController.getUserById);
 
 /**
@@ -537,7 +541,6 @@ router.post('/sync', verifyJWT, syncController.sync);
  *       500:
  *         description: Internal server error
  */
-router.get('/streak', verifyJWT, streakController.getStreak);
 
 export default router;
 
