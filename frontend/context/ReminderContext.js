@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { DEFAULT_REMINDER_SETTINGS, STORAGE_KEYS, validators } from '../constants/defaults';
+import { DEFAULT_REMINDER_SETTINGS, DEFAULT_STREAK_REMINDER_SETTINGS, STORAGE_KEYS, validators } from '../constants/defaults';
 import { scheduleDailyReminder, cancelDailyReminder } from '../utils/notifications';
 import { useProfile } from './ProfileContext';
 
@@ -9,6 +9,11 @@ import { useProfile } from './ProfileContext';
  * @property {{enabled: boolean, hour: number, minute: number}} reminderSettings
  * @property {Function} setReminderSettings
  * @property {boolean} isReminderSettingsLoaded
+ * @property {{enabled: boolean, askedPermission?: boolean}} streakReminderSettings - the
+ *   evening "streak ends soon" reminder; StreakContext schedules it. askedPermission:
+ *   notification permission was already asked for it once
+ * @property {Function} setStreakReminderSettings
+ * @property {boolean} isStreakReminderSettingsLoaded
  */
 
 /** @type {import('react').Context<ReminderContextType>} */
@@ -21,6 +26,11 @@ export const ReminderProvider = ({ children }) => {
     setValue: setReminderSettings,
     isLoaded: isReminderSettingsLoaded,
   } = usePersistedState(STORAGE_KEYS.REMINDER_SETTINGS, DEFAULT_REMINDER_SETTINGS, validators.reminderSettings);
+  const {
+    value: streakReminderSettings,
+    setValue: setStreakReminderSettings,
+    isLoaded: isStreakReminderSettingsLoaded,
+  } = usePersistedState(STORAGE_KEYS.STREAK_REMINDER_SETTINGS, DEFAULT_STREAK_REMINDER_SETTINGS, validators.streakReminderSettings);
 
   // Keep the OS-scheduled notification in sync with the persisted setting
   useEffect(() => {
@@ -36,7 +46,9 @@ export const ReminderProvider = ({ children }) => {
   const value = useMemo(() => ({
     reminderSettings, setReminderSettings,
     isReminderSettingsLoaded,
-  }), [reminderSettings, setReminderSettings, isReminderSettingsLoaded]);
+    streakReminderSettings, setStreakReminderSettings,
+    isStreakReminderSettingsLoaded,
+  }), [reminderSettings, setReminderSettings, isReminderSettingsLoaded, streakReminderSettings, setStreakReminderSettings, isStreakReminderSettingsLoaded]);
 
   return <ReminderContext.Provider value={value}>{children}</ReminderContext.Provider>;
 };

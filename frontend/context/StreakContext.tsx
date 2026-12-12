@@ -3,7 +3,9 @@ import { AppState } from 'react-native';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { STORAGE_KEYS, validators } from '../constants/defaults';
 import { getStreak } from '../api/user';
-import { computeStreak, localDate, newGameSession, takeSyncBatch, type GameSession, type ServerStreak, type Streak } from '../utils/streak';
+import { useReminderSettings } from './ReminderContext';
+import { cancelStreakReminder, getNotificationPermissionStatus, requestNotificationPermission, scheduleStreakReminder } from '../utils/notifications';
+import { computeStreak, localDate, newGameSession, streakReminder, takeSyncBatch, type GameSession, type ServerStreak, type Streak } from '../utils/streak';
 
 // Finished games not yet on the server, in the same shape as the vocabulary
 // and sentence change-sets, so useBackendSync sends them with everything else.
@@ -118,6 +120,35 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     Object.values((gameSessions as GameSessionChanges).inserts).map((session) => session.local_date),
     today,
   ), [serverStreak, gameSessions, today]);
+
+  // The evening reminder, rescheduled whenever the streak changes. Finishing
+  // a game sets extendedToday, which moves it from tonight to tomorrow, so it
+  // only goes off on a day without a finished game. Calls run one at a time,
+  // so a quick change can't leave an older reminder scheduled.
+  const { streakReminderSettings, setStreakReminderSettings, isStreakReminderSettingsLoaded } = useReminderSettings();
+  const reminderQueue = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    if (!isStreakReminderSettingsLoaded || !isGameSessionsLoaded || !isStreakLoaded) return;
+    const reminder = streakReminderSettings.enabled ? streakReminder(streak) : null;
+    reminderQueue.current = reminderQueue.current
+      .then(() => (reminder ? scheduleStreakReminder(reminder.at, reminder.length) : cancelStreakReminder()))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isStreakReminderSettingsLoaded, isGameSessionsLoaded, isStreakLoaded, streakReminderSettings.enabled,
+    streakReminderSettings.askedPermission, streak.current, streak.extendedToday, today]);
+
+  // The reminder is on by default but needs notification permission. Ask
+  // once, the first time the user has a streak to keep: right after their
+  // first finished game. Asking again is left to the settings switch.
+  useEffect(() => {
+    if (!streak.extendedToday || !isStreakReminderSettingsLoaded) return;
+    if (!streakReminderSettings.enabled || streakReminderSettings.askedPermission) return;
+    (async () => {
+      if (await getNotificationPermissionStatus() === 'undetermined') await requestNotificationPermission();
+      // Also re-runs the scheduling above, now that permission may be granted
+      setStreakReminderSettings((prev: typeof streakReminderSettings) => ({ ...prev, askedPermission: true }));
+    })();
+  }, [streak.extendedToday, isStreakReminderSettingsLoaded, streakReminderSettings.enabled, streakReminderSettings.askedPermission, setStreakReminderSettings]);
 
   const value = useMemo(() => ({
     streak,

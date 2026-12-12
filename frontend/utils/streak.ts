@@ -93,3 +93,24 @@ export function takeSyncBatch<T extends { inserts: Record<string, GameSession> }
     .slice(0, SESSIONS_PER_SYNC);
   return { ...changes, inserts: Object.fromEntries(oldest.map((id) => [id, changes.inserts[id]])) };
 }
+
+// The streak reminder goes off this long before the streak would end at
+// local midnight: at 22:00.
+export const STREAK_REMINDER_HOUR = 22;
+
+/**
+ * When to remind the user to save their streak, or null for no reminder.
+ * The reminder is scheduled ahead and cancelled as soon as a game is
+ * finished, so it only goes off on a day with no finished game:
+ * - extended today: tomorrow at 22:00, in case they don't play tomorrow;
+ * - alive but not extended today: today at 22:00, unless that has passed;
+ * - no streak: nothing to lose, so no reminder.
+ * `length` is the streak that would be lost, for the message.
+ */
+export function streakReminder(streak: Streak, now: Date = new Date()): { at: Date; length: number } | null {
+  if (streak.current === 0) return null;
+  const day = now.getDate() + (streak.extendedToday ? 1 : 0);
+  const at = new Date(now.getFullYear(), now.getMonth(), day, STREAK_REMINDER_HOUR, 0, 0, 0);
+  if (at.getTime() <= now.getTime()) return null;
+  return { at, length: streak.current };
+}

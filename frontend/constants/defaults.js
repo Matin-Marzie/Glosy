@@ -60,6 +60,12 @@ export const DEFAULT_REMINDER_SETTINGS = {
   minute: 0,
 };
 
+// On by default: a streak is easy to lose by forgetting, and this only goes
+// off on a day the streak is at risk. Needs notification permission.
+export const DEFAULT_STREAK_REMINDER_SETTINGS = {
+  enabled: true,
+};
+
 // AsyncStorage keys
 export const STORAGE_KEYS = {
   USER_PROFILE: 'user_profile',
@@ -76,6 +82,7 @@ export const STORAGE_KEYS = {
   GAME_SESSIONS: 'game_sessions',
   // The streak the server last returned ({ length, last_day, longest })
   STREAK: 'streak',
+  STREAK_REMINDER_SETTINGS: 'streak_reminder_settings',
 };
 
 // Validators for loaded data
@@ -131,6 +138,9 @@ export const validators = {
     typeof data.animations === 'boolean' &&
     typeof data.wordOfWonders === 'boolean' &&
     typeof data.wordle === 'boolean',
+
+  streakReminderSettings: (data) =>
+    data && typeof data === 'object' && typeof data.enabled === 'boolean',
 
   reminderSettings: (data) =>
     data && typeof data === 'object' &&
