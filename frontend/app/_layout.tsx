@@ -193,9 +193,13 @@ function RootLayoutNav() {
             },
           }}
         />
+        {/* The settings screens open on top of the settings modal: they say
+            'modal' themselves, as Expo Router no longer guesses it from the
+            screen below (and warns) */}
         <Stack.Screen
           name="settings/account"
           options={{
+            presentation: 'modal',
             headerShown: true,
             title: 'Account',
             headerStyle: {
@@ -210,6 +214,7 @@ function RootLayoutNav() {
         <Stack.Screen
           name="settings/notifications"
           options={{
+            presentation: 'modal',
             headerShown: true,
             title: 'Notifications',
             headerStyle: {
@@ -224,6 +229,7 @@ function RootLayoutNav() {
         <Stack.Screen
           name="settings/vibrations"
           options={{
+            presentation: 'modal',
             headerShown: true,
             title: 'Vibrations',
             headerStyle: {
@@ -238,6 +244,7 @@ function RootLayoutNav() {
         <Stack.Screen
           name="settings/about"
           options={{
+            presentation: 'modal',
             headerShown: true,
             title: 'About',
             headerStyle: {
