@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, Platform, Alert } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useReminderSettings } from '@/context/ReminderContext';
+import { STREAK_REMINDER_HOUR } from '@/utils/streak';
 import { requestNotificationPermission } from '@/utils/notifications';
 import { PRIMARY_COLOR, DARK_COLORS } from '@/constants/App';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -15,7 +16,7 @@ const formatTime = (hour: number, minute: number) => {
 
 export default function NotificationsScreen() {
   const isDark = useColorScheme() === 'dark';
-  const { reminderSettings, setReminderSettings } = useReminderSettings();
+  const { reminderSettings, setReminderSettings, streakReminderSettings, setStreakReminderSettings } = useReminderSettings();
   const [showTimePicker, setShowTimePicker] = useState(false);
 
   const trackColorOff = isDark ? '#555' : '#ccc';
@@ -36,6 +37,17 @@ export default function NotificationsScreen() {
       return;
     }
     setReminderSettings((prev: typeof reminderSettings) => ({ ...prev, enabled: true }));
+  };
+
+  const handleStreakReminderToggle = async (value: boolean) => {
+    if (value && !(await requestNotificationPermission())) {
+      Alert.alert(
+        'Notifications disabled',
+        'Enable notifications for this app in your device settings to get streak reminders.'
+      );
+      return;
+    }
+    setStreakReminderSettings((prev: typeof streakReminderSettings) => ({ ...prev, enabled: value }));
   };
 
   const handleTimeChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
@@ -108,6 +120,25 @@ export default function NotificationsScreen() {
               <Text style={styles.doneButtonText}>Done</Text>
             </TouchableOpacity>
           )}
+        </View>
+
+        <Text style={sectionTitleStyle}>Streak</Text>
+        <View style={sectionStyle}>
+          <View style={styles.row}>
+            <View style={styles.rowText}>
+              <Text style={rowLabelStyle}>Streak Reminder</Text>
+              <Text style={rowDescriptionStyle}>
+                At {formatTime(STREAK_REMINDER_HOUR, 0)}, if you haven't finished a game today, get a reminder before your streak ends
+              </Text>
+            </View>
+            <Switch
+              value={streakReminderSettings.enabled}
+              onValueChange={handleStreakReminderToggle}
+              trackColor={trackColor}
+              thumbColor={'#fff'}
+              style={{ paddingVertical: 4 }}
+            />
+          </View>
         </View>
       </View>
     </ScrollView>

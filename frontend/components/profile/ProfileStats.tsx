@@ -5,44 +5,42 @@ import { formatCompactNumber } from '@/utils/formatCompactNumber';
 
 interface ProfileStatsProps {
   isDark: boolean;
+  // Each tile shows only when its value is given, so another user's public
+  // profile can show just their streak.
+  streak?: number;
   flag?: string;
-  level: string;
-  xp: number;
-  coins: number;
-  energy: number;
+  level?: string;
+  xp?: number;
+  coins?: number;
+  energy?: number;
 }
 
-export function ProfileStats({ isDark, flag, level, xp, coins, energy }: ProfileStatsProps) {
+export function ProfileStats({ isDark, streak, flag, level, xp, coins, energy }: ProfileStatsProps) {
   const cardStyle = [styles.card, isDark && { backgroundColor: DARK_COLORS.surface }];
   const statValueStyle = [styles.statValue, isDark && { color: DARK_COLORS.text }];
   const statLabelStyle = [styles.statLabel, isDark && { color: DARK_COLORS.textSecondary }];
   const dividerStyle = [styles.statDivider, isDark && { backgroundColor: DARK_COLORS.border }];
 
+  const tiles = [
+    streak !== undefined && { key: 'streak', icon: '🔥', value: formatCompactNumber(streak), label: 'Streak' },
+    level !== undefined && { key: 'level', icon: flag || '🏳️', value: level, label: 'Level' },
+    xp !== undefined && { key: 'xp', icon: '⭐', value: formatCompactNumber(xp), label: 'XP' },
+    coins !== undefined && { key: 'coins', icon: '🪙', value: formatCompactNumber(coins), label: 'Coins' },
+    energy !== undefined && { key: 'energy', icon: '⚡', value: formatCompactNumber(energy), label: 'Energy' },
+  ].filter((tile): tile is { key: string; icon: string; value: string; label: string } => !!tile);
+
   return (
     <View style={cardStyle}>
-      <View style={styles.statTile}>
-        <Text style={styles.statIcon}>{flag || '🏳️'}</Text>
-        <Text style={statValueStyle}>{level}</Text>
-        <Text style={statLabelStyle}>Level</Text>
-      </View>
-      <View style={dividerStyle} />
-      <View style={styles.statTile}>
-        <Text style={styles.statIcon}>⭐</Text>
-        <Text style={statValueStyle}>{formatCompactNumber(xp)}</Text>
-        <Text style={statLabelStyle}>XP</Text>
-      </View>
-      <View style={dividerStyle} />
-      <View style={styles.statTile}>
-        <Text style={styles.statIcon}>🪙</Text>
-        <Text style={statValueStyle}>{formatCompactNumber(coins)}</Text>
-        <Text style={statLabelStyle}>Coins</Text>
-      </View>
-      <View style={dividerStyle} />
-      <View style={styles.statTile}>
-        <Text style={styles.statIcon}>⚡</Text>
-        <Text style={statValueStyle}>{formatCompactNumber(energy)}</Text>
-        <Text style={statLabelStyle}>Energy</Text>
-      </View>
+      {tiles.map((tile, i) => (
+        <React.Fragment key={tile.key}>
+          {i > 0 && <View style={dividerStyle} />}
+          <View style={styles.statTile}>
+            <Text style={styles.statIcon}>{tile.icon}</Text>
+            <Text style={statValueStyle}>{tile.value}</Text>
+            <Text style={statLabelStyle}>{tile.label}</Text>
+          </View>
+        </React.Fragment>
+      ))}
     </View>
   );
 }

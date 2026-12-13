@@ -8,6 +8,7 @@ import { useProgress } from '../context/ProgressContext';
 import { useVocabularyContext } from '../context/VocabularyContext';
 import { useSentenceContext } from '../context/SentenceContext';
 import { useUserReels } from '../context/UserReelsContext';
+import { useStreak } from '../context/StreakContext';
 import { useAuth } from '../context/AuthContext';
 import {
   DEFAULT_USER_PROFILE,
@@ -33,6 +34,7 @@ export function useDeleteAccount() {
   const { setUserSentences, setSentenceChanges } = useSentenceContext();
   const { setUserReels } = useUserReels();
   const { setIsAuthenticated, setHasCompletedOnboarding } = useAuth();
+  const { clearStreak } = useStreak();
 
   const deleteAccount = useCallback(async () => {
     // Let this throw on failure - only clear local session once the account is actually gone
@@ -47,11 +49,12 @@ export function useDeleteAccount() {
     setVocabularyChanges(DEFAULT_VOCABULARY_CHANGES);
     setUserSentences(DEFAULT_USER_SENTENCES);
     setSentenceChanges(DEFAULT_SENTENCE_CHANGES);
+    clearStreak();
     setIsAuthenticated(false);
     setHasCompletedOnboarding(false);
     setUserProfile(DEFAULT_USER_PROFILE);
     setUserReels(DEFAULT_USER_REELS);
-  }, [setUserProfile, setUserProgress, setUserVocabulary, setVocabularyChanges, setUserSentences, setSentenceChanges, setUserReels, setIsAuthenticated, setHasCompletedOnboarding]);
+  }, [setUserProfile, setUserProgress, setUserVocabulary, setVocabularyChanges, setUserSentences, setSentenceChanges, setUserReels, setIsAuthenticated, setHasCompletedOnboarding, clearStreak]);
 
   return { deleteAccount };
 }

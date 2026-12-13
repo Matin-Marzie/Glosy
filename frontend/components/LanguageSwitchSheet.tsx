@@ -11,6 +11,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { PROFICIENCY_LEVELS } from '@/constants/Vocabulary';
 import { useProgress } from '@/context/ProgressContext';
@@ -126,7 +127,7 @@ const LanguageRow = ({
                         {displayName}
                     </Text>
                     <Text style={[styles.languageSub, isDark && { color: DARK_COLORS.textSecondary }]}>
-                        from {nativeMeta?.name || language.native_language?.name} · {language.proficiency_level || 'N'}
+                        from {nativeMeta?.name || language.native_language?.name} · {language.proficiency_level || 'N'} · ⭐ {formatCompactNumber(language.experience || 0)} XP
                     </Text>
                     <ProficiencyBar level={language.proficiency_level} isDark={isDark} />
                 </View>

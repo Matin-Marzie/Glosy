@@ -2,6 +2,8 @@ import SyncSchema from '../validation/SyncSchema.js';
 import usersModel from '../models/usersModel.js';
 import userVocabularyModel from '../models/userVocabularyModel.js';
 import userSentencesModel from '../models/userSentencesModel.js';
+import streakModel from '../models/streakModel.js';
+import { checkSessions } from '../utils/gameSessions.js';
 
 const syncController = {
   // Sync user progress and vocabulary changes
@@ -18,7 +20,7 @@ const syncController = {
         });
       }
 
-      const { user_progress, vocabulary_changes, sentence_changes } = value;
+      const { user_progress, vocabulary_changes, sentence_changes, game_sessions } = value;
       const syncResults = {};
 
       // Update user progress (energy, coins)
@@ -114,6 +116,19 @@ const syncController = {
           );
           syncResults.sentence_changes.inserts = insertedSentences;
         }
+      }
+
+      // Finished game sessions extend the streak. The app removes every id it
+      // sent once this succeeds: stored, already stored, or dropped as invalid
+      // (which would never be accepted). `stored` lists the ones stored now
+      // (not already stored, not rejected), so the app can add exactly those
+      // to the activity it keeps; the streak comes back so the app can show
+      // the server's count.
+      if (game_sessions) {
+        const { valid, rejected } = checkSessions(game_sessions.inserts);
+        const stored = await streakModel.addSessions(userId, valid);
+        syncResults.game_sessions = { rejected, stored };
+        syncResults.streak = await streakModel.getStreak(userId);
       }
 
       res.status(200).json({

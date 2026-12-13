@@ -8,6 +8,7 @@ import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
+import StreakExtended, { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 
 const COIN_COUNT = 6;
 const REWARD = GAME_WIN_REWARD;
@@ -24,8 +25,14 @@ const PATHS = [
     {  midX: 90, midY:  -30, p1: 0.35 }, // hard right, slight rise
 ];
 
-export default function FinishScreen({ visible = false, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord }) {
+// streakExtension: set when this level extended the streak; the streak
+// celebration then shows after the coins land, before the screen closes.
+export default function FinishScreen({ visible = false, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord, streakExtension = null }) {
     const vibrate = useVibration();
+    const [showStreak, setShowStreak] = useState(false);
+    const afterStreakRef = useRef(null);
+    const afterStreakTimer = useRef(null);
+    useEffect(() => () => clearTimeout(afterStreakTimer.current), []);
     const badgeScale = useRef(new Animated.Value(0)).current;
     const badgeOpacity = useRef(new Animated.Value(1)).current;
     const cardScale = useRef(new Animated.Value(1)).current;
@@ -80,6 +87,7 @@ export default function FinishScreen({ visible = false, onCollect, coinTarget, g
         if (!visible) return;
         setCollecting(false);
         setSelectedRating(null);
+        setShowStreak(false);
         coinAnims.forEach(c => {
             c.translateX.setValue(0);
             c.translateY.setValue(0);
@@ -198,7 +206,14 @@ export default function FinishScreen({ visible = false, onCollect, coinTarget, g
                 if (!finished) return;
                 vibrate(20, { type: 'animation', game: 'wordOfWonders' });
                 finishedCoins += 1;
-                if (finishedCoins === totalCoins) closeAfterAllCoins();
+                if (finishedCoins !== totalCoins) return;
+                // The streak celebration comes between the coins and closing
+                if (streakExtension) {
+                    afterStreakRef.current = closeAfterAllCoins;
+                    setShowStreak(true);
+                } else {
+                    closeAfterAllCoins();
+                }
             });
         });
     };
@@ -300,6 +315,16 @@ export default function FinishScreen({ visible = false, onCollect, coinTarget, g
                         </Animated.View>
                     ))}
                 </View>
+
+                <StreakExtended
+                    extension={showStreak ? streakExtension : null}
+                    onContinue={() => {
+                        setShowStreak(false);
+                        // A pause on the finish screen before it closes
+                        afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
+                    }}
+                    vibrationGame="wordOfWonders"
+                />
             </Animated.View>
             </GestureHandlerRootView>
         </Modal>

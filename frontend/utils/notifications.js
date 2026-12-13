@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { isRunningInExpoGo } from 'expo';
 
 export const REMINDER_NOTIFICATION_ID = 'daily-practice-reminder';
+export const STREAK_REMINDER_NOTIFICATION_ID = 'streak-reminder';
 
 // expo-notifications throws (not just warns) the instant it's imported on
 // Android in Expo Go, since push support was removed there in SDK 53 - see
@@ -31,6 +32,12 @@ const getNotifications = () => {
       cachedNotifications.setNotificationChannelAsync('reminders', {
         name: 'Practice reminders',
         importance: cachedNotifications.AndroidImportance.DEFAULT,
+      });
+      // Its own channel, so it can also be turned off in Android's settings
+      // without losing the practice reminder
+      cachedNotifications.setNotificationChannelAsync('streak', {
+        name: 'Streak reminders',
+        importance: cachedNotifications.AndroidImportance.HIGH,
       });
     }
   }
@@ -97,4 +104,40 @@ export const cancelDailyReminder = async () => {
   if (!Notifications) return;
 
   await Notifications.cancelScheduledNotificationAsync(REMINDER_NOTIFICATION_ID).catch(() => {});
+};
+
+/**
+ * Schedules the one streak reminder, replacing any already scheduled. It is
+ * a one-off at `at`, not a daily one: the app reschedules it whenever the
+ * streak changes (see StreakContext), which is how finishing a game cancels
+ * the day's reminder. Never asks for permission; without it this does nothing.
+ */
+export const scheduleStreakReminder = async (at, streakLength) => {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
+  await Notifications.cancelScheduledNotificationAsync(STREAK_REMINDER_NOTIFICATION_ID).catch(() => {});
+
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status !== 'granted') return;
+
+  await Notifications.scheduleNotificationAsync({
+    identifier: STREAK_REMINDER_NOTIFICATION_ID,
+    content: {
+      title: `🔥 Your ${streakLength}-day streak ends in 2 hours`,
+      body: 'Finish one game before midnight to keep it going.',
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: at,
+      channelId: 'streak',
+    },
+  });
+};
+
+export const cancelStreakReminder = async () => {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
+  await Notifications.cancelScheduledNotificationAsync(STREAK_REMINDER_NOTIFICATION_ID).catch(() => {});
 };

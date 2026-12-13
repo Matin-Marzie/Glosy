@@ -60,6 +60,12 @@ export const DEFAULT_REMINDER_SETTINGS = {
   minute: 0,
 };
 
+// On by default: a streak is easy to lose by forgetting, and this only goes
+// off on a day the streak is at risk. Needs notification permission.
+export const DEFAULT_STREAK_REMINDER_SETTINGS = {
+  enabled: true,
+};
+
 // AsyncStorage keys
 export const STORAGE_KEYS = {
   USER_PROFILE: 'user_profile',
@@ -72,6 +78,20 @@ export const STORAGE_KEYS = {
   ONBOARDING_COMPLETE: 'onboarding_complete',
   VIBRATION_SETTINGS: 'vibration_settings',
   REMINDER_SETTINGS: 'reminder_settings',
+  // Finished games not yet synced, as a change-set ({ inserts: { [id]: session } })
+  GAME_SESSIONS: 'game_sessions',
+  // The streak the server last returned ({ length, last_day, longest })
+  STREAK: 'streak',
+  STREAK_REMINDER_SETTINGS: 'streak_reminder_settings',
+  // The last day of the lost streak the "streak ended" message was shown for
+  STREAK_LOST_SEEN: 'streak_lost_seen',
+  // The first day of the streak the "lost by being offline" message was shown for
+  STREAK_CUT_SEEN: 'streak_cut_seen',
+  // The current year's activity (games per day) for the heatmap, kept here so
+  // opening it needs no request; see StreakContext
+  ACTIVITY_YEAR: 'activity_year',
+  // The day the streak was last read from the server (it's read once a day)
+  STREAK_FETCHED_ON: 'streak_fetched_on',
 };
 
 // Validators for loaded data
@@ -105,6 +125,18 @@ export const validators = {
     typeof data.updates === 'object' &&
     typeof data.deletes === 'object',
 
+  gameSessions: (data) =>
+    data && typeof data === 'object' &&
+    typeof data.inserts === 'object' &&
+    typeof data.updates === 'object' &&
+    typeof data.deletes === 'object',
+
+  streak: (data) =>
+    data && typeof data === 'object' &&
+    Number.isInteger(data.length) &&
+    Number.isInteger(data.longest) &&
+    (data.last_day === null || typeof data.last_day === 'string'),
+
   onboardingComplete: (data) =>
     typeof data === 'boolean',
 
@@ -115,6 +147,21 @@ export const validators = {
     typeof data.animations === 'boolean' &&
     typeof data.wordOfWonders === 'boolean' &&
     typeof data.wordle === 'boolean',
+
+  streakLostSeen: (data) => data === null || typeof data === 'string',
+
+  activityYear: (data) =>
+    data === null || (
+      typeof data === 'object' &&
+      typeof data.owner === 'string' &&
+      Number.isInteger(data.year) &&
+      typeof data.fetchedOn === 'string' &&
+      typeof data.days === 'object' && data.days !== null &&
+      Object.values(data.days).every((count) => Number.isInteger(count))
+    ),
+
+  streakReminderSettings: (data) =>
+    data && typeof data === 'object' && typeof data.enabled === 'boolean',
 
   reminderSettings: (data) =>
     data && typeof data === 'object' &&
