@@ -1,5 +1,6 @@
 import { normalizeWord } from '@/utils/wordNormalizer';
 import { getWordleConfig } from '@/constants/wordleConfig';
+import { isBoardWord } from '@/components/games/WordOfWonders/languageUtils';
 
 /**
  * What a game's isPlayable() needs to decide whether it can be started -
@@ -40,14 +41,15 @@ export const GAMES: GameDef[] = [
     name: 'Word of Wonders',
     route: '/games/wordofwonders',
     thumbnail: require('../assets/images/games/thumbnail-wordofwonders.png'),
-    // Board generation still draws from the full dictionary (the crossword
-    // needs many intersecting words), but mirrors Wordle's gate: requires a
-    // minimum amount of tracked vocabulary so a round is worth playing.
-    isPlayable: ({ userVocabulary }) => {
-      const trackedCount = Object.keys(userVocabulary).length;
+    // The board is built only from tracked words that fit it (see
+    // GameLoader), so only those count - not single letters or phrases.
+    isPlayable: ({ userVocabulary, dictionaryWords, langCode }) => {
+      const trackedCount = dictionaryWords.filter((word) =>
+        userVocabulary[word.id] && isBoardWord(word.written_form, langCode)
+      ).length;
       return trackedCount >= WORD_OF_WONDERS_MIN_TRACKED_WORDS
         ? { playable: true }
-        : { playable: false, reason: `Add at least ${WORD_OF_WONDERS_MIN_TRACKED_WORDS} words to your vocabulary to play Word of Wonders.` };
+        : { playable: false, reason: `Add at least ${WORD_OF_WONDERS_MIN_TRACKED_WORDS} words of 3 to 8 letters to your vocabulary to play Word of Wonders.` };
     },
   },
   {

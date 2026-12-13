@@ -1,5 +1,5 @@
 // ================== Crossword Generator ==================
-import { isValidWordForLang } from './languageUtils';
+import { isBoardWord } from './languageUtils';
 import { normalizeWord } from '@/utils/wordNormalizer';
 
 /* Utils */
@@ -219,11 +219,11 @@ export default function GenerateWordOfWonderLevel(dictionary, langCode = 'en', d
     // Normalize written_form for the target language (strip diacritics for Greek,
     // strip harakat for Farsi, uppercase for Latin-based scripts).
     let wordList = dictionary
+        .filter((w) => isBoardWord(w.written_form, langCode))
         .map((w) => ({
             id: w.id,
-            normalized: normalizeWord(w.written_form.trim(), langCode),
-        }))
-        .filter(({ normalized }) => normalized.length > 2 && normalized.length <= 8 && isValidWordForLang(normalized, langCode));
+            normalized: normalizeWord(w.written_form, langCode),
+        }));
 
     // Prefer the requested due word (see GameLoader's getDueWords check) as
     // the practice word, so finding it is a real FSRS review; fall back to a

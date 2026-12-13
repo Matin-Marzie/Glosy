@@ -8,6 +8,7 @@ import { useVocabularyContext } from '@/context/VocabularyContext';
 import { getDueWords } from '@/utils/fsrs';
 import GenerateWordOfWonderLevel from './LevelGenerator';
 import WordOfWonders from './WordOfWonders';
+import { isBoardWord } from './languageUtils';
 import ConfirmationPopup from '../ConfirmationPopup';
 import { BACKGROUND_IMAGE_URI, width, MAX_WIDTH, height } from './gameConstants';
 
@@ -49,15 +50,19 @@ export default function GameLoader() {
     // Board words are drawn from the user's own tracked vocabulary, not the
     // full dictionary, so finding a grid word doubles as a real FSRS review
     // (mirrors Wordle - see games.ts's isPlayable gate on tracked word count).
+    // Only words that fit the board: single letters and phrases are left out.
     const trackedWords = React.useMemo(
-        () => (dictionary?.words ?? []).filter((w) => userVocabulary[w.id]),
-        [dictionary, userVocabulary]
+        () => (dictionary?.words ?? []).filter((w) => userVocabulary[w.id] && isBoardWord(w.written_form, learningLangCode)),
+        [dictionary, userVocabulary, learningLangCode]
     );
 
     // Currently-due tracked words, read via ref so generateLevel can pick a
     // fresh random one on every call (including "play again") instead of a
     // single choice memoized once per userVocabulary change.
-    const dueWords = React.useMemo(() => getDueWords(userVocabulary), [userVocabulary]);
+    const dueWords = React.useMemo(() => {
+        const trackedIds = new Set(trackedWords.map((w) => String(w.id)));
+        return getDueWords(userVocabulary).filter((w) => trackedIds.has(w.wordId));
+    }, [userVocabulary, trackedWords]);
     const dueWordsRef = useRef(dueWords);
     dueWordsRef.current = dueWords;
 
