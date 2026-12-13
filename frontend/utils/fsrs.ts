@@ -86,6 +86,13 @@ export function scheduleReview(
   now: Date = new Date(),
 ): FsrsReviewResult {
   const card = entryToCard(entry, now);
+  // A last review after `now` can't be real: it was made while the phone's
+  // clock was set ahead (then put back), or synced from a phone with a wrong
+  // clock. ts-fsrs refuses it (FSRSValidationError: Invalid delta_t "-6") and
+  // the review would crash, so treat it as having happened now.
+  if (card.last_review && card.last_review.getTime() > now.getTime()) {
+    card.last_review = now;
+  }
   const { card: updated } = scheduler.next(card, now, rating);
   return {
     stability: updated.stability,
