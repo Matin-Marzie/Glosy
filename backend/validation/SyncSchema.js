@@ -3,6 +3,8 @@ import Joi from 'joi';
 const wordIdKey = Joi.string().pattern(/^\d+$/).message('Word ID keys must be numeric strings');
 const sentenceIdKey = Joi.string().pattern(/^\d+$/).message('Sentence ID keys must be numeric strings');
 
+const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX'];
+
 const SyncSchema = Joi.object({
 
   user_progress: Joi.object({
@@ -23,6 +25,10 @@ const SyncSchema = Joi.object({
           'number.integer': 'current_user_languages_id must be an integer',
           'any.required': 'current_user_languages_id is required for inserts',
         }),
+    // Level of that language. Optional: older app versions don't send it.
+    proficiency_level: Joi.string().valid(...PROFICIENCY_LEVELS).messages({
+      'any.only': `proficiency_level must be one of ${PROFICIENCY_LEVELS.join(', ')}`,
+    }),
   }).min(1).messages({
     'object.min': 'user_progress must contain at least one field (energy or coins)',
   }),

@@ -1,5 +1,7 @@
 import pool from '../config/db.js';
 
+const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX'];
+
 const userLanguagesModel = {
   // Create new user language entries
   // languages: [{ native_language.id, learning_language.id, created_at, proficiency_level, experience, is_current_language }]
@@ -139,6 +141,18 @@ const userLanguagesModel = {
     return result.rows[0];
   },
 
+
+  // Set a language's level, only if it's higher than the stored one - a phone
+  // that hasn't seen a level-up made on another phone still sends the old level.
+  async raiseProficiencyLevel(userId, userLanguagesId, level) {
+    const query = `
+      UPDATE user_languages
+      SET proficiency_level = $3::text
+      WHERE id = $1 AND user_id = $2
+        AND array_position($4::text[], $3::text) > array_position($4::text[], proficiency_level::text)
+    `;
+    await pool.query(query, [userLanguagesId, userId, level, PROFICIENCY_LEVELS]);
+  },
 
   // Havn't used yet
   // Update user language progress

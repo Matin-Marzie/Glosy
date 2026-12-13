@@ -1,5 +1,6 @@
 import SyncSchema from '../validation/SyncSchema.js';
 import usersModel from '../models/usersModel.js';
+import userLanguagesModel from '../models/userLanguagesModel.js';
 import userVocabularyModel from '../models/userVocabularyModel.js';
 import userSentencesModel from '../models/userSentencesModel.js';
 import streakModel from '../models/streakModel.js';
@@ -32,6 +33,15 @@ const syncController = {
             coins: updatedUser.coins,
           };
         }
+      }
+
+      // The app moves the user up a level once they've learned all its words
+      if (user_progress?.proficiency_level) {
+        await userLanguagesModel.raiseProficiencyLevel(
+          userId,
+          user_progress.current_user_languages_id,
+          user_progress.proficiency_level
+        );
       }
 
       // Handle vocabulary changes if present

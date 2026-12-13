@@ -23,6 +23,7 @@ import { useDictionaryContext } from '@/context/DictionaryContext';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
+import { getLevelProgress, getNextLevel } from '@/utils/levelProgress';
 import { getLearningLanguageChangeWait, recordLearningLanguageChange, formatLearningLanguageChangeWait } from '@/utils/learningLanguageChangeLimit';
 import { switchCurrentLanguage, addLanguage as addLanguageApi, deleteLanguage as deleteLanguageApi } from '@/api/language';
 import LanguageSelectionSlide from '@/app/onboarding/components/LanguageSelectionSlide';
@@ -49,6 +50,57 @@ const ProficiencyBar = ({ level, isDark }) => {
                     ]}
                 />
             ))}
+        </View>
+    );
+};
+
+// Progress from the current language's level to the next one: N ####---- A1 82%.
+// The sheet's content only exists while the sheet is open, so this is worked
+// out once per opening (again only if the dictionary or level changes), and
+// that's also when the user moves up a level.
+const LevelProgressBar = ({ language, paused, isDark }) => {
+    const { setUserProgress } = useProgress();
+    const { userVocabulary } = useVocabularyContext();
+    const { dictionary } = useDictionaryContext();
+
+    const level = language.proficiency_level || 'N';
+    const nextLevel = getNextLevel(level);
+
+    // null while this language's dictionary isn't the loaded one
+    const progress = useMemo(() => {
+        if (!dictionary?.words || dictionary.language_code !== language.learning_language?.code) return null;
+        return getLevelProgress(dictionary.words, userVocabulary, level);
+    }, [dictionary, userVocabulary, level, language.learning_language?.code]);
+
+    // Paused while a language is being switched or deleted: the current
+    // language and the vocabulary then change one after the other, and the
+    // old vocabulary must not move the new language up.
+    const shouldLevelUp = !paused && nextLevel !== null && !!progress?.isComplete;
+    useEffect(() => {
+        if (!shouldLevelUp) return;
+        setUserProgress((prev) => ({
+            ...prev,
+            languages: prev.languages.map((l) => (
+                l.is_current_language && l.id === language.id ? { ...l, proficiency_level: nextLevel } : l
+            )),
+        }));
+    }, [shouldLevelUp, nextLevel, language.id, setUserProgress]);
+
+    if (!progress) return <ProficiencyBar level={level} isDark={isDark} />;
+
+    const labelStyle = [styles.levelLabel, isDark && { color: DARK_COLORS.text }];
+    return (
+        <View
+            style={styles.levelProgress}
+            accessible
+            accessibilityLabel={`${progress.percent}% of ${level} words learned`}
+        >
+            <Text style={labelStyle}>{level}</Text>
+            <View style={[styles.levelTrack, isDark && { backgroundColor: DARK_COLORS.border }]}>
+                <View style={[styles.levelFill, { width: `${progress.percent}%` }]} />
+            </View>
+            {nextLevel && <Text style={labelStyle}>{nextLevel}</Text>}
+            <Text style={[styles.levelPercent, isDark && { color: DARK_COLORS.textSecondary }]}>{progress.percent}%</Text>
         </View>
     );
 };
@@ -129,7 +181,12 @@ const LanguageRow = ({
                     <Text style={[styles.languageSub, isDark && { color: DARK_COLORS.textSecondary }]}>
                         from {nativeMeta?.name || language.native_language?.name} · {language.proficiency_level || 'N'} · ⭐ {formatCompactNumber(language.experience || 0)} XP
                     </Text>
-                    <ProficiencyBar level={language.proficiency_level} isDark={isDark} />
+                    {/* Only the current language's words are on the phone */}
+                    {isCurrent ? (
+                        <LevelProgressBar language={language} paused={anyActionInProgress} isDark={isDark} />
+                    ) : (
+                        <ProficiencyBar level={language.proficiency_level} isDark={isDark} />
+                    )}
                 </View>
 
                 {(isSwitchingThis || isDeletingThis) ? (
@@ -716,6 +773,33 @@ const styles = StyleSheet.create({
         height: 5,
         borderRadius: 3,
         backgroundColor: '#e0e0e0',
+    },
+    levelProgress: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginTop: 6,
+    },
+    levelLabel: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: '#333',
+    },
+    levelTrack: {
+        flex: 1,
+        height: 6,
+        borderRadius: 3,
+        overflow: 'hidden',
+        backgroundColor: '#e0e0e0',
+    },
+    levelFill: {
+        height: '100%',
+        borderRadius: 3,
+        backgroundColor: PRIMARY_COLOR,
+    },
+    levelPercent: {
+        fontSize: 12,
+        color: '#777',
     },
     addButton: {
         flexDirection: 'row',

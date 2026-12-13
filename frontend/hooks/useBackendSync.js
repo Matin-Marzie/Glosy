@@ -79,6 +79,12 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
   // replaced by reference (e.g. a language switch or a fresh SET from the
   // server carries no new coins/energy, so it isn't something to push back).
   const lastSyncedProgressRef = useRef({ coins: userProgress.coins, energy: userProgress.energy });
+  // Same for the current language's level, with the language's id: a different
+  // level after switching languages isn't a level-up.
+  const currentLanguage = userProgress.languages?.find((lang) => lang.is_current_language);
+  const languageId = currentLanguage?.id;
+  const level = currentLanguage?.proficiency_level;
+  const lastLevelRef = useRef({ languageId, level });
 
   useEffect(() => { isOnlineRef.current = isOnline; }, [isOnline]);
   useEffect(() => { isAuthenticatedRef.current = isAuthenticated; }, [isAuthenticated]);
@@ -88,7 +94,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
   const allChangeSetsLoaded = changeSets.every((cs) => cs.isLoaded);
 
   // Auto-mark dirty only when something that actually needs syncing changed:
-  // coins/energy, or a pending insert/update/delete in any change-set.
+  // coins/energy, the current language's level, or a pending insert/update/delete in any change-set.
   // Reference changes to userProgress/userSentences/userVocabulary that
   // don't touch those (switching languages, applying a SET from the server,
   // bulk-seeding vocabulary during onboarding) must NOT mark dirty - there's
@@ -102,6 +108,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
       lastSyncedProgressRef.current = { coins: userProgress.coins, energy: userProgress.energy };
+      lastLevelRef.current = { languageId, level };
       // Changes carried over from a previous session (e.g. app closed before
       // they synced) are real and still need flushing - only the progress
       // baseline itself should skip marking dirty on this first run.
@@ -117,11 +124,15 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
       lastSyncedProgressRef.current = { coins: userProgress.coins, energy: userProgress.energy };
     }
 
-    if (progressChanged || hasAnyChanges) {
+    const levelChanged =
+      languageId === lastLevelRef.current.languageId && level !== lastLevelRef.current.level;
+    lastLevelRef.current = { languageId, level };
+
+    if (progressChanged || levelChanged || hasAnyChanges) {
       hasUnsyncedChanges = true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userProgress.coins, userProgress.energy, isProgressLoaded, allChangeSetsLoaded, ...changeSets.map((cs) => cs.changes)]);
+  }, [userProgress.coins, userProgress.energy, languageId, level, isProgressLoaded, allChangeSetsLoaded, ...changeSets.map((cs) => cs.changes)]);
 
   // Sync to backend — only runs if online, authenticated, and there are unsynced changes.
   // Resolves true once nothing is left unsynced (synced successfully, or there
@@ -156,6 +167,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
           coins: userProgressRef.current.coins,
           energy: userProgressRef.current.energy,
           current_user_languages_id: current_user_lang?.id,
+          proficiency_level: current_user_lang?.proficiency_level,
         },
       };
       const sentChanges = readChanges.map((changes, i) =>
