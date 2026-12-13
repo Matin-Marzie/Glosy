@@ -72,6 +72,22 @@ const userVocabularyModel = {
             INSERT INTO user_vocabulary
                 (user_id, word_id, user_languages_id, last_review, created_at, review_count, next_review_at, stability, difficulty, lapses, fsrs_state, learning_steps)
             VALUES ${placeholders}
+            -- Safe to send again: when a sync stored the word but the app
+            -- never got the answer (connection lost, server restarted), the
+            -- app sends the same insert again. Failing on the duplicate would
+            -- fail that whole sync and every retry, so nothing from the phone
+            -- would sync any more. The app's copy is the newest (it includes
+            -- reviews since), so it replaces the stored state; created_at
+            -- keeps the first time the word was added.
+            ON CONFLICT (user_id, word_id, user_languages_id) DO UPDATE SET
+                last_review = EXCLUDED.last_review,
+                review_count = EXCLUDED.review_count,
+                next_review_at = EXCLUDED.next_review_at,
+                stability = EXCLUDED.stability,
+                difficulty = EXCLUDED.difficulty,
+                lapses = EXCLUDED.lapses,
+                fsrs_state = EXCLUDED.fsrs_state,
+                learning_steps = EXCLUDED.learning_steps
             RETURNING *
             )
             SELECT
