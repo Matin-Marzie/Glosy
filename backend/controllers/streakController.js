@@ -1,8 +1,5 @@
 import streakModel from '../models/streakModel.js';
 
-// A year and a bit, enough for a yearly view; the app asks for one month.
-const MAX_ACTIVITY_DAYS = 400;
-
 const streakController = {
   // The signed-in user's streak. The app calls it after signing in and when
   // it starts, so a streak extended on another phone shows here too.
@@ -15,24 +12,21 @@ const streakController = {
     }
   },
 
-  // Finished games per day, for the activity heatmap:
-  // GET /user/activity?from=2026-12-01&to=2026-12-31
+  // Finished games per day for one calendar year, for the activity heatmap:
+  // GET /user/activity?year=2026 -> { days: { 'YYYY-MM-DD': count } }. Only
+  // the counts, about 15 bytes per day played (at most ~5.5 KB a year); the
+  // app loads a year once per opening of the heatmap, for both its month
+  // and year views.
   async getActivity(req, res) {
-    const { from, to } = req.query;
-    const isDate = (value) => typeof value === 'string'
-      && /^\d{4}-\d{2}-\d{2}$/.test(value)
-      && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
-      && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
-    if (!isDate(from) || !isDate(to) || from > to) {
-      return res.status(400).json({ message: 'from and to must be dates (YYYY-MM-DD), from not after to' });
+    const year = Number(req.query.year);
+    const thisYear = new Date().getUTCFullYear();
+    // From 2024, when games started being recorded; next year too, as a
+    // timezone ahead of UTC may already be in it on 31 December
+    if (!Number.isInteger(year) || year < 2024 || year > thisYear + 1) {
+      return res.status(400).json({ message: `year must be a year from 2024 to ${thisYear + 1}` });
     }
-    const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000;
-    if (days > MAX_ACTIVITY_DAYS) {
-      return res.status(400).json({ message: `At most ${MAX_ACTIVITY_DAYS} days at a time` });
-    }
-
     try {
-      res.json({ days: await streakModel.getActivity(req.user.id, from, to) });
+      res.json({ days: await streakModel.getActivity(req.user.id, year) });
     } catch (error) {
       console.error('Get activity error:', error);
       res.status(500).json({ message: 'Failed to fetch activity' });

@@ -109,17 +109,16 @@ const streakModel = {
         };
     },
 
-    // Finished games per local date from `from` to `to` (YYYY-MM-DD, both
-    // included), for the activity heatmap: { 'YYYY-MM-DD': count }, with
-    // days without a game left out.
-    async getActivity(user_id, from, to) {
+    // Finished games per local date in one calendar year, for the activity
+    // heatmap: { 'YYYY-MM-DD': count }, with days without a game left out.
+    async getActivity(user_id, year) {
         const query = `
             SELECT to_char(local_date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
             FROM user_game_sessions
-            WHERE user_id = $1 AND local_date BETWEEN $2 AND $3
+            WHERE user_id = $1 AND local_date BETWEEN make_date($2, 1, 1) AND make_date($2, 12, 31)
             GROUP BY local_date
         `;
-        const { rows } = await pool.query(query, [user_id, from, to]);
+        const { rows } = await pool.query(query, [user_id, year]);
         return Object.fromEntries(rows.map((row) => [row.day, row.count]));
     },
 };

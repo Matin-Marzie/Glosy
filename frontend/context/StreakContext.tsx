@@ -29,8 +29,16 @@ type StreakContextType = {
   gameSessions: GameSessionChanges;
   isGameSessionsLoaded: boolean;
   isStreakLoaded: boolean;
-  // After a sync: drops the sessions it sent and shows the server's streak.
-  onGameSessionsSynced: (sent: GameSessionChanges, serverStreak?: ServerStreak) => void;
+  // After a sync: drops the sessions it sent, adds the ones the server
+  // stored (`storedIds`) to the saved activity year, and shows the server's
+  // streak.
+  onGameSessionsSynced: (sent: GameSessionChanges, serverStreak?: ServerStreak, storedIds?: string[]) => void;
+  // The current year's games per day as the server has them, saved on the
+  // phone so the activity heatmap opens without a request (null until first
+  // loaded). Kept up to date by syncs; cleared on logout.
+  activityYear: ActivityYear | null;
+  isActivityYearLoaded: boolean;
+  saveActivityYear: (activity: ActivityYear) => void;
   // The first finished game ever (YYYY-MM-DD), here or on the server, or null
   firstGameDay: string | null;
   // A streak that ended and hasn't had its "streak ended" message yet, or null
@@ -54,6 +62,17 @@ type StreakContextType = {
   // Drops games not yet synced, when signing in chose to overwrite this
   // phone's guest progress with the account's.
   discardUnsyncedGames: () => void;
+};
+
+// The current year's activity as last loaded from the server, for one account
+export type ActivityYear = {
+  // The account's id, so another account never sees it
+  owner: string;
+  year: number;
+  days: Record<string, number>;
+  // The day it was last loaded from the server (YYYY-MM-DD), to refresh it
+  // once a day for games synced from another phone
+  fetchedOn: string;
 };
 
 const StreakContext = createContext<StreakContextType | null>(null);
@@ -130,7 +149,27 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     isLoaded: isCutSeenLoaded,
   } = usePersistedState(STORAGE_KEYS.STREAK_CUT_SEEN, null, validators.streakLostSeen);
 
-  const onGameSessionsSynced = useCallback((sent: GameSessionChanges, synced?: ServerStreak) => {
+  const {
+    value: activityYear,
+    setValue: setActivityYear,
+    isLoaded: isActivityYearLoaded,
+  } = usePersistedState(STORAGE_KEYS.ACTIVITY_YEAR, null, validators.activityYear);
+
+  const onGameSessionsSynced = useCallback((sent: GameSessionChanges, synced?: ServerStreak, storedIds?: string[]) => {
+    // The games now on the server join the saved year, so the heatmap stays
+    // right without asking again. Only the ones stored by this sync: one sent
+    // again after a lost answer was already counted.
+    if (storedIds?.length) {
+      setActivityYear((prev: ActivityYear | null) => {
+        if (!prev) return prev;
+        const days = { ...prev.days };
+        for (const id of storedIds) {
+          const date = sent.inserts[id]?.local_date;
+          if (date?.startsWith(`${prev.year}-`)) days[date] = (days[date] ?? 0) + 1;
+        }
+        return { ...prev, days };
+      });
+    }
     // Only the sent ones: a game finished while the sync was running stays.
     setGameSessions((prev: GameSessionChanges) => {
       const inserts = { ...prev.inserts };
@@ -142,7 +181,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
       setServerStreak(synced);
       setIsServerStreakFresh(true);
     }
-  }, [setGameSessions, setServerStreak]);
+  }, [setGameSessions, setServerStreak, setActivityYear]);
 
   const refreshStreak = useCallback(async () => {
     const version = syncedVersion.current;
@@ -162,7 +201,8 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setIsServerStreakFresh(false);
     setLostSeen(null);
     setCutSeen(null);
-  }, [setGameSessions, setServerStreak, setLostSeen, setCutSeen]);
+    setActivityYear(null);
+  }, [setGameSessions, setServerStreak, setLostSeen, setCutSeen, setActivityYear]);
 
   const discardUnsyncedGames = useCallback(() => {
     setGameSessions(DEFAULT_GAME_SESSIONS);
@@ -250,6 +290,9 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     unseenCutStreak: unseenCut,
     dismissCutStreak,
     offlineDeadline,
+    activityYear: activityYear as ActivityYear | null,
+    isActivityYearLoaded,
+    saveActivityYear: setActivityYear as (activity: ActivityYear) => void,
     recordGameFinished,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
@@ -258,7 +301,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, activityYear, isActivityYearLoaded, setActivityYear, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };

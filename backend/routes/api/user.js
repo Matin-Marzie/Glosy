@@ -463,7 +463,7 @@ router.delete('/me', verifyJWT, userController.deleteAccount);
  *                     type: object
  *               game_sessions:
  *                 type: object
- *                 description: Finished game sessions for the streak, keyed by a session id made by the app. Invalid sessions are dropped and listed in results.game_sessions.rejected; results.streak is the updated streak.
+ *                 description: Finished game sessions for the streak, keyed by a session id made by the app. Invalid sessions are dropped and listed in results.game_sessions.rejected; the ones stored by this sync (not already stored) are listed in results.game_sessions.stored; results.streak is the updated streak.
  *                 properties:
  *                   inserts:
  *                     type: object
@@ -553,26 +553,19 @@ router.post('/sync', verifyJWT, syncController.sync);
  * /user/activity:
  *   get:
  *     summary: Get the user's finished games per day
- *     description: For the activity heatmap. Counts finished game sessions per local date between from and to (both included, at most 400 days apart). Days without a game are left out.
+ *     description: For the activity heatmap. Counts finished game sessions per local date in one calendar year (only the counts, at most ~5.5 KB). Days without a game are left out.
  *     tags: [User]
  *     security:
  *       - bearerAuth: []
  *       - cookieAuth: []
  *     parameters:
  *       - in: query
- *         name: from
+ *         name: year
  *         required: true
  *         schema:
- *           type: string
- *           format: date
- *         example: '2026-12-01'
- *       - in: query
- *         name: to
- *         required: true
- *         schema:
- *           type: string
- *           format: date
- *         example: '2026-12-31'
+ *           type: integer
+ *           minimum: 2024
+ *         example: 2026
  *     responses:
  *       200:
  *         description: Games per day
@@ -587,7 +580,7 @@ router.post('/sync', verifyJWT, syncController.sync);
  *                     type: integer
  *                   example: { '2026-12-11': 3, '2026-12-12': 7 }
  *       400:
- *         description: Invalid from/to
+ *         description: Invalid year
  *       500:
  *         description: Internal server error
  */

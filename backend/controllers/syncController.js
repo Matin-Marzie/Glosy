@@ -120,12 +120,14 @@ const syncController = {
 
       // Finished game sessions extend the streak. The app removes every id it
       // sent once this succeeds: stored, already stored, or dropped as invalid
-      // (which would never be accepted). The streak comes back so the app
-      // can show the server's count.
+      // (which would never be accepted). `stored` lists the ones stored now
+      // (not already stored, not rejected), so the app can add exactly those
+      // to the activity it keeps; the streak comes back so the app can show
+      // the server's count.
       if (game_sessions) {
         const { valid, rejected } = checkSessions(game_sessions.inserts);
-        await streakModel.addSessions(userId, valid);
-        syncResults.game_sessions = { rejected };
+        const stored = await streakModel.addSessions(userId, valid);
+        syncResults.game_sessions = { rejected, stored };
         syncResults.streak = await streakModel.getStreak(userId);
       }
 

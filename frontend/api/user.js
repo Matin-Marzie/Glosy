@@ -71,10 +71,10 @@ export const getStreak = async () => {
   return response.data;
 };
 
-// Finished games per day between two dates (YYYY-MM-DD, both included):
+// Finished games per day in one calendar year (only the counts):
 // { days: { 'YYYY-MM-DD': count } }, days without a game left out.
-export const getActivity = async (from, to) => {
-  const response = await apiClient.get('/user/activity', { params: { from, to }, silent: true });
+export const getActivity = async (year) => {
+  const response = await apiClient.get('/user/activity', { params: { year }, silent: true });
   return response.data;
 };
 

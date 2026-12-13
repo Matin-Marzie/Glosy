@@ -87,6 +87,9 @@ export const STORAGE_KEYS = {
   STREAK_LOST_SEEN: 'streak_lost_seen',
   // The first day of the streak the "lost by being offline" message was shown for
   STREAK_CUT_SEEN: 'streak_cut_seen',
+  // The current year's activity (games per day) for the heatmap, kept here so
+  // opening it needs no request; see StreakContext
+  ACTIVITY_YEAR: 'activity_year',
 };
 
 // Validators for loaded data
@@ -144,6 +147,16 @@ export const validators = {
     typeof data.wordle === 'boolean',
 
   streakLostSeen: (data) => data === null || typeof data === 'string',
+
+  activityYear: (data) =>
+    data === null || (
+      typeof data === 'object' &&
+      typeof data.owner === 'string' &&
+      Number.isInteger(data.year) &&
+      typeof data.fetchedOn === 'string' &&
+      typeof data.days === 'object' && data.days !== null &&
+      Object.values(data.days).every((count) => Number.isInteger(count))
+    ),
 
   streakReminderSettings: (data) =>
     data && typeof data === 'object' && typeof data.enabled === 'boolean',

@@ -87,7 +87,7 @@ export const AuthProvider = ({ children }) => {
       changes: gameSessions,
       defaultValue: DEFAULT_GAME_SESSIONS,
       prepare: gameSessionsSyncBatch,
-      onSynced: (sent, results) => onGameSessionsSynced(sent, results.streak),
+      onSynced: (sent, results) => onGameSessionsSynced(sent, results.streak, results.game_sessions?.stored),
     },
   ], [isVocabularyChangesLoaded, vocabularyChanges, setVocabularyChanges, isSentenceChangesLoaded, sentenceChanges, setSentenceChanges, isGameSessionsLoaded, gameSessions, onGameSessionsSynced]);
 

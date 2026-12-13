@@ -17,7 +17,7 @@ import { getActivity } from '@/api/user';
 import { guestStreakText, offlineText } from '@/components/streak/syncMessages';
 import { localDate } from '@/utils/streak';
 import {
-  MONTH_NAMES, WEEKDAY_LABELS, activityLevel, activityStart, activityTotals, addPending, currentStreakDates, monthOf, monthRange, monthWeeks,
+  MONTH_NAMES, WEEKDAY_LABELS, activityLevel, activityStart, activityTotals, addPending, currentStreakDates, monthOf, monthWeeks,
   sameMonth, shiftMonth, streakRunsInWeek, weekColumnOf, yearMonthLabels, yearWeeks,
   type DayCounts, type Month,
 } from '@/utils/activity';
@@ -49,18 +49,24 @@ const YEAR_GAP = 3;
 const YEAR_STEP = YEAR_CELL + YEAR_GAP;
 const YEAR_WEEKDAY_WIDTH = 22;
 
-// Ranges already loaded from the server, kept while the app runs, so going
-// back and forth, switching views or reopening the sheet shows them at once.
-// Keyed by account too, so after logging out and into another account (the
-// app still running), one never sees the other's activity.
+// Past years, loaded from the server at most once while the app runs (a
+// past year doesn't change), per account and year. The current year is kept
+// on the phone instead (activityYear in StreakContext).
 const loaded = new Map<string, DayCounts>();
+const requests = new Map<string, Promise<DayCounts>>();
 
 type Palette = { colors: string[]; text: string; secondary: string; isDark: boolean };
 
 // What every view needs: colors, today, the current streak, whether today
 // already extends it, and the first day to show (the arrows don't go back
 // past its month or year)
-type DayContext = { palette: Palette; today: string; streakDates: Set<string>; extendedToday: boolean; start: string };
+type DayContext = {
+  palette: Palette;
+  today: string;
+  streakDates: Set<string>;
+  extendedToday: boolean;
+  start: string;
+};
 
 /**
  * The activity heatmap: each day colored by how many games were finished
@@ -108,38 +114,66 @@ const StreakActivitySheet = forwardRef<BottomSheetModal>((_props, ref) => {
 });
 
 /**
- * Games per day from `from` to `to`: the server's counts (loaded once, then
- * kept in `loaded`) plus the games on this phone not yet synced. Guests only
- * have the latter.
+ * Games per day in one calendar year: the server's counts plus the games on
+ * this phone not yet synced. Guests only have the games on their phone.
+ * - The current year is saved on the phone (activityYear): opening the sheet
+ *   needs no request. Syncs add their games to it; it's loaded from the
+ *   server when missing (first time, another account, a new year) and once
+ *   a day, for games synced from another phone.
+ * - Past years are loaded once while the app runs and kept in memory.
+ * One request per account and year at a time, shared by the month and year
+ * views.
  */
-function useActivity(rangeKey: string, from: string, to: string) {
+function useActivity(year: number) {
   const { isAuthenticated } = useAuth();
   const { userProfile } = useProfile();
-  const key = `${(userProfile as { id?: number | string } | null)?.id ?? 'guest'}:${rangeKey}`;
+  const owner = String((userProfile as { id?: number | string } | null)?.id ?? 'guest');
+  const key = `${owner}:${year}`;
   const { isOnline } = useNetwork();
-  const { gameSessions } = useStreak();
-  const [server, setServer] = useState<DayCounts | undefined>(() => loaded.get(key));
+  const { gameSessions, activityYear, isActivityYearLoaded, saveActivityYear } = useStreak();
+  const today = localDate();
+  const isCurrentYear = year === Number(today.slice(0, 4));
+  const saved = isCurrentYear && activityYear?.owner === owner && activityYear.year === year ? activityYear : null;
+  const [past, setPast] = useState<DayCounts | undefined>(() => loaded.get(key));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const server = isCurrentYear ? saved?.days : past;
+
+  // Whether the server needs asking: the current year when not saved or
+  // saved before today; a past year when not loaded since the app started
+  const needsLoad = isCurrentYear ? !saved || saved.fetchedOn !== today : !loaded.has(key);
 
   useEffect(() => {
     let cancelled = false;
-    setServer(loaded.get(key));
+    if (!isCurrentYear) setPast(loaded.get(key));
     setFailed(false);
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || (isCurrentYear && !isActivityYearLoaded) || !needsLoad) return;
     if (!isOnline) {
-      setFailed(!loaded.has(key));
+      // The saved copy, if any, is still shown
+      setFailed(!server);
       return;
     }
 
+    let request = requests.get(key);
+    if (!request) {
+      request = getActivity(year).then(({ days }: { days: DayCounts }) => days);
+      requests.set(key, request);
+      request.then(
+        (days) => {
+          if (isCurrentYear) saveActivityYear({ owner, year, days, fetchedOn: today });
+          else loaded.set(key, days);
+        },
+        () => {},
+      ).finally(() => requests.delete(key));
+    }
+
     setLoading(true);
-    getActivity(from, to)
-      .then(({ days }: { days: DayCounts }) => {
-        loaded.set(key, days);
-        if (!cancelled) setServer(days);
+    request
+      .then((days) => {
+        if (!cancelled && !isCurrentYear) setPast(days);
       })
       .catch(() => {
-        if (!cancelled) setFailed(!loaded.has(key));
+        if (!cancelled) setFailed(!server);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -147,7 +181,8 @@ function useActivity(rangeKey: string, from: string, to: string) {
     return () => {
       cancelled = true;
     };
-  }, [key, from, to, isAuthenticated, isOnline]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, isCurrentYear, needsLoad, isActivityYearLoaded, isAuthenticated, isOnline]);
 
   const counts = useMemo(() => addPending(
     server ?? {},
@@ -312,8 +347,7 @@ function MonthView({ ctx }: { ctx: DayContext }) {
   const { width } = useWindowDimensions();
   const thisMonth = monthOf(today);
   const [month, setMonth] = useState<Month>(thisMonth);
-  const { from, to } = monthRange(month);
-  const { counts, loading, failed } = useActivity(`month-${from}`, from, to);
+  const { counts, loading, failed } = useActivity(month.year);
 
   // Always 6 rows, the most a month needs, so the sheet keeps its height
   // when changing months; shorter months get empty rows at the bottom
@@ -396,7 +430,7 @@ function YearView({ ctx }: { ctx: DayContext }) {
   const [year, setYear] = useState(thisYear);
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
-  const { counts, loading, failed } = useActivity(`year-${year}`, from, to);
+  const { counts, loading, failed } = useActivity(year);
 
   const weeks = useMemo(() => yearWeeks(year), [year]);
   const labels = useMemo(() => yearMonthLabels(weeks), [weeks]);
