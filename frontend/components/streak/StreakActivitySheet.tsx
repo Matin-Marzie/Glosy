@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, BackHandler, useWindowDimensions } from 'react-native';
 import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -73,9 +73,23 @@ const StreakActivitySheet = forwardRef<BottomSheetModal>((_props, ref) => {
     <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} pressBehavior="close" opacity={0.5} />
   ), []);
 
+  // Close on the Android hardware/gesture back button instead of navigating
+  // away while the sheet is open, like the app's other sheets
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (ref && 'current' in ref) ref.current?.dismiss();
+      return true;
+    });
+    return () => sub.remove();
+  }, [isOpen, ref]);
+
   return (
     <BottomSheetModal
       ref={ref}
+      onChange={(index) => setIsOpen(index >= 0)}
+      onDismiss={() => setIsOpen(false)}
       enableDynamicSizing
       enablePanDownToClose
       topInset={insets.top}
