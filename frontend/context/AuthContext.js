@@ -157,10 +157,11 @@ export const AuthProvider = ({ children }) => {
     }
   }, [isProfileLoaded, isProgressLoaded, isVocabularyLoaded, isVocabularyChangesLoaded, isSentencesLoaded, isSentenceChangesLoaded, isOnboardingLoaded, isVibrationSettingsLoaded, isReminderSettingsLoaded, isGameSessionsLoaded, isStreakLoaded, initApp, isOnline]);
 
-  // Reads the streak from the server once signed in and online: at app start,
-  // after logging in or registering, and when coming back online, so a
-  // streak extended on another phone shows here. Only a read: games finished
-  // here reach the server through the regular sync.
+  // Reads the streak from the server once signed in and online (at app start,
+  // after logging in or registering, when coming back online), at most once
+  // a day (see refreshStreak), so a streak extended on another phone shows
+  // here. Only a read: games finished here reach the server through the
+  // regular sync.
   useEffect(() => {
     if (isAuthenticated && isOnline) refreshStreak();
   }, [isAuthenticated, isOnline, refreshStreak]);

@@ -90,6 +90,8 @@ export const STORAGE_KEYS = {
   // The current year's activity (games per day) for the heatmap, kept here so
   // opening it needs no request; see StreakContext
   ACTIVITY_YEAR: 'activity_year',
+  // The day the streak was last read from the server (it's read once a day)
+  STREAK_FETCHED_ON: 'streak_fetched_on',
 };
 
 // Validators for loaded data

@@ -133,11 +133,20 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
   // replace its newer streak with an older one.
   const syncedVersion = useRef(0);
 
-  // Whether the server's streak was confirmed since the app started (a
-  // refresh or a sync answered). Until then the saved copy may be out of
-  // date (e.g. a game played on another phone), too unsure to tell the user
-  // their streak ended.
-  const [isServerStreakFresh, setIsServerStreakFresh] = useState(false);
+  // The day the server's streak was last confirmed (a refresh or a sync
+  // answered), YYYY-MM-DD. The streak is read from the server at most once a
+  // day: in between, only games here (which the phone knows) or the change of
+  // day (which it computes) change it; once a day picks up games played on
+  // another phone. Cleared on logout, so a new login always reads it.
+  const {
+    value: streakFetchedOn,
+    setValue: setStreakFetchedOn,
+  } = usePersistedState(STORAGE_KEYS.STREAK_FETCHED_ON, null, validators.streakLostSeen);
+  // Confirmed today. Until then the saved copy may be out of date (e.g. a
+  // game played on another phone), too unsure to tell the user their streak
+  // ended.
+  const isServerStreakFresh = streakFetchedOn === today;
+  const isRefreshing = useRef(false);
   const {
     value: lostSeen,
     setValue: setLostSeen,
@@ -179,30 +188,36 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     if (synced) {
       syncedVersion.current += 1;
       setServerStreak(synced);
-      setIsServerStreakFresh(true);
+      setStreakFetchedOn(localDate());
     }
-  }, [setGameSessions, setServerStreak, setActivityYear]);
+  }, [setGameSessions, setServerStreak, setActivityYear, setStreakFetchedOn]);
 
+  // Reads the streak from the server, unless it was already confirmed today
   const refreshStreak = useCallback(async () => {
+    if (isServerStreakFresh || isRefreshing.current) return;
+    isRefreshing.current = true;
     const version = syncedVersion.current;
     try {
       const fresh = await getStreak();
       if (syncedVersion.current === version) setServerStreak(fresh);
-      setIsServerStreakFresh(true);
+      setStreakFetchedOn(localDate());
     } catch {
-      // Offline or the server is busy: keep showing the saved streak.
+      // Offline or the server is busy: keep showing the saved streak, and
+      // try again next time
+    } finally {
+      isRefreshing.current = false;
     }
-  }, [setServerStreak]);
+  }, [isServerStreakFresh, setServerStreak, setStreakFetchedOn]);
 
   const clearStreak = useCallback(() => {
     syncedVersion.current += 1;
     setGameSessions(DEFAULT_GAME_SESSIONS);
     setServerStreak(null);
-    setIsServerStreakFresh(false);
+    setStreakFetchedOn(null);
     setLostSeen(null);
     setCutSeen(null);
     setActivityYear(null);
-  }, [setGameSessions, setServerStreak, setLostSeen, setCutSeen, setActivityYear]);
+  }, [setGameSessions, setServerStreak, setStreakFetchedOn, setLostSeen, setCutSeen, setActivityYear]);
 
   const discardUnsyncedGames = useCallback(() => {
     setGameSessions(DEFAULT_GAME_SESSIONS);
