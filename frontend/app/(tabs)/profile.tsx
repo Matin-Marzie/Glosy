@@ -14,6 +14,7 @@ import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { DARK_COLORS } from '@/constants/App';
 import { useColorScheme } from '@/components/useColorScheme';
 import { getMediaUrl } from '@/utils/mediaUrl';
+import { keepHigherLevels } from '@/utils/levelProgress';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfilePictureOptionsSheet } from '@/components/profile/ProfilePictureOptionsSheet';
 import { ProfileStats } from '@/components/profile/ProfileStats';
@@ -98,7 +99,10 @@ export default function ProfileScreen() {
       const refreshUser = synced
         ? getCurrentUser().then(async (data: any) => {
             await updateUserProfile(data.user_profile);
-            await setUserProgress(data.user_progress);
+            await setUserProgress((prev: any) => ({
+              ...data.user_progress,
+              languages: keepHigherLevels(prev.languages, data.user_progress.languages),
+            }));
           })
         : Promise.resolve();
 

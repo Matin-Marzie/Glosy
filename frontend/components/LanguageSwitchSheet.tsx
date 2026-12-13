@@ -13,17 +13,17 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
-import { PROFICIENCY_LEVELS } from '@/constants/Vocabulary';
 import { useProgress } from '@/context/ProgressContext';
 import { useNetwork } from '@/context/NetworkContext';
 import { useAuth } from '@/context/AuthContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useSentenceContext } from '@/context/SentenceContext';
 import { useDictionaryContext } from '@/context/DictionaryContext';
+import { useLevelCheck } from '@/hooks/useLevelCheck';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
-import { getLevelProgress, getNextLevel } from '@/utils/levelProgress';
+import { getLevelProgress, getNextLevel, getPendingLevelUp, keepHigherLevels } from '@/utils/levelProgress';
 import { getLearningLanguageChangeWait, recordLearningLanguageChange, formatLearningLanguageChangeWait } from '@/utils/learningLanguageChangeLimit';
 import { switchCurrentLanguage, addLanguage as addLanguageApi, deleteLanguage as deleteLanguageApi } from '@/api/language';
 import LanguageSelectionSlide from '@/app/onboarding/components/LanguageSelectionSlide';
@@ -32,76 +32,76 @@ import ProficiencySlide from '@/app/onboarding/components/ProficiencySlide';
 const getLanguageMeta = (languageId) =>
     Object.values(LANGUAGES_META).find((l) => l.id === Number(languageId));
 
-// One segment per proficiency level, filled up to (and including) the
-// language's current level.
-const ProficiencyBar = ({ level, isDark }) => {
-    const levelIndex = Math.max(0, PROFICIENCY_LEVELS.indexOf(level));
-
-    return (
-        <View style={styles.progressBar}>
-            {PROFICIENCY_LEVELS.map((l, index) => (
-                <View
-                    key={l}
-                    style={[
-                        styles.progressSegment,
-                        index <= levelIndex
-                            ? { backgroundColor: PRIMARY_COLOR }
-                            : isDark && { backgroundColor: DARK_COLORS.border },
-                    ]}
-                />
-            ))}
-        </View>
-    );
-};
-
-// Progress from the current language's level to the next one: N ####---- A1 82%.
-// The sheet's content only exists while the sheet is open, so this is worked
-// out once per opening (again only if the dictionary or level changes), and
-// that's also when the user moves up a level.
-const LevelProgressBar = ({ language, paused, isDark }) => {
-    const { setUserProgress } = useProgress();
-    const { userVocabulary } = useVocabularyContext();
-    const { dictionary } = useDictionaryContext();
-
-    const level = language.proficiency_level || 'N';
-    const nextLevel = getNextLevel(level);
-
-    // null while this language's dictionary isn't the loaded one
-    const progress = useMemo(() => {
-        if (!dictionary?.words || dictionary.language_code !== language.learning_language?.code) return null;
-        return getLevelProgress(dictionary.words, userVocabulary, level);
-    }, [dictionary, userVocabulary, level, language.learning_language?.code]);
-
-    // Paused while a language is being switched or deleted: the current
-    // language and the vocabulary then change one after the other, and the
-    // old vocabulary must not move the new language up.
-    const shouldLevelUp = !paused && nextLevel !== null && !!progress?.isComplete;
-    useEffect(() => {
-        if (!shouldLevelUp) return;
-        setUserProgress((prev) => ({
-            ...prev,
-            languages: prev.languages.map((l) => (
-                l.is_current_language && l.id === language.id ? { ...l, proficiency_level: nextLevel } : l
-            )),
-        }));
-    }, [shouldLevelUp, nextLevel, language.id, setUserProgress]);
-
-    if (!progress) return <ProficiencyBar level={level} isDark={isDark} />;
-
+// Progress from a level to the next one: N ####---- A1 82%. Without a percent
+// (not known yet) the bar is empty and has no number.
+const LevelBar = ({ level, nextLevel, percent, isDark }) => {
     const labelStyle = [styles.levelLabel, isDark && { color: DARK_COLORS.text }];
     return (
         <View
             style={styles.levelProgress}
             accessible
-            accessibilityLabel={`${progress.percent}% of ${level} words learned`}
+            accessibilityLabel={percent == null ? `Level ${level}` : `${percent}% of ${level} words learned`}
         >
             <Text style={labelStyle}>{level}</Text>
             <View style={[styles.levelTrack, isDark && { backgroundColor: DARK_COLORS.border }]}>
-                <View style={[styles.levelFill, { width: `${progress.percent}%` }]} />
+                <View style={[styles.levelFill, { width: `${percent ?? 0}%` }]} />
             </View>
             {nextLevel && <Text style={labelStyle}>{nextLevel}</Text>}
-            <Text style={[styles.levelPercent, isDark && { color: DARK_COLORS.textSecondary }]}>{progress.percent}%</Text>
+            {percent != null && (
+                <Text style={[styles.levelPercent, isDark && { color: DARK_COLORS.textSecondary }]}>{percent}%</Text>
+            )}
         </View>
+    );
+};
+
+// The current language's bar, worked out from its words. The sheet's content
+// only exists while the sheet is open, so that happens once per opening (again
+// only if the dictionary or level changes). That's also when the percentage is
+// saved, for when this isn't the current language any more, and when the user
+// moves up a level (also done after the day's streak, see StreakThenLevelUp).
+// LevelUpCelebration then shows it; until it's closed the bar stays full.
+const CurrentLevelBar = ({ language, paused, isDark }) => {
+    const { setUserProgress } = useProgress();
+    const { userVocabulary } = useVocabularyContext();
+    const { dictionary } = useDictionaryContext();
+    const checkLevel = useLevelCheck();
+
+    const level = language.proficiency_level || 'N';
+    const pending = getPendingLevelUp(language);
+
+    // The saved one while this language's dictionary isn't the loaded one
+    const percent = useMemo(() => {
+        if (!dictionary?.words || dictionary.language_code !== language.learning_language?.code) return language.level_percent;
+        return getLevelProgress(dictionary.words, userVocabulary, level).percent;
+    }, [dictionary, userVocabulary, level, language.learning_language?.code, language.level_percent]);
+
+    // Paused while a language is being switched or deleted: the current
+    // language and the vocabulary then change one after the other, and the
+    // old vocabulary must not count for the new language.
+    const isSaved = percent === language.level_percent;
+    useEffect(() => {
+        if (paused || isSaved) return;
+        setUserProgress((prev) => ({
+            ...prev,
+            languages: prev.languages.map((l) => (
+                l.is_current_language && l.id === language.id ? { ...l, level_percent: percent } : l
+            )),
+        }));
+    }, [paused, isSaved, percent, language.id, setUserProgress]);
+
+    useEffect(() => {
+        if (!paused && percent === 100) checkLevel();
+        // checkLevel is new each render; these are what its result depends on
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paused, percent, level, dictionary]);
+
+    return (
+        <LevelBar
+            level={pending?.from ?? level}
+            nextLevel={pending?.to ?? getNextLevel(level)}
+            percent={pending ? 100 : percent}
+            isDark={isDark}
+        />
     );
 };
 
@@ -181,11 +181,15 @@ const LanguageRow = ({
                     <Text style={[styles.languageSub, isDark && { color: DARK_COLORS.textSecondary }]}>
                         from {nativeMeta?.name || language.native_language?.name} · {language.proficiency_level || 'N'} · ⭐ {formatCompactNumber(language.experience || 0)} XP
                     </Text>
-                    {/* Only the current language's words are on the phone */}
                     {isCurrent ? (
-                        <LevelProgressBar language={language} paused={anyActionInProgress} isDark={isDark} />
+                        <CurrentLevelBar language={language} paused={anyActionInProgress} isDark={isDark} />
                     ) : (
-                        <ProficiencyBar level={language.proficiency_level} isDark={isDark} />
+                        <LevelBar
+                            level={language.proficiency_level || 'N'}
+                            nextLevel={getNextLevel(language.proficiency_level || 'N')}
+                            percent={language.level_percent}
+                            isDark={isDark}
+                        />
                     )}
                 </View>
 
@@ -257,11 +261,15 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
         [languages]
     );
 
+    // Until a level-up has been celebrated, the languages can't be changed:
+    // the celebration is for the current one
+    const isLevelingUp = languages.some((l) => l.is_current_language && getPendingLevelUp(l) !== null);
+
     // Not while a switch or delete is in progress - the new language would be
     // added while the account's languages are still changing
-    const canAddLanguage = isAuthenticated && isOnline && switchingId === null && deletingId === null;
+    const canAddLanguage = isAuthenticated && isOnline && switchingId === null && deletingId === null && !isLevelingUp;
     // A user must always have at least one language
-    const canDeleteLanguage = isAuthenticated && isOnline && languages.length > 1;
+    const canDeleteLanguage = isAuthenticated && isOnline && languages.length > 1 && !isLevelingUp;
 
     const handleSelect = useCallback(async (language) => {
         if (language.is_current_language || switchingId !== null) return;
@@ -381,7 +389,7 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
 
             await setUserProgress((prev) => ({
                 ...prev,
-                languages: response.user_progress.languages,
+                languages: keepHigherLevels(prev.languages, response.user_progress.languages),
             }));
 
             // Only present when the deleted language was current - another
@@ -611,7 +619,7 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
                         const isSwitchingThis = switchingId === language.id;
                         const isDeletingThis = deletingId === language.id;
                         const anyActionInProgress = switchingId !== null || deletingId !== null;
-                        const disabled = anyActionInProgress || (!isOnline && !isCurrent);
+                        const disabled = anyActionInProgress || isLevelingUp || (!isOnline && !isCurrent);
 
                         return (
                             <LanguageRow
@@ -761,18 +769,6 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#777',
         marginTop: 2,
-    },
-    progressBar: {
-        flexDirection: 'row',
-        gap: 3,
-        marginTop: 8,
-        width: '100%',
-    },
-    progressSegment: {
-        flex: 1,
-        height: 5,
-        borderRadius: 3,
-        backgroundColor: '#e0e0e0',
     },
     levelProgress: {
         flexDirection: 'row',

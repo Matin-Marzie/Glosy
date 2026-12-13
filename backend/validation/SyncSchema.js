@@ -29,6 +29,13 @@ const SyncSchema = Joi.object({
     proficiency_level: Joi.string().valid(...PROFICIENCY_LEVELS).messages({
       'any.only': `proficiency_level must be one of ${PROFICIENCY_LEVELS.join(', ')}`,
     }),
+    // How much of that level is learned
+    level_percent: Joi.number().integer().min(0).max(100).messages({
+      'number.base': 'level_percent must be a number',
+      'number.integer': 'level_percent must be an integer',
+      'number.min': 'level_percent must be at least 0',
+      'number.max': 'level_percent must be at most 100',
+    }),
   }).min(1).messages({
     'object.min': 'user_progress must contain at least one field (energy or coins)',
   }),

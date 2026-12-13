@@ -430,18 +430,22 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         return () => subscription.remove();
     }, [confirmVisible]);
 
+    // Saves what this game earned or spent since the last time. The change and
+    // not the total, which would undo coins added elsewhere (a level-up).
+    const savedCoinsRef = useRef(coins);
+    const saveCoins = useCallback(() => {
+        const change = coinsRef.current - savedCoinsRef.current;
+        if (change === 0) return;
+        savedCoinsRef.current = coinsRef.current;
+        setUserProgress((prev) => ({ ...prev, coins: (prev.coins || 0) + change }));
+    }, [setUserProgress]);
+
     // Sync coins to context on unmount or game finish
     useEffect(() => {
-        if (gameFinished) {
-            setUserProgress((prev) => ({ ...prev, coins: coinsRef.current }));
-        }
-    }, [gameFinished]);
+        if (gameFinished) saveCoins();
+    }, [gameFinished, saveCoins]);
 
-    useEffect(() => {
-        return () => {
-            setUserProgress((prev) => ({ ...prev, coins: coinsRef.current }));
-        };
-    }, []);
+    useEffect(() => saveCoins, [saveCoins]);
 
     useEffect(() => {
         filledBoxesRef.current = filledBoxes;
@@ -604,9 +608,9 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         const newCoins = coinsRef.current + GAME_WIN_REWARD;
         coinsRef.current = newCoins;
         setCoins(newCoins);
-        setUserProgress(prev => ({ ...prev, coins: newCoins }));
+        saveCoins();
         onPlayAgain?.();
-    }, [onPlayAgain, setUserProgress]);
+    }, [onPlayAgain, saveCoins]);
 
     // The word this round's crossword was actually built around from a real
     // due tracked word (null when the level fell back to a random practice
@@ -637,9 +641,9 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         const newCoins = coinsRef.current + EXTRA_WORDS_REWARD;
         coinsRef.current = newCoins;
         setCoins(newCoins);
-        setUserProgress(prev => ({ ...prev, coins: newCoins }));
+        saveCoins();
         setExtraWordsCollected(prev => prev + EXTRA_WORDS_BATCH_SIZE);
-    }, [extraWordsScore, extraWordsCollected, setUserProgress]);
+    }, [extraWordsScore, extraWordsCollected, saveCoins]);
 
     const handleLetterRelease = useCallback(() => {
         if (selectedLetters.length === 0) return;

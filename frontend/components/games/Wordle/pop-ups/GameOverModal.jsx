@@ -14,7 +14,8 @@ import { PRIMARY_COLOR } from '@/constants/App';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
-import StreakExtended, { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
+import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
+import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -249,11 +250,13 @@ export default function GameOverModal({
                     ))}
                 </View>
 
-                <StreakExtended
+                <StreakThenLevelUp
                     extension={showStreak ? streakExtension : null}
                     onContinue={() => {
                         setShowStreak(false);
-                        // A pause on the finish screen before it closes
+                        // A pause on the finish screen before it closes. Only once, if
+                        // CONTINUE was tapped twice: closing pays the reward.
+                        clearTimeout(afterStreakTimer.current);
                         afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
                     }}
                     vibrationGame="wordle"

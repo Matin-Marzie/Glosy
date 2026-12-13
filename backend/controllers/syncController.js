@@ -35,12 +35,14 @@ const syncController = {
         }
       }
 
-      // The app moves the user up a level once they've learned all its words
+      // The app works out how much of the level is learned, and moves the user
+      // up once it's all of it
       if (user_progress?.proficiency_level) {
-        await userLanguagesModel.raiseProficiencyLevel(
+        await userLanguagesModel.saveLevelProgress(
           userId,
           user_progress.current_user_languages_id,
-          user_progress.proficiency_level
+          user_progress.proficiency_level,
+          user_progress.level_percent
         );
       }
 

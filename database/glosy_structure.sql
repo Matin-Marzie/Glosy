@@ -596,7 +596,9 @@ CREATE TABLE public.user_languages (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     proficiency_level character varying(50) DEFAULT 'A1'::character varying NOT NULL,
     experience integer DEFAULT 0 NOT NULL,
-    is_current_language boolean DEFAULT false
+    is_current_language boolean DEFAULT false,
+    level_percent smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT user_languages_level_percent_check CHECK (((level_percent >= 0) AND (level_percent <= 100)))
 );
 
 

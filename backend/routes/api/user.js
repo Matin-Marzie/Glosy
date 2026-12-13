@@ -456,6 +456,11 @@ router.delete('/me', verifyJWT, userController.deleteAccount);
  *                     type: string
  *                     enum: [N, A1, A2, B1, B2, C1, C2, EX]
  *                     description: Level of the language in current_user_languages_id. Only ever raises the stored level.
+ *                   level_percent:
+ *                     type: integer
+ *                     minimum: 0
+ *                     maximum: 100
+ *                     description: How much of that level is learned. Ignored if the level is lower than the stored one.
  *               vocabulary_changes:
  *                 type: object
  *                 properties:

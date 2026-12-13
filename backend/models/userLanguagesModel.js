@@ -43,6 +43,7 @@ const userLanguagesModel = {
       created_at: row.created_at,
       proficiency_level: row.proficiency_level,
       experience: row.experience,
+      level_percent: row.level_percent,
       is_current_language: row.is_current_language,
       native_language: {
         id: row.native_language_id,
@@ -76,6 +77,7 @@ const userLanguagesModel = {
       created_at: row.created_at,
       proficiency_level: row.proficiency_level,
       experience: row.experience,
+      level_percent: row.level_percent,
       is_current_language: row.is_current_language,
       native_language: {
         id: row.native_language_id,
@@ -142,16 +144,23 @@ const userLanguagesModel = {
   },
 
 
-  // Set a language's level, only if it's higher than the stored one - a phone
-  // that hasn't seen a level-up made on another phone still sends the old level.
-  async raiseProficiencyLevel(userId, userLanguagesId, level) {
+  // Save a language's level and how much of it is learned (level_percent).
+  // Ignored when the level is lower than the stored one: a phone that hasn't
+  // seen a level-up made on another phone still sends the old level, and its
+  // percentage is about that level. percent is optional (older app versions
+  // don't send it); a new level then starts at 0.
+  async saveLevelProgress(userId, userLanguagesId, level, percent = null) {
     const query = `
       UPDATE user_languages
-      SET proficiency_level = $3::text
+      SET proficiency_level = $3::text,
+          level_percent = COALESCE(
+            $5::smallint,
+            CASE WHEN proficiency_level = $3::text THEN level_percent ELSE 0 END
+          )
       WHERE id = $1 AND user_id = $2
-        AND array_position($4::text[], $3::text) > array_position($4::text[], proficiency_level::text)
+        AND array_position($4::text[], $3::text) >= array_position($4::text[], proficiency_level::text)
     `;
-    await pool.query(query, [userLanguagesId, userId, level, PROFICIENCY_LEVELS]);
+    await pool.query(query, [userLanguagesId, userId, level, PROFICIENCY_LEVELS, percent]);
   },
 
   // Havn't used yet

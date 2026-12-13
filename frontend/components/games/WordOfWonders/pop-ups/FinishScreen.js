@@ -8,7 +8,8 @@ import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
-import StreakExtended, { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
+import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
+import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 
 const COIN_COUNT = 6;
 const REWARD = GAME_WIN_REWARD;
@@ -316,11 +317,13 @@ export default function FinishScreen({ visible = false, onCollect, coinTarget, g
                     ))}
                 </View>
 
-                <StreakExtended
+                <StreakThenLevelUp
                     extension={showStreak ? streakExtension : null}
                     onContinue={() => {
                         setShowStreak(false);
-                        // A pause on the finish screen before it closes
+                        // A pause on the finish screen before it closes. Only once, if
+                        // CONTINUE was tapped twice: closing pays the reward.
+                        clearTimeout(afterStreakTimer.current);
                         afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
                     }}
                     vibrationGame="wordOfWonders"

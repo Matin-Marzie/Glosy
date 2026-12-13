@@ -12,13 +12,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import Flame, { FLAME_MIDDLE, FLAME_INNER } from '@/components/streak/Flame';
 import { useAuth } from '@/context/AuthContext';
 import { useStreak } from '@/context/StreakContext';
 import { guestStreakText, offlineText } from '@/components/streak/syncMessages';
 import { useVibration } from '@/hooks/useVibration';
+import { createCelebrationSound } from '@/utils/celebrationSound';
 import type { StreakDay, StreakExtension } from '@/utils/streak';
 
 /**
@@ -52,7 +52,7 @@ export default function StreakExtended({ extension, onContinue, vibrationGame }:
   // finish screen, during its coin animation), so it plays the moment the
   // celebration appears instead of waiting for the file to load
   useEffect(() => {
-    getStreakSound();
+    streakSound.load();
   }, []);
 
   if (!extension) return null;
@@ -75,48 +75,7 @@ const T_BUTTON = 1750;
 const FLAME_SIZE = 96;
 const COUNT_HEIGHT = 72;
 
-const streakSound = require('@/assets/sounds/streak-extend.mp3');
-
-// One player for the whole app, created on first use and kept: the file is
-// loaded once, and every celebration after that plays it without delay.
-let streakSoundPlayer: AudioPlayer | null = null;
-function getStreakSound(): AudioPlayer | null {
-  if (!streakSoundPlayer) {
-    try {
-      const player = createAudioPlayer(streakSound);
-      // When it finishes, go back to the start right away, so the next
-      // celebration only has to call play(). A finished player otherwise
-      // stays at its end, and play() there does nothing.
-      player.addListener('playbackStatusUpdate', (status) => {
-        if (status.didJustFinish) {
-          player.pause();
-          player.seekTo(0).catch(() => {});
-        }
-      });
-      streakSoundPlayer = player;
-    } catch {
-      // No sound is better than no celebration
-    }
-  }
-  return streakSoundPlayer;
-}
-
-function playStreakSound() {
-  const player = getStreakSound();
-  if (!player) return;
-  try {
-    if (player.currentTime > 0.05) {
-      // Not at the start (e.g. the last one was cut short): finish seeking
-      // before playing. Without the await, play() can run first, and the
-      // seek then stops it.
-      player.seekTo(0).then(() => player.play()).catch(() => {});
-    } else {
-      player.play();
-    }
-  } catch {
-    // No sound is better than no celebration
-  }
-}
+const streakSound = createCelebrationSound(require('@/assets/sounds/streak-extend.mp3'));
 
 function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Props, 'onContinue'>> & { extension: StreakExtension; vibrationGame?: Props['vibrationGame'] }) {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -133,7 +92,7 @@ function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Pro
 
   useEffect(() => {
     // First, so the sound starts with the animation
-    playStreakSound();
+    streakSound.play();
 
     backdrop.value = withTiming(1, { duration: 220 });
     ignite.value = withDelay(T_IGNITE, withSpring(1, { damping: 9, stiffness: 140, mass: 0.8 }));

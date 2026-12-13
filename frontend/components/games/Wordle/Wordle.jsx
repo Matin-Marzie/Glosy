@@ -95,7 +95,7 @@ export default function Wordle({ onClose }) {
     const [selectedWordItems, setSelectedWordItems] = useState([]);
     const [invalidTrigger, setInvalidTrigger] = useState(0);
     const [confirmVisible, setConfirmVisible] = useState(false);
-    const [coins, setCoins] = useState(userProgress?.coins || 0);
+    const coins = userProgress?.coins || 0;
     const [coinTarget, setCoinTarget] = useState(null);
     const [infoVisible, setInfoVisible] = useState(false);
     const coinsViewRef = useRef(null);
@@ -163,7 +163,6 @@ export default function Wordle({ onClose }) {
     const handleCollect = useCallback((reward = 1) => {
         const add = Number(reward) || 0;
         if (add > 0) {
-            setCoins(prev => prev + add);
             setUserProgress(prev => ({ ...prev, coins: (prev.coins || 0) + add }));
         }
         initializeGame();

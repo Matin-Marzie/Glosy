@@ -7,6 +7,14 @@ import { useStreak } from '@/context/StreakContext';
 import { useAuth } from '@/context/AuthContext';
 import { OFFLINE_LOST_TEXT } from '@/components/streak/syncMessages';
 
+/** What the message is about, both null while there's nothing to show. */
+export function useStreakLostMessage() {
+  const { lostStreak, unseenCutStreak } = useStreak();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const offline = !lostStreak && !isAuthLoading && isAuthenticated ? unseenCutStreak : null;
+  return { lostStreak, offline };
+}
+
 /**
  * "Your 10 day streak ended": shown once per lost streak, for two reasons:
  * - a day was missed (streaks of at least LOST_STREAK_MIN_LENGTH days), the
@@ -19,9 +27,8 @@ import { OFFLINE_LOST_TEXT } from '@/components/streak/syncMessages';
  */
 export default function StreakLostModal() {
   const isDark = useColorScheme() === 'dark';
-  const { lostStreak, dismissLostStreak, unseenCutStreak, dismissCutStreak } = useStreak();
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const offline = !lostStreak && !isAuthLoading && isAuthenticated ? unseenCutStreak : null;
+  const { dismissLostStreak, dismissCutStreak } = useStreak();
+  const { lostStreak, offline } = useStreakLostMessage();
   if (!lostStreak && !offline) return null;
 
   const length = offline ? offline.length : lostStreak!.length;

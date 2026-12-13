@@ -11,3 +11,8 @@ Made by mixing two sounds from Kenney's "Interface Sounds" pack (1.0):
 - License: Creative Commons Zero (CC0),
   http://creativecommons.org/publicdomain/zero/1.0/ - free to use in
   commercial projects; credit is welcome but not required.
+
+## level-up.mp3
+
+Made for this app: a rising C major arpeggio generated with code, with no
+samples from anywhere else. The chord lands at 0.55 s, when the bar is full.
