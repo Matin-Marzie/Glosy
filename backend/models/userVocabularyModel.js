@@ -270,6 +270,9 @@ const userVocabularyModel = {
                 seeded_stability,
                 ${difficultyParam}, 0, ${fsrsStateParam}, 0
             FROM seed_words
+            -- A login merge can seed levels the account already has words from;
+            -- those keep their own review history.
+            ON CONFLICT (user_id, word_id, user_languages_id) DO NOTHING
             RETURNING word_id, last_review, created_at, review_count, next_review_at, stability, difficulty, lapses, fsrs_state, learning_steps
         `;
 
