@@ -5,7 +5,7 @@ import { STORAGE_KEYS, validators } from '../constants/defaults';
 import { getStreak } from '../api/user';
 import { useReminderSettings } from './ReminderContext';
 import { cancelStreakReminder, getNotificationPermissionStatus, requestNotificationPermission, scheduleStreakReminder } from '../utils/notifications';
-import { computeStreak, localDate, lostStreak as findLostStreak, newGameSession, playedDates, streakExtension, streakReminder, takeSyncBatch, type GameSession, type LostStreak, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
+import { computeStreak, cutStreak as findCutStreak, localDate, lostStreak as findLostStreak, newGameSession, offlineDeadline as findOfflineDeadline, playedDates, streakExtension, streakReminder, takeSyncBatch, type CutStreak, type GameSession, type LostStreak, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
 
 // Finished games not yet on the server, in the same shape as the vocabulary
 // and sentence change-sets, so useBackendSync sends them with everything else.
@@ -37,6 +37,16 @@ type StreakContextType = {
   lostStreak: LostStreak | null;
   // The message was shown: don't show it again for this streak
   dismissLostStreak: () => void;
+  // Days in a row played that no longer all count, because the oldest
+  // weren't synced within STREAK_SYNC_DAYS: a guest's 7-day cap, or a
+  // signed-in user's streak lost to being offline. null if none.
+  cutStreak: CutStreak | null;
+  // cutStreak, unless its "offline too long" message was already shown
+  unseenCutStreak: CutStreak | null;
+  dismissCutStreak: () => void;
+  // When a signed-in user offline since before today must go online by to
+  // keep their streak, or null
+  offlineDeadline: { deadline: string; daysLeft: number } | null;
   // Reads the streak from the server, e.g. after signing in.
   refreshStreak: () => Promise<void>;
   // Forgets this phone's streak data, on logout.
@@ -114,6 +124,11 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setValue: setLostSeen,
     isLoaded: isLostSeenLoaded,
   } = usePersistedState(STORAGE_KEYS.STREAK_LOST_SEEN, null, validators.streakLostSeen);
+  const {
+    value: cutSeen,
+    setValue: setCutSeen,
+    isLoaded: isCutSeenLoaded,
+  } = usePersistedState(STORAGE_KEYS.STREAK_CUT_SEEN, null, validators.streakLostSeen);
 
   const onGameSessionsSynced = useCallback((sent: GameSessionChanges, synced?: ServerStreak) => {
     // Only the sent ones: a game finished while the sync was running stays.
@@ -146,7 +161,8 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setServerStreak(null);
     setIsServerStreakFresh(false);
     setLostSeen(null);
-  }, [setGameSessions, setServerStreak, setLostSeen]);
+    setCutSeen(null);
+  }, [setGameSessions, setServerStreak, setLostSeen, setCutSeen]);
 
   const discardUnsyncedGames = useCallback(() => {
     setGameSessions(DEFAULT_GAME_SESSIONS);
@@ -201,18 +217,39 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     if (server && !isServerStreakFresh) return null;
     const pending = Object.values((gameSessions as GameSessionChanges).inserts).map((session) => session.local_date);
     const found = findLostStreak(server, pending, today);
-    return found && found.lastDay !== lostSeen ? found : null;
+    // Only a streak that ended after the last one shown: games synced too late
+    // can make the server's run end earlier than the phone said, and that
+    // same loss mustn't be announced twice
+    return found && (lostSeen === null || found.lastDay > lostSeen) ? found : null;
   }, [isLostSeenLoaded, isStreakLoaded, isGameSessionsLoaded, serverStreak, isServerStreakFresh, gameSessions, today, lostSeen]);
 
   const dismissLostStreak = useCallback(() => {
     if (lost) setLostSeen(lost.lastDay);
   }, [lost, setLostSeen]);
 
+  const pendingDates = useMemo(
+    () => Object.values((gameSessions as GameSessionChanges).inserts).map((session) => session.local_date),
+    [gameSessions],
+  );
+  const cut = useMemo(
+    () => findCutStreak(serverStreak as ServerStreak | null, pendingDates, today),
+    [serverStreak, pendingDates, today],
+  );
+  const unseenCut = isCutSeenLoaded && cut && cut.start !== cutSeen ? cut : null;
+  const dismissCutStreak = useCallback(() => {
+    if (cut) setCutSeen(cut.start);
+  }, [cut, setCutSeen]);
+  const offlineDeadline = useMemo(() => findOfflineDeadline(pendingDates, today), [pendingDates, today]);
+
   const value = useMemo(() => ({
     streak,
     firstGameDay,
     lostStreak: lost,
     dismissLostStreak,
+    cutStreak: cut,
+    unseenCutStreak: unseenCut,
+    dismissCutStreak,
+    offlineDeadline,
     recordGameFinished,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
@@ -221,7 +258,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, firstGameDay, lost, dismissLostStreak, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };

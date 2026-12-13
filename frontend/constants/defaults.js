@@ -85,6 +85,8 @@ export const STORAGE_KEYS = {
   STREAK_REMINDER_SETTINGS: 'streak_reminder_settings',
   // The last day of the lost streak the "streak ended" message was shown for
   STREAK_LOST_SEEN: 'streak_lost_seen',
+  // The first day of the streak the "lost by being offline" message was shown for
+  STREAK_CUT_SEEN: 'streak_cut_seen',
 };
 
 // Validators for loaded data

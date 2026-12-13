@@ -1,5 +1,15 @@
 import pool from "../config/db.js";
 
+// A game counts toward the streak only if the server received it within this
+// many days of the date it was played, that day included (played on a Monday,
+// it must arrive by Sunday). Measured with the server's own clock
+// (received_at), so a phone set back in time can't invent a long past streak:
+// a signed-in user offline longer than this loses the oldest days, and a
+// guest's games carry over to their new account for at most this many days.
+// The app applies the same rule to its unsynced games (STREAK_SYNC_DAYS in
+// frontend/utils/streak.ts); keep the two equal.
+export const STREAK_SYNC_DAYS = 7;
+
 const streakModel = {
 
     // Stores finished game sessions. A session already stored (same id, sent
@@ -25,7 +35,9 @@ const streakModel = {
         return result.rows.map((row) => row.id);
     },
 
-    // The user's streak, from the distinct local dates they finished a game:
+    // The user's streak, from the distinct local dates they finished a game
+    // (only games that arrived within STREAK_SYNC_DAYS; recent_days and
+    // first_day count every game, as the activity heatmap does):
     //   length   - days in a row in the latest run, ending at last_day
     //   last_day - the latest date with a finished game (YYYY-MM-DD), or null
     //   longest  - the longest run ever
@@ -49,9 +61,19 @@ const streakModel = {
                 FROM user_game_sessions
                 WHERE user_id = $1
             ),
+            -- The dates that count: received by the user's own date
+            -- (received_at in the session's timezone) no later than
+            -- STREAK_SYNC_DAYS - 1 days after the date played
+            streak_days AS (
+                SELECT DISTINCT local_date AS day
+                FROM user_game_sessions
+                WHERE user_id = $1
+                  AND local_date >= (received_at AT TIME ZONE 'UTC'
+                        + make_interval(mins => utc_offset_minutes::int))::date - ($2::int - 1)
+            ),
             runs AS (
                 SELECT MAX(day) AS last_day, COUNT(*)::int AS length
-                FROM (SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS run FROM days) grouped
+                FROM (SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS run FROM streak_days) grouped
                 GROUP BY run
             ),
             latest AS (
@@ -76,7 +98,7 @@ const streakModel = {
             LEFT JOIN latest ON true
             LEFT JOIN user_today ON true
         `;
-        const { rows: [row] } = await pool.query(query, [user_id]);
+        const { rows: [row] } = await pool.query(query, [user_id, STREAK_SYNC_DAYS]);
         return {
             length: row.length ?? 0,
             last_day: row.last_day ?? null,

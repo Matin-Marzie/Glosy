@@ -4,24 +4,34 @@ import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { useStreak } from '@/context/StreakContext';
+import { useAuth } from '@/context/AuthContext';
+import { OFFLINE_LOST_TEXT } from '@/components/streak/syncMessages';
 
 /**
- * "Your 10 day streak ended": shown once per lost streak (of at least
- * LOST_STREAK_MIN_LENGTH days), the first time the app is opened after it
- * ended. StreakContext decides when (see lostStreak there); this only shows
- * it and marks it seen when closed.
+ * "Your 10 day streak ended": shown once per lost streak, for two reasons:
+ * - a day was missed (streaks of at least LOST_STREAK_MIN_LENGTH days), the
+ *   first time the app is opened after it ended;
+ * - signed in, offline too long: games not synced within STREAK_SYNC_DAYS
+ *   stopped counting and cut the streak (for a guest that's the 7-day cap,
+ *   which the activity sheet and the celebration already explain).
+ * StreakContext decides when; this only shows it and marks it seen when
+ * closed.
  */
 export default function StreakLostModal() {
   const isDark = useColorScheme() === 'dark';
-  const { lostStreak, dismissLostStreak } = useStreak();
-  if (!lostStreak) return null;
+  const { lostStreak, dismissLostStreak, unseenCutStreak, dismissCutStreak } = useStreak();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const offline = !lostStreak && !isAuthLoading && isAuthenticated ? unseenCutStreak : null;
+  if (!lostStreak && !offline) return null;
 
-  const wasBest = lostStreak.length >= lostStreak.longest;
+  const length = offline ? offline.length : lostStreak!.length;
+  const wasBest = !offline && lostStreak!.length >= lostStreak!.longest;
+  const dismiss = offline ? dismissCutStreak : dismissLostStreak;
   const text = isDark ? DARK_COLORS.text : '#222';
   const secondary = isDark ? DARK_COLORS.textSecondary : '#666';
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={dismissLostStreak}>
+    <Modal visible transparent animationType="fade" onRequestClose={dismiss}>
       <View style={styles.backdrop}>
         <View
           style={[styles.card, isDark && { backgroundColor: DARK_COLORS.surface }]}
@@ -35,20 +45,24 @@ export default function StreakLostModal() {
           />
 
           <Text style={[styles.title, { color: text }]}>
-            Your {lostStreak.length} day streak ended
+            Your {length} day streak ended
           </Text>
 
           <Text style={[styles.best, { color: wasBest ? PRIMARY_COLOR : secondary }]}>
-            {wasBest
-              ? 'That was your best streak!'
-              : `Your best: ${lostStreak.longest} days`}
+            {offline
+              ? `Your streak is now ${offline.current} ${offline.current === 1 ? 'day' : 'days'}`
+              : wasBest
+                ? 'That was your best streak!'
+                : `Your best: ${lostStreak!.longest} days`}
           </Text>
 
           <Text style={[styles.message, { color: secondary }]}>
-            Every streak starts with one day. Finish a game today to start a new one!
+            {offline
+              ? OFFLINE_LOST_TEXT
+              : 'Every streak starts with one day. Finish a game today to start a new one!'}
           </Text>
 
-          <TouchableOpacity style={styles.button} onPress={dismissLostStreak}>
+          <TouchableOpacity style={styles.button} onPress={dismiss}>
             <Text style={styles.buttonText}>OK</Text>
           </TouchableOpacity>
         </View>

@@ -15,6 +15,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import Flame, { FLAME_MIDDLE, FLAME_INNER } from '@/components/streak/Flame';
+import { useAuth } from '@/context/AuthContext';
+import { useStreak } from '@/context/StreakContext';
+import { guestStreakText, offlineText } from '@/components/streak/syncMessages';
 import { useVibration } from '@/hooks/useVibration';
 import type { StreakDay, StreakExtension } from '@/utils/streak';
 
@@ -116,6 +119,8 @@ function playStreakSound() {
 }
 
 function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Props, 'onContinue'>> & { extension: StreakExtension; vibrationGame?: Props['vibrationGame'] }) {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { cutStreak, offlineDeadline } = useStreak();
   const vibrate = useVibration();
   const [ready, setReady] = useState(false);
 
@@ -178,9 +183,14 @@ function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Pro
   const message = extension.to === 1
     ? 'You started a streak! Finish a game tomorrow to keep it going.'
     : "You're on fire! Come back tomorrow to keep it going.";
+  // The 7-day sync rule, when it affects this user: a guest's streak can't go
+  // past 7 days; a signed-in user offline must sync in time
+  const note = !isAuthLoading && !isAuthenticated
+    ? guestStreakText(extension.to, cutStreak)
+    : !isAuthLoading && offlineDeadline ? offlineText(offlineDeadline) : null;
 
   return (
-    <View style={styles.fill} accessibilityViewIsModal accessibilityLabel={`${extension.to} day streak. ${message}`}>
+    <View style={styles.fill} accessibilityViewIsModal accessibilityLabel={`${extension.to} day streak. ${message}${note ? ` ${note}` : ''}`}>
       {/* Behind the content: no zIndex/elevation of its own, and taps pass through */}
       <Animated.View style={[styles.backdrop, backdropStyle]} pointerEvents="none" />
 
@@ -211,6 +221,7 @@ function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Pro
 
         <Animated.View style={[styles.center, textStyle]}>
           <Text style={styles.message}>{message}</Text>
+          {note && <Text style={styles.note}>{note}</Text>}
         </Animated.View>
       </View>
 
@@ -403,6 +414,13 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: '#d1d1d6',
     textAlign: 'center',
+  },
+  note: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#a1a1a6',
+    textAlign: 'center',
+    marginTop: 14,
   },
   buttonArea: {
     paddingHorizontal: 32,

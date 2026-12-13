@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, BackHandler, useWindowDimensions } from 'react-native';
-import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop, useBottomSheetModal } from '@gorhom/bottom-sheet';
+import { router } from 'expo-router';
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ import { useNetwork } from '@/context/NetworkContext';
 import { useStreak } from '@/context/StreakContext';
 import { useProfile } from '@/context/ProfileContext';
 import { getActivity } from '@/api/user';
+import { guestStreakText, offlineText } from '@/components/streak/syncMessages';
 import { localDate } from '@/utils/streak';
 import {
   MONTH_NAMES, WEEKDAY_LABELS, activityLevel, activityStart, activityTotals, addPending, currentStreakDates, monthOf, monthRange, monthWeeks,
@@ -156,7 +158,13 @@ function useActivity(rangeKey: string, from: string, to: string) {
 }
 
 function ActivityContent({ isDark }: { isDark: boolean }) {
-  const { streak, firstGameDay } = useStreak();
+  const { streak, firstGameDay, cutStreak, offlineDeadline } = useStreak();
+  const { isAuthenticated: isSignedIn, isLoading: isAuthLoading } = useAuth();
+  const { dismiss } = useBottomSheetModal();
+  const createAccount = useCallback(() => {
+    dismiss();
+    router.push('/onboarding/register');
+  }, [dismiss]);
   const { userProfile } = useProfile();
   const [view, setView] = useState<'month' | 'year'>('month');
 
@@ -193,6 +201,31 @@ function ActivityContent({ isDark }: { isDark: boolean }) {
             ? 'Finish a game today to extend your streak'
             : 'Finish a game today to start a streak'}
         </Text>
+      )}
+
+      {/* The 7-day sync rule, where it affects this user: guests can't
+          go past 7 days, and a signed-in user offline must sync in time */}
+      {!isAuthLoading && !isSignedIn && (
+        <View style={[styles.notice, { backgroundColor: palette.isDark ? '#ffffff12' : '#00000008' }]}>
+          <Ionicons name="person-add-outline" size={18} color={PRIMARY_COLOR} style={styles.noticeIcon} />
+          <View style={styles.noticeBody}>
+            <Text style={[styles.noticeText, { color: palette.text }]}>{guestStreakText(streak.current, cutStreak)}</Text>
+            <TouchableOpacity onPress={createAccount} accessibilityRole="button">
+              <Text style={styles.noticeAction}>Create account</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+      {!isAuthLoading && isSignedIn && offlineDeadline && (
+        <View style={[styles.notice, { backgroundColor: offlineDeadline.daysLeft <= 1 ? '#FF3B3018' : '#FF7A0018' }]}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={18}
+            color={offlineDeadline.daysLeft <= 1 ? '#FF3B30' : TODAY_PENDING}
+            style={styles.noticeIcon}
+          />
+          <Text style={[styles.noticeText, styles.noticeBody, { color: palette.text }]}>{offlineText(offlineDeadline)}</Text>
+        </View>
       )}
 
       {/* Month | Year */}
@@ -486,6 +519,30 @@ const styles = StyleSheet.create({
   },
   streakPending: {
     opacity: 0.5,
+  },
+  notice: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    borderRadius: 12,
+    padding: 12,
+    gap: 10,
+    marginBottom: 14,
+  },
+  noticeIcon: {
+    marginTop: 1,
+  },
+  noticeBody: {
+    flex: 1,
+  },
+  noticeText: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  noticeAction: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: PRIMARY_COLOR,
+    marginTop: 6,
   },
   hint: {
     fontSize: 13,

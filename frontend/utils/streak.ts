@@ -68,7 +68,7 @@ export function newGameSession(game: string, when: Date = new Date()): { id: str
  * everything once it arrives.
  */
 export function computeStreak(server: ServerStreak | null, pendingDates: string[], today: string): Streak {
-  const { length, lastDay, longest } = latestRun(server, pendingDates);
+  const { length, lastDay, longest } = latestRun(server, countablePending(pendingDates, today));
   const alive = lastDay !== null && lastDay >= addDays(today, -1);
   return {
     current: alive ? length : 0,
@@ -93,6 +93,78 @@ function latestRun(server: ServerStreak | null, pendingDates: string[]): { lengt
   return { length, lastDay, longest };
 }
 
+// A game counts toward the streak only if it reaches the server within this
+// many days, the day it was played included: played on a Monday, it must be
+// synced by Sunday. The server enforces it with its own clock (received_at),
+// so changing the phone's date can't invent a long past streak. The phone
+// applies the same rule to its unsynced games, so what it shows matches what
+// the server will count:
+// - offline (signed in): after 7 days without internet, the oldest games
+//   stop counting and the streak breaks;
+// - guests: nothing is ever synced, so their streak can't go past 7 days;
+//   at sign-up the last 7 days carry over.
+export const STREAK_SYNC_DAYS = 7;
+
+// The last day a game played on `date` can be synced and still count.
+export const syncDeadline = (date: string) => addDays(date, STREAK_SYNC_DAYS - 1);
+
+// The unsynced dates that still count today
+export function countablePending(pendingDates: string[], today: string): string[] {
+  const first = addDays(today, -(STREAK_SYNC_DAYS - 1));
+  return pendingDates.filter((date) => date >= first);
+}
+
+// Days from `from` to `to` (YYYY-MM-DD), negative if `to` is earlier
+export function daysBetween(from: string, to: string): number {
+  const toUtc = (date: string) => { const [y, m, d] = date.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+}
+
+export type CutStreak = {
+  // The days in a row actually played (synced and unsynced)
+  length: number;
+  // What still counts: the days within the last STREAK_SYNC_DAYS
+  current: number;
+  // The run's first day, identifying it (for "shown once")
+  start: string;
+};
+
+/**
+ * A streak cut short by the sync rule: the days in a row played are more than
+ * what still counts, because the oldest of them weren't synced within
+ * STREAK_SYNC_DAYS. For a guest that's simply the 7-day cap; for a signed-in
+ * user it means their streak was lost to being offline too long. null if
+ * nothing was cut.
+ */
+export function cutStreak(server: ServerStreak | null, pendingDates: string[], today: string): CutStreak | null {
+  const played = latestRun(server, pendingDates);
+  if (!played.lastDay || played.lastDay < addDays(today, -1)) return null;
+  const { current } = computeStreak(server, pendingDates, today);
+  if (played.length <= current) return null;
+  return { length: played.length, current, start: addDays(played.lastDay, -(played.length - 1)) };
+}
+
+// The offline warning starts on this day of unsynced games (the day of the
+// oldest one is day 1): days 1-4 are quiet, as a few days offline are
+// normal; from day 5, 3 days are left to sync
+export const OFFLINE_WARNING_FROM_DAY = 5;
+
+/**
+ * The deadline to go online, for a signed-in user offline long enough to be
+ * warned: the oldest unsynced game that still counts must be synced by
+ * `deadline` (YYYY-MM-DD), `daysLeft` days from today (0: today is the last
+ * day). null when there's nothing to warn about yet: everything synced, or
+ * the oldest unsynced game is from fewer than OFFLINE_WARNING_FROM_DAY days.
+ */
+export function offlineDeadline(pendingDates: string[], today: string): { deadline: string; daysLeft: number } | null {
+  const counting = countablePending(pendingDates, today).sort();
+  if (counting.length === 0) return null;
+  const offlineDay = daysBetween(counting[0], today) + 1;
+  if (offlineDay < OFFLINE_WARNING_FROM_DAY) return null;
+  const deadline = syncDeadline(counting[0]);
+  return { deadline, daysLeft: daysBetween(today, deadline) };
+}
+
 // A streak this long or longer gets the "streak ended" message when lost
 export const LOST_STREAK_MIN_LENGTH = 2;
 
@@ -105,9 +177,12 @@ export type LostStreak = { length: number; lastDay: string; longest: number };
  * identifies it, so the message is shown once per lost streak.
  */
 export function lostStreak(server: ServerStreak | null, pendingDates: string[], today: string): LostStreak | null {
-  const { length, lastDay, longest } = latestRun(server, pendingDates);
-  if (!lastDay || lastDay >= addDays(today, -1)) return null;
-  if (length < LOST_STREAK_MIN_LENGTH) return null;
+  const played = latestRun(server, pendingDates);
+  if (!played.lastDay || played.lastDay >= addDays(today, -1)) return null;
+  // The streak as it stood on its last day, with the games that counted then
+  // (a guest's was at most STREAK_SYNC_DAYS)
+  const { length, lastDay, longest } = latestRun(server, countablePending(pendingDates, played.lastDay));
+  if (!lastDay || length < LOST_STREAK_MIN_LENGTH) return null;
   return { length, lastDay, longest };
 }
 
