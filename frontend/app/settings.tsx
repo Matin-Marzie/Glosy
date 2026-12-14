@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,12 +10,28 @@ import { useProfile } from '../context/ProfileContext';
 import { DARK_COLORS } from '../constants/App';
 import { DEFAULT_USER_PROFILE } from '../constants/defaults';
 import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL, OSS_LICENSES_URL, FEEDBACK_URL } from '../config/legal.config';
+import { hasAdPrivacyOptions, showAdPrivacyOptions } from '../utils/ads';
 
 export default function SettingsScreen() {
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { userProfile } = useProfile();
+
+  // Only where the law gives the user a choice about ads
+  const [showsAdPrivacy, setShowsAdPrivacy] = useState(false);
+  useEffect(() => {
+    hasAdPrivacyOptions().then(setShowsAdPrivacy).catch(() => {});
+  }, []);
+
+  const handleOpenAdPrivacy = async () => {
+    try {
+      await showAdPrivacyOptions();
+    } catch (error) {
+      console.error('Open ad privacy choices error:', error);
+      Alert.alert('Could not open ad privacy choices', 'Please try again later.');
+    }
+  };
 
   const handleOpenFeedback = async () => {
     try {
@@ -108,6 +124,14 @@ export default function SettingsScreen() {
             <Text style={[styles.menuText, isDark && { color: DARK_COLORS.text }]}>Privacy Policy</Text>
             <Ionicons name="chevron-forward" size={20} color={chevronColor} />
           </TouchableOpacity>
+
+          {showsAdPrivacy && (
+            <TouchableOpacity style={[styles.menuItem, isDark && { borderBottomColor: DARK_COLORS.border }]} onPress={handleOpenAdPrivacy}>
+              <Ionicons name="options-outline" size={24} color={iconColor} />
+              <Text style={[styles.menuText, isDark && { color: DARK_COLORS.text }]}>Ad Privacy Choices</Text>
+              <Ionicons name="chevron-forward" size={20} color={chevronColor} />
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity style={[styles.menuItem, isDark && { borderBottomColor: DARK_COLORS.border }]} onPress={handleOpenTermsOfUse}>
             <Ionicons name="document-text-outline" size={24} color={iconColor} />

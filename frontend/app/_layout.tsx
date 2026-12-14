@@ -21,6 +21,7 @@ import ServerErrorBanner from '@/components/ServerErrorBanner';
 import SessionExpiredBanner from '@/components/SessionExpiredBanner';
 import { useLogout } from '@/hooks/useLogout';
 import { apiEvents, API_EVENTS } from '@/api/apiEvents';
+import { prepareAds } from '@/utils/ads';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -135,6 +136,12 @@ function RootLayoutNav() {
       }
     }
   }, [hasCompletedOnboarding, isLoading, segments]);
+
+  // Ad consent is asked here, once the app is open, and not when the user
+  // opens the coins sheet to watch an ad
+  useEffect(() => {
+    if (!isLoading && hasCompletedOnboarding) prepareAds();
+  }, [isLoading, hasCompletedOnboarding]);
 
   // Deep-link from a tapped notification: the practice reminder opens Reels,
   // the streak reminder opens Practice, where the games are

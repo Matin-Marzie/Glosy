@@ -44,7 +44,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          headerTitle: () => <ProgressHeaderTitle />,
+          headerTitle: () => <ProgressHeaderTitle opensCoins />,
           tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
         }}
       />

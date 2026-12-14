@@ -10,6 +10,9 @@ export const REVIEW_COIN_REWARD = 20;
 // Coins for each proficiency level reached (LevelUpCelebration)
 export const LEVEL_UP_COIN_REWARD = 1000;
 
+// Coins for watching an ad to the end (CoinsSheet)
+export const AD_COIN_REWARD = 20;
+
 // Max times a user can change their current learning language (switch or add)
 // per window - each change can fetch a whole dictionary, so this keeps the
 // client under the backend's dictionaryLimiter (20 requests / 15 min per IP).

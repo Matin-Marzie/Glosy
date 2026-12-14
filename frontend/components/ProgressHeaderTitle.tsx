@@ -7,13 +7,20 @@ import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import LanguageSwitchSheet from '@/components/LanguageSwitchSheet';
+import CoinsSheet from '@/components/CoinsSheet';
 import StreakActivitySheet from '@/components/streak/StreakActivitySheet';
 
-export default function ProgressHeaderTitle() {
+type Props = {
+  /** Whether tapping the coins opens the sheet to earn more. */
+  opensCoins?: boolean;
+};
+
+export default function ProgressHeaderTitle({ opensCoins = false }: Props) {
   const { userProgress } = useProgress();
   const { streak } = useStreak();
   const languageSwitchRef = useRef<BottomSheetModal>(null);
   const activityRef = useRef<BottomSheetModal>(null);
+  const coinsRef = useRef<BottomSheetModal>(null);
 
   // Find the current language object
   const currentLang = userProgress?.languages?.find(l => l.is_current_language);
@@ -46,11 +53,17 @@ export default function ProgressHeaderTitle() {
         <Text style={styles.text}>{streak.current}</Text>
       </TouchableOpacity>
 
-      {/* Coins */}
-      <View style={styles.item}>
+      {/* Coins - on Home, opens the sheet to earn more */}
+      <TouchableOpacity
+        style={styles.item}
+        onPress={() => coinsRef.current?.present()}
+        disabled={!opensCoins}
+        accessibilityRole={opensCoins ? 'button' : 'text'}
+        accessibilityLabel={`${userProgress?.coins || 0} coins${opensCoins ? '. Get more coins' : ''}`}
+      >
         <Text style={styles.icon}>🪙</Text>
         <Text style={styles.text}>{formatCompactNumber(userProgress?.coins || 0)}</Text>
-      </View>
+      </TouchableOpacity>
 
       {/* Energy */}
       <View style={styles.item}>
@@ -60,6 +73,7 @@ export default function ProgressHeaderTitle() {
 
       <LanguageSwitchSheet ref={languageSwitchRef} />
       <StreakActivitySheet ref={activityRef} />
+      {opensCoins && <CoinsSheet ref={coinsRef} />}
     </View>
   );
 }
