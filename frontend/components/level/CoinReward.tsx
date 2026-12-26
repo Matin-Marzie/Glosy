@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -17,7 +17,8 @@ import Animated, {
  * spring up behind it like a fountain, then the number pops. Only shows the
  * reward; whoever uses it adds the coins.
  *
- * Starts `delay` ms after it's mounted and takes COIN_REWARD_MS.
+ * Starts `delay` ms after it's mounted and takes COIN_REWARD_MS. The number is
+ * gold, for dark backgrounds; pass a darker `color` for light ones.
  */
 export const COIN_REWARD_MS = 1000;
 
@@ -25,7 +26,7 @@ const COIN = '#FFC93C';
 const COIN_EDGE = '#E0A100';
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
-export default function CoinReward({ amount, delay }: { amount: number; delay: number }) {
+export default function CoinReward({ amount, delay, color = COIN, style }: { amount: number; delay: number; color?: string; style?: StyleProp<ViewStyle> }) {
   const reducedMotion = useReducedMotion();
   const count = useCountUp(amount, delay, reducedMotion);
 
@@ -54,7 +55,7 @@ export default function CoinReward({ amount, delay }: { amount: number; delay: n
   });
 
   return (
-    <View style={styles.container} accessible accessibilityLabel={`You earned ${amount} coins`}>
+    <View style={[styles.container, style]} accessible accessibilityLabel={`You earned ${amount} coins`}>
       {!reducedMotion && (
         <View style={styles.fountain} pointerEvents="none">
           {FOUNTAIN.map((coin, i) => <FountainCoin key={i} {...coin} progress={progress} />)}
@@ -64,14 +65,14 @@ export default function CoinReward({ amount, delay }: { amount: number; delay: n
         <Animated.View style={[styles.coin, coinStyle]}>
           <View style={styles.coinInner} />
         </Animated.View>
-        <Text style={styles.amount} allowFontScaling={false}>+{count}</Text>
+        <Text style={[styles.amount, { color }]} allowFontScaling={false}>+{count}</Text>
       </Animated.View>
     </View>
   );
 }
 
 // 0 up to `amount`, fast at first. Only this component renders again for it.
-function useCountUp(amount: number, delay: number, skip: boolean) {
+export function useCountUp(amount: number, delay: number, skip: boolean) {
   const [count, setCount] = useState(skip ? amount : 0);
   useEffect(() => {
     if (skip) {
@@ -150,7 +151,6 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 32,
     fontWeight: '800',
-    color: COIN,
     fontVariant: ['tabular-nums'],
   },
   fountain: {

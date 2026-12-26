@@ -13,6 +13,7 @@ import VocabularyList from '@/components/vocabulary/VocabularyList';
 import SentenceList from '@/components/sentences/SentenceList';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { getDueWords, type FsrsVocabEntry } from '@/utils/fsrs';
 
 // Strips Arabic tashkeel (harakat, U+0610–U+061A and U+064B–U+065F) so that
 // bare-consonant queries match fully-vowelled text, and vice versa.
@@ -110,6 +111,13 @@ export default function HomeScreen() {
     return map;
   }, [words]);
 
+  // Words the review screen would show now, for the count on its button.
+  // Like the countdowns in the list, brought up to date by pull-to-refresh.
+  const dueCount = useMemo(
+    () => getDueWords((userVocabulary ?? {}) as Record<string, FsrsVocabEntry>).filter((w) => wordsById.has(w.wordId)).length,
+    [userVocabulary, wordsById, refreshedAt],
+  );
+
   // Each word's normalized written_form, computed once per dictionary instead
   // of on every keystroke. Search used to call normalizeQuery() (trim +
   // lowercase + diacritics-strip) on all ~11,000 words every single time the
@@ -205,6 +213,16 @@ export default function HomeScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
+          style={[styles.navIconButton, styles.reviewButton]}
+          onPress={() => router.push('/review')}
+          hitSlop={{ top: 12, bottom: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel={`Review words, ${dueCount} due`}
+        >
+          <FontAwesome name="clone" size={18} color={dueCount > 0 ? PRIMARY_COLOR : isDark ? DARK_COLORS.textSecondary : '#9ca3af'} />
+          {dueCount > 0 && <Text style={styles.reviewCount}>{dueCount > 99 ? '99+' : dueCount}</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity
           style={styles.navIconButton}
           onPress={() => router.push('/letters')}
           hitSlop={12}
@@ -293,6 +311,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  reviewButton: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  reviewCount: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: PRIMARY_COLOR,
   },
   searchingContainer: {
     flex: 1,

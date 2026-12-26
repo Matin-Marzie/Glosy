@@ -1,3 +1,5 @@
+import { FLASHCARD_BATCH_SIZE } from './App';
+
 /**
  * Default values for user state
  */
@@ -92,6 +94,12 @@ export const STORAGE_KEYS = {
   ACTIVITY_YEAR: 'activity_year',
   // The day the streak was last read from the server (it's read once a day)
   STREAK_FETCHED_ON: 'streak_fetched_on',
+  // The different words reviewed today, in any language, until there are
+  // enough to extend the streak ({ date, wordIds })
+  REVIEWED_TODAY: 'reviewed_today',
+  // Cards already rated in an unfinished flashcard batch, and the language
+  // they're in ({ language, done }), so closing the review keeps the count
+  FLASHCARD_BATCH: 'flashcard_batch',
 };
 
 // Validators for loaded data
@@ -159,6 +167,16 @@ export const validators = {
       typeof data.days === 'object' && data.days !== null &&
       Object.values(data.days).every((count) => Number.isInteger(count))
     ),
+
+  reviewedToday: (data) =>
+    data && typeof data === 'object' &&
+    typeof data.date === 'string' &&
+    Array.isArray(data.wordIds),
+
+  flashcardBatch: (data) =>
+    data && typeof data === 'object' &&
+    typeof data.language === 'string' &&
+    Number.isInteger(data.done) && data.done >= 0 && data.done < FLASHCARD_BATCH_SIZE,
 
   streakReminderSettings: (data) =>
     data && typeof data === 'object' && typeof data.enabled === 'boolean',

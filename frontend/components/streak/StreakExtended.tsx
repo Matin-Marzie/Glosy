@@ -17,6 +17,7 @@ import Flame, { FLAME_MIDDLE, FLAME_INNER } from '@/components/streak/Flame';
 import { useAuth } from '@/context/AuthContext';
 import { useStreak } from '@/context/StreakContext';
 import { guestStreakText, offlineText } from '@/components/streak/syncMessages';
+import { STREAK_REVIEW_WORDS } from '@/constants/App';
 import { useVibration } from '@/hooks/useVibration';
 import { createCelebrationSound } from '@/utils/celebrationSound';
 import type { StreakDay, StreakExtension } from '@/utils/streak';
@@ -75,7 +76,7 @@ const T_BUTTON = 1750;
 const FLAME_SIZE = 96;
 const COUNT_HEIGHT = 72;
 
-const streakSound = createCelebrationSound(require('@/assets/sounds/streak-extend.mp3'));
+export const streakSound = createCelebrationSound(require('@/assets/sounds/streak-extend.mp3'));
 
 function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Props, 'onContinue'>> & { extension: StreakExtension; vibrationGame?: Props['vibrationGame'] }) {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -140,7 +141,7 @@ function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Pro
   }));
 
   const message = extension.to === 1
-    ? 'You started a streak! Finish a game tomorrow to keep it going.'
+    ? `You started a streak! Finish a game or review ${STREAK_REVIEW_WORDS} words tomorrow to keep it going.`
     : "You're on fire! Come back tomorrow to keep it going.";
   // The 7-day sync rule, when it affects this user: a guest's streak can't go
   // past 7 days; a signed-in user offline must sync in time

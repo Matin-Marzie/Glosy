@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { STREAK_REVIEW_WORDS } from '../constants/App';
 import { STORAGE_KEYS, validators } from '../constants/defaults';
 import { getStreak } from '../api/user';
 import { useReminderSettings } from './ReminderContext';
 import { cancelStreakReminder, getNotificationPermissionStatus, requestNotificationPermission, scheduleStreakReminder } from '../utils/notifications';
-import { computeStreak, cutStreak as findCutStreak, localDate, lostStreak as findLostStreak, newGameSession, offlineDeadline as findOfflineDeadline, playedDates, streakExtension, streakReminder, takeSyncBatch, type CutStreak, type GameSession, type LostStreak, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
+import { addReviewedWord, computeStreak, cutStreak as findCutStreak, localDate, lostStreak as findLostStreak, newGameSession, offlineDeadline as findOfflineDeadline, playedDates, streakExtension, streakReminder, takeSyncBatch, type CutStreak, type GameSession, type LostStreak, type ReviewedWords, type ServerStreak, type Streak, type StreakExtension } from '../utils/streak';
 
 // Finished games not yet on the server, in the same shape as the vocabulary
 // and sentence change-sets, so useBackendSync sends them with everything else.
@@ -26,6 +27,12 @@ type StreakContextType = {
   // Returns what it did to the streak, for <StreakExtended>, or null when a
   // game was already finished today (the streak grows once a day).
   recordGameFinished: (game: string) => StreakExtension | null;
+  // Call when the user rates a word outside a game (finishing a game counts
+  // by itself). The STREAK_REVIEW_WORDS-th different word of the day, in any
+  // language, counts like a finished game and returns the same.
+  recordWordReviewed: (wordId: number | string) => StreakExtension | null;
+  // How many different words that is so far today, up to STREAK_REVIEW_WORDS
+  wordsReviewedToday: number;
   gameSessions: GameSessionChanges;
   isGameSessionsLoaded: boolean;
   isStreakLoaded: boolean;
@@ -95,6 +102,11 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     isLoaded: isStreakLoaded,
   } = usePersistedState(STORAGE_KEYS.STREAK, null, validators.streak);
 
+  const {
+    value: reviewedToday,
+    setValue: setReviewedToday,
+  } = usePersistedState(STORAGE_KEYS.REVIEWED_TODAY, null, validators.reviewedToday);
+
   // The streak breaks or stays alive as days pass, so "today" is re-read when
   // the app comes back to the front and at midnight while it stays open.
   const [today, setToday] = useState(localDate);
@@ -128,6 +140,32 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setGameSessions((prev: GameSessionChanges) => ({ ...prev, inserts: { ...prev.inserts, [id]: session } }));
     return extension;
   }, [setGameSessions]);
+
+  // Read and updated right away, so two quick ratings both count
+  const reviewedRef = useRef<ReviewedWords | null>(null);
+  reviewedRef.current = reviewedToday as ReviewedWords | null;
+
+  const recordWordReviewed = useCallback((wordId: number | string): StreakExtension | null => {
+    const day = localDate();
+    const pending = Object.values((latest.current.gameSessions as GameSessionChanges).inserts).map((s) => s.local_date);
+    if (computeStreak(latest.current.serverStreak as ServerStreak | null, pending, day).extendedToday) return null;
+
+    const reviewed = addReviewedWord(reviewedRef.current, wordId, day);
+    const isEnough = reviewed.wordIds.length >= STREAK_REVIEW_WORDS;
+    // Used up once it extends the streak. Kept, it would block the day if the
+    // server then refuses the session (the phone's clock was ahead): never
+    // extended, with nothing left to count.
+    const next = isEnough ? null : reviewed;
+    reviewedRef.current = next;
+    setReviewedToday(next);
+    return isEnough ? recordGameFinished('review') : null;
+  }, [setReviewedToday, recordGameFinished]);
+
+  // Words counted under a later date than today: the phone's clock was ahead
+  // and is right again. They mustn't count when that day really comes.
+  useEffect(() => {
+    if (reviewedToday && (reviewedToday as ReviewedWords).date > today) setReviewedToday(null);
+  }, [reviewedToday, today, setReviewedToday]);
 
   // Bumped by every sync result, so a slower read started before it can't
   // replace its newer streak with an older one.
@@ -217,11 +255,13 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setLostSeen(null);
     setCutSeen(null);
     setActivityYear(null);
-  }, [setGameSessions, setServerStreak, setStreakFetchedOn, setLostSeen, setCutSeen, setActivityYear]);
+    setReviewedToday(null);
+  }, [setReviewedToday, setGameSessions, setServerStreak, setStreakFetchedOn, setLostSeen, setCutSeen, setActivityYear]);
 
   const discardUnsyncedGames = useCallback(() => {
     setGameSessions(DEFAULT_GAME_SESSIONS);
-  }, [setGameSessions]);
+    setReviewedToday(null);
+  }, [setReviewedToday, setGameSessions]);
 
   const streak = useMemo(() => computeStreak(
     serverStreak as ServerStreak | null,
@@ -296,6 +336,9 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
   }, [cut, setCutSeen]);
   const offlineDeadline = useMemo(() => findOfflineDeadline(pendingDates, today), [pendingDates, today]);
 
+  const reviewed = reviewedToday as ReviewedWords | null;
+  const wordsReviewedToday = reviewed?.date === today ? reviewed.wordIds.length : 0;
+
   const value = useMemo(() => ({
     streak,
     firstGameDay,
@@ -309,6 +352,8 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     isActivityYearLoaded,
     saveActivityYear: setActivityYear as (activity: ActivityYear) => void,
     recordGameFinished,
+    recordWordReviewed,
+    wordsReviewedToday,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
     isStreakLoaded,
@@ -316,7 +361,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, activityYear, isActivityYearLoaded, setActivityYear, recordGameFinished, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, activityYear, isActivityYearLoaded, setActivityYear, recordGameFinished, recordWordReviewed, wordsReviewedToday, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };

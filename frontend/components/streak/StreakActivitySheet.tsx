@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
-import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR, STREAK_REVIEW_WORDS } from '@/constants/App';
 import { useAuth } from '@/context/AuthContext';
 import { useNetwork } from '@/context/NetworkContext';
 import { useStreak } from '@/context/StreakContext';
@@ -193,7 +193,7 @@ function useActivity(year: number) {
 }
 
 function ActivityContent({ isDark }: { isDark: boolean }) {
-  const { streak, firstGameDay, cutStreak, offlineDeadline } = useStreak();
+  const { streak, firstGameDay, cutStreak, offlineDeadline, wordsReviewedToday } = useStreak();
   const { isAuthenticated: isSignedIn, isLoading: isAuthLoading } = useAuth();
   const { dismiss } = useBottomSheetModal();
   const createAccount = useCallback(() => {
@@ -233,9 +233,23 @@ function ActivityContent({ isDark }: { isDark: boolean }) {
       {!streak.extendedToday && (
         <Text style={styles.hint}>
           {streak.current > 0
-            ? 'Finish a game today to extend your streak'
-            : 'Finish a game today to start a streak'}
+            ? `Finish a game or review ${STREAK_REVIEW_WORDS} words today to extend your streak`
+            : `Finish a game or review ${STREAK_REVIEW_WORDS} words today to start a streak`}
         </Text>
+      )}
+      {!streak.extendedToday && (
+        <View
+          style={styles.wordsRow}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Words reviewed today"
+          accessibilityValue={{ min: 0, max: STREAK_REVIEW_WORDS, now: wordsReviewedToday }}
+        >
+          <View style={[styles.wordsTrack, { backgroundColor: palette.isDark ? '#ffffff1f' : '#00000014' }]}>
+            <View style={[styles.wordsFill, { width: `${(wordsReviewedToday / STREAK_REVIEW_WORDS) * 100}%` }]} />
+          </View>
+          <Text style={[styles.wordsCount, { color: palette.text }]}>{wordsReviewedToday}/{STREAK_REVIEW_WORDS} words</Text>
+        </View>
       )}
 
       {/* The 7-day sync rule, where it affects this user: guests can't
@@ -326,7 +340,7 @@ function PeriodHeader({ title, loading, canGoBack, canGoForward, onBack, onForwa
 function FailedNote({ palette }: { palette: Palette }) {
   return (
     <Text style={[styles.note, { color: palette.secondary }]}>
-      Couldn't load from the server. Showing games finished on this phone.
+      Couldn't load from the server. Showing sessions finished on this phone.
     </Text>
   );
 }
@@ -400,7 +414,7 @@ function MonthView({ ctx }: { ctx: DayContext }) {
               return (
                 <View
                   key={d}
-                  accessibilityLabel={`${monthName} ${Number(date.slice(8))}: ${count} ${count === 1 ? 'game' : 'games'}${inStreak ? ', part of your streak' : ''}`}
+                  accessibilityLabel={`${monthName} ${Number(date.slice(8))}: ${count} ${count === 1 ? 'session' : 'sessions'}${inStreak ? ', part of your streak' : ''}`}
                   style={[
                     styles.monthCell,
                     { width: cellSize, height: cellSize, backgroundColor: palette.colors[level] },
@@ -461,7 +475,7 @@ function YearView({ ctx }: { ctx: DayContext }) {
       />
 
       <Text style={[styles.totals, { color: palette.secondary }]}>
-        {totals.games} {totals.games === 1 ? 'game' : 'games'} · {totals.activeDays} active {totals.activeDays === 1 ? 'day' : 'days'} in {year}
+        {totals.games} {totals.games === 1 ? 'session' : 'sessions'} · {totals.activeDays} active {totals.activeDays === 1 ? 'day' : 'days'} in {year}
       </Text>
 
       <View style={styles.yearArea}>
@@ -499,7 +513,7 @@ function YearView({ ctx }: { ctx: DayContext }) {
                     return (
                       <View
                         key={d}
-                        accessibilityLabel={`${date}: ${count} ${count === 1 ? 'game' : 'games'}`}
+                        accessibilityLabel={`${date}: ${count} ${count === 1 ? 'session' : 'sessions'}`}
                         style={[
                           styles.yearCell,
                           { backgroundColor: palette.colors[activityLevel(count)] },
@@ -577,6 +591,29 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: PRIMARY_COLOR,
     marginTop: 6,
+  },
+  wordsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    gap: 10,
+    marginBottom: 16,
+  },
+  wordsTrack: {
+    flex: 1,
+    height: 10,
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  wordsFill: {
+    height: '100%',
+    borderRadius: 5,
+    backgroundColor: '#FF8A00',
+  },
+  wordsCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   hint: {
     fontSize: 13,

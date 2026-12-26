@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, View, Text, Image, StyleSheet } from 'react-native';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
-import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR, STREAK_REVIEW_WORDS } from '@/constants/App';
 import { useStreak } from '@/context/StreakContext';
 import { useAuth } from '@/context/AuthContext';
 import { OFFLINE_LOST_TEXT } from '@/components/streak/syncMessages';
@@ -66,7 +66,7 @@ export default function StreakLostModal() {
           <Text style={[styles.message, { color: secondary }]}>
             {offline
               ? OFFLINE_LOST_TEXT
-              : 'Every streak starts with one day. Finish a game today to start a new one!'}
+              : `Every streak starts with one day. Finish a game or review ${STREAK_REVIEW_WORDS} words today to start a new one!`}
           </Text>
 
           <TouchableOpacity style={styles.button} onPress={dismiss}>

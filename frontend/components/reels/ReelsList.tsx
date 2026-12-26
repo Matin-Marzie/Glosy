@@ -15,15 +15,19 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useReelsContext } from '@/context/ReelsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
-import { useProgress } from '@/context/ProgressContext';
-import { PRIMARY_COLOR, REVIEW_COIN_REWARD } from '@/constants/App';
+import { PRIMARY_COLOR } from '@/constants/App';
 import { ReelItem } from './ReelItem';
 import { ReelActionsBottomSheetModal } from './ReelActionsBottomSheetModal';
 import { ReportReelBottomSheetModal } from './ReportReelBottomSheetModal';
 import { ReviewBottomSheetModal } from './ReviewBottomSheetModal';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { reportReel as reportReelRequest, toggleSaveReel } from '@/api/reelCreation';
-import { Rating } from '@/utils/fsrs';
+import { Rating, type FsrsVocabEntry } from '@/utils/fsrs';
+import StreakExtended from '@/components/streak/StreakExtended';
+import StreakModal from '@/components/streak/StreakModal';
+import { useLevelCheck } from '@/hooks/useLevelCheck';
+import { useStreak } from '@/context/StreakContext';
+import type { StreakExtension } from '@/utils/streak';
 import type { Reel } from '@/types/dialogue';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -44,8 +48,7 @@ interface ReelsListProps {
 export function ReelsList({ onRetry }: ReelsListProps) {
   const isFocused = useIsFocused();
   const { isAuthenticated } = useAuth();
-  const { reviewWord } = useVocabularyContext();
-  const { setUserProgress } = useProgress();
+  const { userVocabulary, reviewWord } = useVocabularyContext();
   const { reels, isLoading, isFetchingMore, fetchReels } = useReelsContext();
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -99,66 +102,84 @@ export function ReelsList({ onRetry }: ReelsListProps) {
   // to permanently get stuck, but also no way to skip it without trying.
   const [gatingReel, setGatingReel] = useState<Reel | null>(null);
   const [reviewRating, setReviewRating] = useState<Rating | null>(null);
-  // Bumped (never reset to 0) each time a rating actually earns coins, so
-  // CoinRewardBadge can re-trigger its animation on a later, different
-  // reel's reward within the same mounted sheet instance.
-  const [coinRewardTrigger, setCoinRewardTrigger] = useState(0);
   const reviewedReelIdsRef = useRef<Set<string | number>>(new Set());
   const reviewSheetRef = useRef<BottomSheetModal>(null);
+
+  // A word is rated once: not again on the same reel, nor when it's no longer
+  // due because it was rated elsewhere (another reel, the flashcards) since
+  // the feed was loaded. After that the sheet only shows it.
+  const [isReviewDone, setIsReviewDone] = useState(false);
+  const vocabularyRef = useRef(userVocabulary as Record<string, FsrsVocabEntry>);
+  vocabularyRef.current = userVocabulary as Record<string, FsrsVocabEntry>;
+  const canReview = useCallback((reel: Reel) => {
+    if (!reel.review_word || reviewedReelIdsRef.current.has(reel.id)) return false;
+    const nextReviewAt = vocabularyRef.current[reel.review_word.id]?.next_review_at;
+    return !!nextReviewAt && new Date(nextReviewAt).getTime() <= Date.now();
+  }, []);
+
+  // A review can be the one that extends the day's streak: celebrated once
+  // the review sheet, which is on top of everything, has closed
+  const { recordWordReviewed } = useStreak();
+  const checkLevel = useLevelCheck();
+  const pendingStreakRef = useRef<StreakExtension | null>(null);
+  const [streakExtension, setStreakExtension] = useState<StreakExtension | null>(null);
+  const handleStreakClose = () => {
+    setStreakExtension(null);
+    checkLevel();
+  };
 
   const handleScroll = useCallback((event: any) => {
     if (gatingReel) return;
     const activeReel = reels[activeIndex] as Reel | undefined;
-    if (!activeReel?.review_word || reviewedReelIdsRef.current.has(activeReel.id)) return;
+    if (!activeReel || !canReview(activeReel)) return;
 
     const boundary = activeIndex * SCREEN_HEIGHT;
     if (event.nativeEvent.contentOffset.y > boundary + 1) {
       flatListRef.current?.scrollToOffset({ offset: boundary, animated: false });
       setGatingReel(activeReel);
+      setIsReviewDone(false);
       reviewSheetRef.current?.present();
     }
-  }, [reels, activeIndex, gatingReel]);
+  }, [reels, activeIndex, gatingReel, canReview]);
 
   const handleReviewRatingChange = useCallback((rating: Rating) => {
-    if (!gatingReel?.review_word) return;
+    // Only the first tap counts, also while the sheet is closing
+    if (!gatingReel?.review_word || reviewedReelIdsRef.current.has(gatingReel.id)) return;
     setReviewRating(rating);
     reviewWord(gatingReel.review_word.id, rating);
+    pendingStreakRef.current = recordWordReviewed(gatingReel.review_word.id) ?? pendingStreakRef.current;
 
-    // Coins are a one-time reward per reel - check membership before
-    // marking it reviewed below, so re-rating the same reel (e.g. via the
-    // manual review button after already answering it once) never pays
-    // out twice.
-    const isFirstReview = !reviewedReelIdsRef.current.has(gatingReel.id);
-    if (isFirstReview) {
-      setUserProgress((prev: any) => ({ ...prev, coins: (prev.coins || 0) + REVIEW_COIN_REWARD }));
-      setCoinRewardTrigger((prev) => prev + 1);
-    }
     reviewedReelIdsRef.current.add(gatingReel.id);
 
     // Brief pause so the tapped rating's highlight is visible before the
-    // sheet closes, instead of vanishing the instant it's picked - longer
-    // on a first review so the coin badge's animation isn't cut short.
+    // sheet closes, instead of vanishing the instant it's picked
     setTimeout(() => {
       reviewSheetRef.current?.dismiss();
-    }, isFirstReview ? 900 : 400);
-  }, [gatingReel, reviewWord, setUserProgress]);
+    }, 400);
+  }, [gatingReel, reviewWord, recordWordReviewed]);
 
   const handleReviewSheetChange = useCallback((index: number) => {
     if (index < 0) {
       setGatingReel(null);
       setReviewRating(null);
+      if (pendingStreakRef.current) {
+        setStreakExtension(pendingStreakRef.current);
+        pendingStreakRef.current = null;
+      }
     }
   }, []);
 
   // Manual entry point into the same review sheet the forward-swipe gate
   // (handleScroll) opens automatically - lets the user rate a due word
   // proactively instead of waiting to be stopped by it. RightSideActionBar
-  // only ever calls this for a reel that actually has review_word set.
+  // only ever calls this for a reel that actually has review_word set. Once
+  // the word is rated, it opens the sheet to see the word only.
   const handleOpenReview = useCallback((reel: Reel) => {
     if (!reel.review_word) return;
     setGatingReel(reel);
+    setIsReviewDone(!canReview(reel));
     reviewSheetRef.current?.present();
-  }, []);
+  }, [canReview]);
 
   const handleMoreOptions = useCallback((reel: Reel) => {
     setOptionsReel(reel);
@@ -249,12 +270,12 @@ export function ReelsList({ onRetry }: ReelsListProps) {
       <ReelItem
         item={item}
         isActive={index === activeIndex}
-        isScreenFocused={isFocused}
+        isScreenFocused={isFocused && !streakExtension}
         onMoreOptions={handleMoreOptions}
         onReview={handleOpenReview}
       />
     ),
-    [activeIndex, isFocused, handleMoreOptions, handleOpenReview]
+    [activeIndex, isFocused, streakExtension, handleMoreOptions, handleOpenReview]
   );
 
   const keyExtractor = useCallback((item: any) => item.id.toString(), []);
@@ -351,10 +372,15 @@ export function ReelsList({ onRetry }: ReelsListProps) {
         ref={reviewSheetRef}
         word={gatingReel?.review_word ?? null}
         value={reviewRating}
+        isDone={isReviewDone}
         onChange={handleReviewRatingChange}
         onSheetChange={handleReviewSheetChange}
-        coinRewardTrigger={coinRewardTrigger}
       />
+
+      {/* A level-up found after it is shown by LevelUpCelebration, over the tabs */}
+      <StreakModal visible={!!streakExtension} onClose={handleStreakClose}>
+        <StreakExtended extension={streakExtension} onContinue={handleStreakClose} />
+      </StreakModal>
     </View>
   );
 }

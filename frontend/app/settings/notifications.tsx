@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/dat
 import { useReminderSettings } from '@/context/ReminderContext';
 import { STREAK_REMINDER_HOUR } from '@/utils/streak';
 import { requestNotificationPermission } from '@/utils/notifications';
-import { PRIMARY_COLOR, DARK_COLORS } from '@/constants/App';
+import { PRIMARY_COLOR, STREAK_REVIEW_WORDS, DARK_COLORS } from '@/constants/App';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -128,7 +128,7 @@ export default function NotificationsScreen() {
             <View style={styles.rowText}>
               <Text style={rowLabelStyle}>Streak Reminder</Text>
               <Text style={rowDescriptionStyle}>
-                At {formatTime(STREAK_REMINDER_HOUR, 0)}, if you haven't finished a game today, get a reminder before your streak ends
+                At {formatTime(STREAK_REMINDER_HOUR, 0)}, if you haven't finished a game or reviewed {STREAK_REVIEW_WORDS} words today, get a reminder before your streak ends
               </Text>
             </View>
             <Switch

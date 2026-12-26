@@ -3,20 +3,18 @@ import { StyleSheet, BackHandler } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/components/useColorScheme';
-import { DARK_COLORS, REVIEW_COIN_REWARD } from '@/constants/App';
+import { DARK_COLORS } from '@/constants/App';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
-import { CoinRewardBadge } from './CoinRewardBadge';
 import { Rating } from '@/utils/fsrs';
 
 interface ReviewBottomSheetModalProps {
   /** The Stage 2 due word this reel doubles as review for (ReelResponse.review_word). */
   word: { id: number; written_form: string } | null;
   value: Rating | null;
+  /** The word was already rated: show it without the rating buttons. */
+  isDone?: boolean;
   onChange: (rating: Rating) => void;
   onSheetChange?: (index: number) => void;
-  /** Bumped by ReelsList each time this rating actually earns coins (once
-   * per reel) - see CoinRewardBadge.triggerKey. 0/undefined shows nothing. */
-  coinRewardTrigger?: number;
 }
 
 // Bottom sheet gating the reels feed's spaced-repetition review: ReelsList
@@ -26,7 +24,7 @@ interface ReviewBottomSheetModalProps {
 // Dismissing without rating (pan-down/backdrop/back-button) leaves
 // scrolling locked, so the next swipe attempt re-opens it.
 export const ReviewBottomSheetModal = forwardRef<BottomSheetModal, ReviewBottomSheetModalProps>(
-  ({ word, value, onChange, onSheetChange, coinRewardTrigger = 0 }, ref) => {
+  ({ word, value, isDone = false, onChange, onSheetChange }, ref) => {
     const isDark = useColorScheme() === 'dark';
     const snapPoints = useMemo(() => ['35%'], []);
     const [isOpen, setIsOpen] = useState(false);
@@ -75,10 +73,12 @@ export const ReviewBottomSheetModal = forwardRef<BottomSheetModal, ReviewBottomS
       >
         <BottomSheetView style={styles.contentContainer}>
           <SafeAreaView edges={['bottom']}>
-            <CoinRewardBadge amount={REVIEW_COIN_REWARD} triggerKey={coinRewardTrigger} />
             <ReviewFeedbackRow
               word={word?.written_form}
-              question="Quick check before you move on - how well did you remember this word?"
+              question={isDone
+                ? 'You already reviewed this word'
+                : 'Quick check before you move on - how well did you remember this word?'}
+              readOnly={isDone}
               value={value}
               onChange={onChange}
               game="reels"

@@ -28,6 +28,8 @@ export interface ReviewFeedbackRowProps {
    * reviewWord() with the latest value (e.g. on their own "Collect"/submit
    * action), so switching your mind before then is free. */
   onChange: (rating: Rating) => void;
+  /** Shows only the question and the word, without the rating buttons. */
+  readOnly?: boolean;
   /** Forwarded to TouchableOpacity for per-feature vibration tuning. */
   game?: string;
   style?: object;
@@ -40,37 +42,39 @@ export interface ReviewFeedbackRowProps {
  * FinishScreen for the reference integration (word shown only when the
  * round was actually built on a real due word, graded once on Collect).
  */
-export default function ReviewFeedbackRow({ word, question = DEFAULT_QUESTION, value = null, onChange, game, style }: ReviewFeedbackRowProps) {
+export default function ReviewFeedbackRow({ word, question = DEFAULT_QUESTION, value = null, onChange, readOnly = false, game, style }: ReviewFeedbackRowProps) {
   if (!word) return null;
 
   return (
     <View style={[styles.container, style]}>
       {question ? <Text style={styles.question}>{question}</Text> : null}
       <Text style={styles.word}>{word.toUpperCase()}</Text>
-      <View style={styles.ratingRow}>
-        {REVIEW_RATING_OPTIONS.map(({ label, rating, color }) => {
-          const selected = value === rating;
-          return (
-            <TouchableOpacity
-              key={label}
-              style={[
-                styles.ratingButton,
-                { borderColor: color },
-                selected && { backgroundColor: color },
-                value != null && !selected && styles.ratingButtonDimmed,
-              ]}
-              onPress={() => onChange(rating)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              game={game}
-            >
-              <Text style={[styles.ratingButtonText, { color: selected ? '#fff' : color }]}>
-                {label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      {!readOnly && (
+        <View style={styles.ratingRow}>
+          {REVIEW_RATING_OPTIONS.map(({ label, rating, color }) => {
+            const selected = value === rating;
+            return (
+              <TouchableOpacity
+                key={label}
+                style={[
+                  styles.ratingButton,
+                  { borderColor: color },
+                  selected && { backgroundColor: color },
+                  value != null && !selected && styles.ratingButtonDimmed,
+                ]}
+                onPress={() => onChange(rating)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                game={game}
+              >
+                <Text style={[styles.ratingButtonText, { color: selected ? '#fff' : color }]}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }

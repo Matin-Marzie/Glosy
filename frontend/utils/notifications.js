@@ -1,6 +1,7 @@
 import './suppressExpoGoNotificationWarning';
 import { Platform } from 'react-native';
 import { isRunningInExpoGo } from 'expo';
+import { STREAK_REVIEW_WORDS } from '../constants/App';
 
 export const REMINDER_NOTIFICATION_ID = 'daily-practice-reminder';
 export const STREAK_REMINDER_NOTIFICATION_ID = 'streak-reminder';
@@ -125,7 +126,7 @@ export const scheduleStreakReminder = async (at, streakLength) => {
     identifier: STREAK_REMINDER_NOTIFICATION_ID,
     content: {
       title: `🔥 Your ${streakLength}-day streak ends in 2 hours`,
-      body: 'Finish one game before midnight to keep it going.',
+      body: `Finish a game or review ${STREAK_REVIEW_WORDS} words before midnight to keep it going.`,
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,

@@ -61,6 +61,16 @@ export function newGameSession(game: string, when: Date = new Date()): { id: str
   };
 }
 
+// The different words reviewed on `date`, whatever their language.
+export type ReviewedWords = { date: string; wordIds: string[] };
+
+/** `reviewed` with one more word: unchanged if it's already in, started again on a new day. */
+export function addReviewedWord(reviewed: ReviewedWords | null, wordId: number | string, today: string): ReviewedWords {
+  const id = String(wordId);
+  if (reviewed?.date !== today) return { date: today, wordIds: [id] };
+  return reviewed.wordIds.includes(id) ? reviewed : { date: today, wordIds: [...reviewed.wordIds, id] };
+}
+
 /**
  * The streak to show: the server's latest run, extended by the games finished
  * on this phone that haven't synced yet (offline, or as a guest). A pending

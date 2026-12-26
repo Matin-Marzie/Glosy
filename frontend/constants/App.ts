@@ -2,10 +2,13 @@ export const APP_NAME = 'glosy';
 export const APP_TAGLINE = 'Personalized Language Learning';
 export const PRIMARY_COLOR = '#0f8690';
 
-// Coins awarded for answering a reels spaced-repetition review prompt
-// (ReviewFeedbackRow) - granted at most once per reel, see ReelsList's
-// handleReviewRatingChange. Matches WordOfWonders' GAME_WIN_REWARD.
-export const REVIEW_COIN_REWARD = 20;
+// Coins, and also XP, for each card rated in the flashcards (app/review.tsx):
+// +10 of both for a full batch
+export const FLASHCARD_BATCH_SIZE = 10;
+export const FLASHCARD_CARD_REWARD = 1;
+
+// Different words to review in a day for it to count for the streak
+export const STREAK_REVIEW_WORDS = 10;
 
 // Coins for each proficiency level reached (LevelUpCelebration)
 export const LEVEL_UP_COIN_REWARD = 1000;

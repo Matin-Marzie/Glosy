@@ -2,6 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useProgress } from '@/context/ProgressContext';
+import { STREAK_REVIEW_WORDS } from '@/constants/App';
 import { useStreak } from '@/context/StreakContext';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
@@ -47,7 +48,7 @@ export default function ProgressHeaderTitle({ opensCoins = false }: Props) {
         style={[styles.item, !streak.extendedToday && styles.pending]}
         onPress={() => activityRef.current?.present()}
         accessibilityRole="button"
-        accessibilityLabel={`${streak.current} day streak${streak.extendedToday ? '' : ', finish a game today to extend it'}. Shows your activity`}
+        accessibilityLabel={`${streak.current} day streak${streak.extendedToday ? '' : `, finish a game or review ${STREAK_REVIEW_WORDS} words today to extend it`}. Shows your activity`}
       >
         <Text style={styles.icon}>🔥</Text>
         <Text style={styles.text}>{streak.current}</Text>

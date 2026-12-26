@@ -105,6 +105,7 @@ function RootLayoutNav() {
     const inSettingsScreen = segments[0] === 'settings';
     const inLettersScreen = segments[0] === 'letters';
     const inVideosScreen = segments[0] === 'videos';
+    const inReviewScreen = segments[0] === 'review';
     const inModal = segments[0] === 'modal';
     const inGames = segments[0] === 'games';
     const inReelScreen = segments[0] === 'profileReel';
@@ -131,7 +132,7 @@ function RootLayoutNav() {
     } else {
       // [] Main app — allow access to app (tabs, settings, modal, games)
       // Also allow access to login/register for guest users
-      if (!inTabsGroup && !inSettingsScreen && !inLettersScreen && !inVideosScreen && !inModal && !inGames && !inReelScreen && !inCreatorScreen && !inLoginOrRegister) {
+      if (!inTabsGroup && !inSettingsScreen && !inLettersScreen && !inVideosScreen && !inReviewScreen && !inModal && !inGames && !inReelScreen && !inCreatorScreen && !inLoginOrRegister) {
         router.replace('/(tabs)');
       }
     }
@@ -277,6 +278,21 @@ function RootLayoutNav() {
             presentation: 'modal',
             headerShown: true,
             title: 'Videos',
+            headerStyle: {
+              backgroundColor: PRIMARY_COLOR,
+            },
+            headerTintColor: '#fff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="review"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Review',
             headerStyle: {
               backgroundColor: PRIMARY_COLOR,
             },
