@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.glosy.app",
-      "versionCode": 8
+      "versionCode": 9
     },
     "web": {
       "bundler": "metro",
