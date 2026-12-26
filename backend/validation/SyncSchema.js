@@ -36,6 +36,13 @@ const SyncSchema = Joi.object({
       'number.min': 'level_percent must be at least 0',
       'number.max': 'level_percent must be at most 100',
     }),
+    // XP in that language
+    experience: Joi.number().integer().min(0).max(10000000).messages({
+      'number.base': 'experience must be a number',
+      'number.integer': 'experience must be an integer',
+      'number.min': 'experience must be at least 0',
+      'number.max': 'experience must be at most 10000000',
+    }),
   }).min(1).messages({
     'object.min': 'user_progress must contain at least one field (energy or coins)',
   }),

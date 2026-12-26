@@ -79,14 +79,15 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
   // replaced by reference (e.g. a language switch or a fresh SET from the
   // server carries no new coins/energy, so it isn't something to push back).
   const lastSyncedProgressRef = useRef({ coins: userProgress.coins, energy: userProgress.energy });
-  // Same for the current language's level and how much of it is learned, with
-  // the language's id: after switching languages they differ, with nothing new
+  // Same for the current language's level, how much of it is learned and its
+  // XP, with the language's id: after switching languages they differ, with nothing new
   // to send.
   const currentLanguage = userProgress.languages?.find((lang) => lang.is_current_language);
   const languageId = currentLanguage?.id;
   const level = currentLanguage?.proficiency_level;
   const levelPercent = currentLanguage?.level_percent;
-  const lastLevelRef = useRef({ languageId, level, levelPercent });
+  const experience = currentLanguage?.experience;
+  const lastLevelRef = useRef({ languageId, level, levelPercent, experience });
 
   useEffect(() => { isOnlineRef.current = isOnline; }, [isOnline]);
   useEffect(() => { isAuthenticatedRef.current = isAuthenticated; }, [isAuthenticated]);
@@ -96,7 +97,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
   const allChangeSetsLoaded = changeSets.every((cs) => cs.isLoaded);
 
   // Auto-mark dirty only when something that actually needs syncing changed:
-  // coins/energy, the current language's level, or a pending insert/update/delete in any change-set.
+  // coins/energy, the current language's level or XP, or a pending insert/update/delete in any change-set.
   // Reference changes to userProgress/userSentences/userVocabulary that
   // don't touch those (switching languages, applying a SET from the server,
   // bulk-seeding vocabulary during onboarding) must NOT mark dirty - there's
@@ -110,7 +111,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
       lastSyncedProgressRef.current = { coins: userProgress.coins, energy: userProgress.energy };
-      lastLevelRef.current = { languageId, level, levelPercent };
+      lastLevelRef.current = { languageId, level, levelPercent, experience };
       // Changes carried over from a previous session (e.g. app closed before
       // they synced) are real and still need flushing - only the progress
       // baseline itself should skip marking dirty on this first run.
@@ -128,14 +129,14 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
 
     const levelChanged =
       languageId === lastLevelRef.current.languageId &&
-      (level !== lastLevelRef.current.level || levelPercent !== lastLevelRef.current.levelPercent);
-    lastLevelRef.current = { languageId, level, levelPercent };
+      (level !== lastLevelRef.current.level || levelPercent !== lastLevelRef.current.levelPercent || experience !== lastLevelRef.current.experience);
+    lastLevelRef.current = { languageId, level, levelPercent, experience };
 
     if (progressChanged || levelChanged || hasAnyChanges) {
       hasUnsyncedChanges = true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userProgress.coins, userProgress.energy, languageId, level, levelPercent, isProgressLoaded, allChangeSetsLoaded, ...changeSets.map((cs) => cs.changes)]);
+  }, [userProgress.coins, userProgress.energy, languageId, level, levelPercent, experience, isProgressLoaded, allChangeSetsLoaded, ...changeSets.map((cs) => cs.changes)]);
 
   // Sync to backend — only runs if online, authenticated, and there are unsynced changes.
   // Resolves true once nothing is left unsynced (synced successfully, or there
@@ -172,6 +173,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
           current_user_languages_id: current_user_lang?.id,
           proficiency_level: current_user_lang?.proficiency_level,
           level_percent: current_user_lang?.level_percent,
+          experience: current_user_lang?.experience,
         },
       };
       const sentChanges = readChanges.map((changes, i) =>

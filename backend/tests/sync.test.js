@@ -161,4 +161,25 @@ describe('POST /api/v1/user/sync', () => {
     const vocab = await readVocabulary(f.user.id, f.userLanguagesId);
     expect(vocab[w0].review_count).toBe(VOCAB_BASELINE.review_count); // no partial batch left behind
   });
+
+  test('experience is saved, never lowered, and optional', async () => {
+    const sync = (progress) => request(app)
+      .post('/api/v1/user/sync')
+      .set('Authorization', auth)
+      .send({ user_progress: { current_user_languages_id: f.userLanguagesId, ...progress } });
+    const stored = async () => {
+      const { rows } = await pool.query('SELECT experience FROM user_languages WHERE id = $1', [f.userLanguagesId]);
+      return rows[0].experience;
+    };
+
+    expect((await sync({ experience: 30 })).status).toBe(200);
+    expect(await stored()).toBe(30);
+    // A phone that hasn't seen the latest XP
+    expect((await sync({ experience: 10 })).status).toBe(200);
+    expect(await stored()).toBe(30);
+    // Older app versions don't send it
+    expect((await sync({ coins: 5 })).status).toBe(200);
+    expect(await stored()).toBe(30);
+    expect((await sync({ experience: -1 })).status).toBe(400);
+  });
 });

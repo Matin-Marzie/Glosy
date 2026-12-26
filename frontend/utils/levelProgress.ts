@@ -74,6 +74,7 @@ export interface LevelLanguage {
   // when the language sheet opens, and saved on the server: the other
   // languages' words aren't on the phone.
   level_percent?: number;
+  experience?: number;
   learning_language?: { code?: string; name?: string };
 }
 
@@ -85,16 +86,20 @@ export function getPendingLevelUp(language?: LevelLanguage | null): { from: stri
 }
 
 /**
- * The server's languages, keeping this phone's level where it isn't lower. A
+ * The server's languages, keeping this phone's level and XP where they aren't
+ * lower: XP earned since the last sync isn't on the server yet. A
  * level-up the server doesn't know yet would otherwise be undone by any
  * answer that was already on its way, and then celebrated a second time.
  */
 export function keepHigherLevels<T extends LevelLanguage>(local: T[] | undefined, fromServer: T[]): T[] {
   return fromServer.map((language) => {
     const mine = local?.find((l) => l.id != null && Number(l.id) === Number(language.id));
-    if (!mine || levelIndex(mine.proficiency_level) < levelIndex(language.proficiency_level)) return language;
+    if (!mine) return language;
+    const experience = Math.max(mine.experience ?? 0, language.experience ?? 0);
+    if (levelIndex(mine.proficiency_level) < levelIndex(language.proficiency_level)) return { ...language, experience };
     return {
       ...language,
+      experience,
       proficiency_level: mine.proficiency_level,
       level_up_from: mine.level_up_from,
       // The server's percentage is about the lower level

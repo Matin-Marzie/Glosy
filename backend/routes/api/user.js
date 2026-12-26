@@ -461,6 +461,10 @@ router.delete('/me', verifyJWT, userController.deleteAccount);
  *                     minimum: 0
  *                     maximum: 100
  *                     description: How much of that level is learned. Ignored if the level is lower than the stored one.
+ *                   experience:
+ *                     type: integer
+ *                     minimum: 0
+ *                     description: XP in the language in current_user_languages_id. Only ever raises the stored XP.
  *               vocabulary_changes:
  *                 type: object
  *                 properties:

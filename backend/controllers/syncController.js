@@ -46,6 +46,14 @@ const syncController = {
         );
       }
 
+      if (user_progress?.experience !== undefined) {
+        await userLanguagesModel.saveExperience(
+          userId,
+          user_progress.current_user_languages_id,
+          user_progress.experience
+        );
+      }
+
       // Handle vocabulary changes if present
       if (vocabulary_changes) {
         const { inserts, updates, deletes } = vocabulary_changes;

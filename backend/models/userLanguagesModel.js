@@ -163,6 +163,17 @@ const userLanguagesModel = {
     await pool.query(query, [userLanguagesId, userId, level, PROFICIENCY_LEVELS, percent]);
   },
 
+  // Save a language's XP. It only ever grows, so a lower value comes from a
+  // phone that hasn't seen what another one earned, and is ignored.
+  async saveExperience(userId, userLanguagesId, experience) {
+    const query = `
+      UPDATE user_languages
+      SET experience = $3
+      WHERE id = $1 AND user_id = $2 AND experience < $3
+    `;
+    await pool.query(query, [userLanguagesId, userId, experience]);
+  },
+
   // Havn't used yet
   // Update user language progress
   async updateProgress(userLanguageId, updates) {
