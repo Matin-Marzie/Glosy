@@ -28,6 +28,9 @@ import WordleCellPopup from './pop-ups/WordleCellPopup';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { useStreak } from '@/context/StreakContext';
+import { STORAGE_KEYS, validators } from '@/constants/defaults';
+import { usePersistedState } from '@/hooks/usePersistedState';
+import { getReward, LAST_RESULTS } from './reward';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -83,6 +86,11 @@ export default function Wordle({ onClose }) {
     const [currentGuess, setCurrentGuess] = useState('');
     const [gameOver, setGameOver] = useState(false);
     const [won, setWon] = useState(false);
+    // Finished games only: quitting one doesn't count
+    const { value: lastResults, setValue: setLastResults } = usePersistedState(
+        STORAGE_KEYS.WORDLE_RESULTS, [], validators.wordleResults
+    );
+    const [reward, setReward] = useState(0);
 
     // A finished game extends the daily streak, won or lost, offline too.
     // The first one of the day gets the streak celebration after the coins.
@@ -168,6 +176,13 @@ export default function Wordle({ onClose }) {
         initializeGame();
     }, [setUserProgress, initializeGame]);
 
+    const finishGame = useCallback((didWin) => {
+        setReward(getReward(didWin, lastResults, secretWordItem?.level));
+        setLastResults((prev) => [...prev, didWin].slice(-LAST_RESULTS));
+        setWon(didWin);
+        setGameOver(true);
+    }, [lastResults, setLastResults, secretWordItem]);
+
     const handleKeyPress = useCallback((letter) => {
         if (gameOver || won) return;
 
@@ -201,8 +216,7 @@ export default function Wordle({ onClose }) {
             setGuesses(newGuesses);
 
             if (normalizedGuess === secretWord) {
-                setWon(true);
-                setGameOver(true);
+                finishGame(true);
                 // The secret word is always tracked vocabulary - found it = successful FSRS review.
                 if (secretWordItem) {
                     reviewWord(secretWordItem.id, Rating.Good);
@@ -211,7 +225,7 @@ export default function Wordle({ onClose }) {
             }
 
             if (newGuesses.length >= config.maxAttempts) {
-                setGameOver(true);
+                finishGame(false);
                 // Ran out of guesses - leave the FSRS card untouched (no review recorded).
                 return;
             }
@@ -223,7 +237,7 @@ export default function Wordle({ onClose }) {
         if ([...currentGuess].length < wordLength) {
             setCurrentGuess(prev => prev + letter);
         }
-    }, [currentGuess, gameOver, won, guesses, secretWord, getWordsByWrittenForm, normalizeKey, config.maxAttempts, wordLength, vibrate, secretWordItem, reviewWord]);
+    }, [currentGuess, gameOver, won, guesses, secretWord, getWordsByWrittenForm, normalizeKey, config.maxAttempts, wordLength, vibrate, secretWordItem, reviewWord, finishGame]);
 
     if (loading) {
         return (
@@ -343,6 +357,8 @@ export default function Wordle({ onClose }) {
                 <GameOverModal
                     visible={gameOver}
                     won={won}
+                    reward={reward}
+                    lastResults={lastResults}
                     secretWordItem={secretWordItem}
                     guessCount={guesses.length}
                     maxAttempts={config.maxAttempts}

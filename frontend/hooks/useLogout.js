@@ -75,6 +75,7 @@ export function useLogout() {
         await AsyncStorage.removeItem(STORAGE_KEYS.USER_SENTENCE_CHANGES);
         await AsyncStorage.removeItem(STORAGE_KEYS.USER_REELS);
         await AsyncStorage.removeItem(STORAGE_KEYS.FLASHCARD_BATCH);
+        await AsyncStorage.removeItem(STORAGE_KEYS.WORDLE_RESULTS);
         setVocabularyChanges(DEFAULT_VOCABULARY_CHANGES);
         setSentenceChanges(DEFAULT_SENTENCE_CHANGES);
       }

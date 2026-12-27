@@ -15,11 +15,13 @@ import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { collectSound, loseSound, winSound } from '@/components/games/gameSounds';
+import { LAST_RESULTS } from '../reward';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 
 const COLORS = {
     correct: '#6aaa64',
+    lost: '#d9534f',
 };
 
 const COIN_COUNT = 6;
@@ -37,6 +39,9 @@ const PATHS = [
 export default function GameOverModal({
     visible,
     won,
+    reward,
+    // The last games, this one included, oldest first; true = won
+    lastResults,
     secretWordItem,
     guessCount,
     maxAttempts,
@@ -63,7 +68,6 @@ export default function GameOverModal({
     const afterStreakRef = useRef(null);
     const afterStreakTimer = useRef(null);
     useEffect(() => () => clearTimeout(afterStreakTimer.current), []);
-    const reward = won ? 5 : 1;
     const rtlText = isRTL ? { writingDirection: 'rtl', textAlign: 'center' } : {};
 
     const badgeScale   = useRef(new Animated.Value(0)).current;
@@ -226,6 +230,8 @@ export default function GameOverModal({
                         </View>
                     )}
 
+                    <LastResults results={lastResults} />
+
                     <View style={styles.divider} />
 
                     {/* Reward + Collect row */}
@@ -279,7 +285,63 @@ export default function GameOverModal({
     );
 }
 
+/** A check or a cross for each of the last games, this one last and outlined. */
+function LastResults({ results }) {
+    const wins = results.filter(Boolean).length;
+    return (
+        <View
+            style={styles.lastResults}
+            accessible
+            accessibilityLabel={`Last ${results.length} games: ${wins} won, ${results.length - wins} lost`}
+        >
+            <Text style={styles.lastResultsLabel}>Last {LAST_RESULTS} games</Text>
+            <View style={styles.lastResultsRow}>
+                {Array.from({ length: LAST_RESULTS }, (_, i) => {
+                    const isPlayed = i < results.length;
+                    return (
+                        <View key={i} style={[styles.resultRing, i === results.length - 1 && styles.resultRingCurrent]}>
+                            <View style={[styles.result, isPlayed && { backgroundColor: results[i] ? COLORS.correct : COLORS.lost }]}>
+                                {isPlayed && <Ionicons name={results[i] ? 'checkmark' : 'close'} size={16} color="#fff" />}
+                            </View>
+                        </View>
+                    );
+                })}
+            </View>
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
+    lastResults: {
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    lastResultsLabel: {
+        fontSize: 14,
+        color: '#666',
+        marginBottom: 6,
+    },
+    lastResultsRow: {
+        flexDirection: 'row',
+        gap: 4,
+    },
+    resultRing: {
+        padding: 2,
+        borderRadius: 16,
+        borderWidth: 2,
+        borderColor: 'transparent',
+    },
+    resultRingCurrent: {
+        borderColor: '#333',
+    },
+    result: {
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#e0e0e0',
+    },
     container: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',

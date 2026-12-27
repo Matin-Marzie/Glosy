@@ -108,6 +108,8 @@ export const STORAGE_KEYS = {
   // The unfinished Word of Wonders level of each language, to continue it
   // ({ [language]: saved level }, see WordOfWonders/savedGame.js)
   WORD_OF_WONDERS: 'word_of_wonders',
+  // The last finished Wordle games, oldest first; true = won (see Wordle/reward.js)
+  WORDLE_RESULTS: 'wordle_results',
 };
 
 // Validators for loaded data
@@ -166,6 +168,8 @@ export const validators = {
 
   soundSettings: (data) =>
     data && typeof data === 'object' && typeof data.enabled === 'boolean',
+
+  wordleResults: (data) => Array.isArray(data) && data.every((won) => typeof won === 'boolean'),
 
   streakLostSeen: (data) => data === null || typeof data === 'string',
 
