@@ -45,7 +45,7 @@ const shuffleArray = (array) => {
 };
 
 // savedProgress: set when continuing a saved level. onProgress gets the progress
-// after every move, and null once the level is finished.
+// at the start and after every move, and null once the level is finished.
 // Each level mounts this anew (GameLoader shows its loading screen in between),
 // so the state below starts fresh without resetting it.
 export default function WordOfWonders({ boxData: initialBoxData, gridWords: initialGridWords, letters: initialLetters, reviewWordId = null, onPlayAgain, langCode = 'en', savedProgress, onProgress }) {
@@ -181,14 +181,11 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     const hammerScale = useRef(new Animated.Value(1)).current;
     const hammerRotation = useRef(new Animated.Value(0)).current;
 
-    // A level not started yet isn't saved, so leaving it still gives a new one.
+    // Saved from the start, so a level comes back even without a move in it.
     // A finished one is dropped as soon as it counts as a game for the streak,
     // so it can't count (or pay) twice.
     useEffect(() => {
-        if (gameFinished) onProgress?.(null);
-        else if (foundWords.length > 0 || filledBoxes.length > 0) {
-            onProgress?.({ foundWords, filledBoxes, shuffledLetters, extraWordsCollected });
-        }
+        onProgress?.(gameFinished ? null : { foundWords, filledBoxes, shuffledLetters, extraWordsCollected });
     }, [gameFinished, foundWords, filledBoxes, shuffledLetters, extraWordsCollected, onProgress]);
 
     // Check if game is complete
