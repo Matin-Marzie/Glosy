@@ -59,7 +59,7 @@ const startBatch = (due: string[], done = 0): Batch => {
  * come in batches, each card rated once; finishing one pays coins and XP. A
  * word due again within minutes (e.g. forgotten) is in a later batch.
  */
-export default function ReviewScreen() {
+export default function CardReviewScreen() {
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
   const { userVocabulary, isVocabularyLoaded, reviewWord } = useVocabularyContext() as unknown as {

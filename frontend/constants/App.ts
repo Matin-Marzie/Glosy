@@ -2,7 +2,7 @@ export const APP_NAME = 'glosy';
 export const APP_TAGLINE = 'Personalized Language Learning';
 export const PRIMARY_COLOR = '#0f8690';
 
-// Coins, and also XP, for each card rated in the flashcards (app/review.tsx):
+// Coins, and also XP, for each card rated in the flashcards (app/cardReview.tsx):
 // +10 of both for a full batch
 export const FLASHCARD_BATCH_SIZE = 10;
 export const FLASHCARD_CARD_REWARD = 1;

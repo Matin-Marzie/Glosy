@@ -214,7 +214,7 @@ export default function HomeScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.navIconButton, styles.reviewButton]}
-          onPress={() => router.push('/review')}
+          onPress={() => router.push('/cardReview')}
           hitSlop={{ top: 12, bottom: 12 }}
           accessibilityRole="button"
           accessibilityLabel={`Review words, ${dueCount} due`}
