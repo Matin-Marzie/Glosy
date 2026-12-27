@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { Rating } from '@/utils/fsrs';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 export const REVIEW_RATING_OPTIONS: Array<{ label: string; rating: Rating; color: string }> = [
   { label: 'Forgot', rating: Rating.Again, color: '#E05555' },
@@ -43,6 +45,7 @@ export interface ReviewFeedbackRowProps {
  * round was actually built on a real due word, graded once on Collect).
  */
 export default function ReviewFeedbackRow({ word, question = DEFAULT_QUESTION, value = null, onChange, readOnly = false, game, style }: ReviewFeedbackRowProps) {
+  const styles = useStyles();
   if (!word) return null;
 
   return (
@@ -79,26 +82,26 @@ export default function ReviewFeedbackRow({ word, question = DEFAULT_QUESTION, v
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
   container: {
     paddingHorizontal: 16,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: t('#e0e0e0', DARK_COLORS.border),
     borderRadius: 12,
-    backgroundColor: '#f7f9fc',
+    backgroundColor: t('#f7f9fc', '#262626'),
   },
   question: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#777',
+    color: t('#777', DARK_COLORS.textSecondary),
     marginBottom: 6,
   },
   word: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#333',
+    color: t('#333', DARK_COLORS.text),
     marginBottom: 10,
     letterSpacing: 1,
   },
@@ -111,7 +114,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 8,
     borderWidth: 1.5,
-    backgroundColor: '#fff',
+    backgroundColor: t('#fff', DARK_COLORS.surface),
   },
   ratingButtonDimmed: {
     opacity: 0.4,
@@ -120,4 +123,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-});
+}));

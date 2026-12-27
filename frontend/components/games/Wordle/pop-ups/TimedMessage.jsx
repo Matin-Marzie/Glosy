@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Text, View } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const SHOW_MS = 3000;
 
@@ -11,6 +12,7 @@ const SHOW_MS = 3000;
  * mounted: give it a new `key` to start again.
  */
 export default function TimedMessage({ text, onClose }) {
+    const styles = useStyles();
     const appear = useRef(new Animated.Value(0)).current;
     const timeLeft = useRef(new Animated.Value(1)).current;
 
@@ -38,7 +40,7 @@ export default function TimedMessage({ text, onClose }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     container: {
         position: 'absolute',
         top: 60,
@@ -49,7 +51,7 @@ const styles = StyleSheet.create({
         elevation: 10,
     },
     message: {
-        backgroundColor: '#333',
+        backgroundColor: t('#333', '#444'),
         borderRadius: 10,
         overflow: 'hidden',
     },
@@ -71,4 +73,4 @@ const styles = StyleSheet.create({
         backgroundColor: '#c9b458',
         transformOrigin: 'left',
     },
-});
+}));

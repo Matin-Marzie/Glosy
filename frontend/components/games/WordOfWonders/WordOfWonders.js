@@ -31,8 +31,11 @@ import { useDictionaryContext } from '@/context/DictionaryContext';
 import { isRTL } from './languageUtils';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
 import { useVibration } from '@/hooks/useVibration';
+import { useColorScheme } from '@/components/useColorScheme';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
 import { useStreak } from '@/context/StreakContext';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 
 // Fisher-Yates shuffle algorithm for shuffling letters
@@ -50,6 +53,14 @@ const shuffleArray = (array) => {
 // Each level mounts this anew (GameLoader shows its loading screen in between),
 // so the state below starts fresh without resetting it.
 export default function WordOfWonders({ boxData: initialBoxData, gridWords: initialGridWords, letters: initialLetters, reviewWordId = null, onPlayAgain, langCode = 'en', savedProgress, onProgress }) {
+    const styles = useStyles();
+    const isDark = useColorScheme() === 'dark';
+    // The header's icons and the hammer, hint and extra words buttons
+    const iconColor = isDark ? DARK_COLORS.text : '#333';
+    const button = isDark ? DARK_COLORS.surface : '#fff';
+    const buttonOff = isDark ? '#3a3a3c' : '#ccc';
+    const buttonBorder = isDark ? '#555' : '#ddd';
+    const buttonText = isDark ? DARK_COLORS.text : '#000';
 
     const { userVocabulary, reviewWord } = useVocabularyContext();
     const { userProgress, setUserProgress } = useProgress();
@@ -865,7 +876,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                             onPress={() => setConfirmVisible(true)}
                             game="wordOfWonders"
                         >
-                            <FontAwesome5 name="arrow-left" size={20} color="#333" />
+                            <FontAwesome5 name="arrow-left" size={20} color={iconColor} />
                         </VibrantTouchableOpacity>
                         <View
                             ref={coinsViewRef}
@@ -884,7 +895,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                             onPress={() => setSettingsVisible(true)}
                             game="wordOfWonders"
                         >
-                            <FontAwesome5 name="cog" size={22} color="#333" />
+                            <FontAwesome5 name="cog" size={22} color={iconColor} />
                         </VibrantTouchableOpacity>
                     </View>
 
@@ -912,8 +923,8 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                         >
                             <View
                                 style={{
-                                    backgroundColor: coins >= 80 ? (hammerActive ? '#FFE5B4' : '#fff') : '#ccc',
-                                    borderColor: hammerActive ? '#FF6347' : '#ddd',
+                                    backgroundColor: coins >= 80 ? (hammerActive ? (isDark ? '#4a3520' : '#FFE5B4') : button) : buttonOff,
+                                    borderColor: hammerActive ? '#FF6347' : buttonBorder,
                                     padding: 5,
                                     borderRadius: 10,
                                     borderWidth: hammerActive ? 3 : 2,
@@ -923,7 +934,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                                 }}
                             >
                                 <FontAwesome5 name="hammer" size={20} color={coins >= 80 ? "#FF6347" : "#888"} />
-                                <Text style={[styles.scoreText, { color: coins >= 80 ? '#000' : '#888' }]}>
+                                <Text style={[styles.scoreText, { color: coins >= 80 ? buttonText : '#888' }]}>
                                     80
                                 </Text>
                             </View>
@@ -963,8 +974,8 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                         >
                             <View
                                 style={{
-                                    backgroundColor: coins >= 40 ? '#fff' : '#ccc',
-                                    borderColor: '#ddd',
+                                    backgroundColor: coins >= 40 ? button : buttonOff,
+                                    borderColor: buttonBorder,
                                     padding: 5,
                                     borderRadius: 10,
                                     borderWidth: 2,
@@ -974,7 +985,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                                 }}
                             >
                                 <FontAwesome5 name="lightbulb" size={18} color={coins >= 40 ? "#FFD700" : "#888"} />
-                                <Text style={[styles.scoreText, { color: coins >= 40 ? '#000' : '#888' }]}>
+                                <Text style={[styles.scoreText, { color: coins >= 40 ? buttonText : '#888' }]}>
                                     40
                                 </Text>
                             </View>
@@ -999,8 +1010,8 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                             >
                                 <View
                                     style={{
-                                        backgroundColor: '#fff',
-                                        borderColor: '#ddd',
+                                        backgroundColor: button,
+                                        borderColor: buttonBorder,
                                         padding: 5,
                                         borderRadius: 10,
                                         borderWidth: 2,
@@ -1009,10 +1020,11 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                                         gap: 5,
                                     }}
                                 >
-                                    <FontAwesome5 name="book-medical" size={20} color="#000" />
+                                    <FontAwesome5 name="book-medical" size={20} color={buttonText} />
                                     <Text style={{
                                         fontSize: 14,
                                         fontWeight: 'bold',
+                                        color: buttonText,
                                     }}>
                                         {extraWordsScore < 10 ? ` ${extraWordsScore}` : extraWordsScore}
                                     </Text>
@@ -1131,7 +1143,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     outerContainer: {
         flex: 1,
         alignItems: 'center',
@@ -1145,7 +1157,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         ...StyleSheet.absoluteFillObject,
-        backgroundColor: `rgba(0, 0, 0, ${BACKGROUND_OVERLAY_OPACITY})`,
+        backgroundColor: t(`rgba(0, 0, 0, ${BACKGROUND_OVERLAY_OPACITY})`, 'rgba(0, 0, 0, 0.65)'),
         zIndex: 0,
     },
     safeContent: {
@@ -1164,14 +1176,14 @@ const styles = StyleSheet.create({
         height: 35,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFF',
+        backgroundColor: t('#FFF', DARK_COLORS.surface),
         borderRadius: 20,
     },
     coinsContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#FFF',
+        backgroundColor: t('#FFF', DARK_COLORS.surface),
         borderRadius: 20,
         paddingHorizontal: 10,
         paddingVertical: 2,
@@ -1179,7 +1191,7 @@ const styles = StyleSheet.create({
     coinsText: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         padding: 5,
     },
     lettersCycleContainer: {
@@ -1189,7 +1201,7 @@ const styles = StyleSheet.create({
         height: 35,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFF',
+        backgroundColor: t('#FFF', DARK_COLORS.surface),
         borderRadius: 20,
     },
     hammerButton: {
@@ -1258,4 +1270,4 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#1E9FFC',
     },
-});
+}));

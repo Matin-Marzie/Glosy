@@ -1,10 +1,15 @@
 import React, { memo, useState, useRef, useEffect } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { View, Text, Animated } from 'react-native';
 import { GREEN, MAX_GRID_WIDTH, width, height } from './gameConstants';
 import { isRTL } from './languageUtils';
 import SeeMeaningPopUp from './pop-ups/SeeMeaningPopUp';
+import { useColorScheme } from '@/components/useColorScheme';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const Grid = memo(({ boxData, gridWords, foundWords, filledBoxes, boxAnimations, shakeWord, shakeAnimation, langCode = 'en', getWordsByWrittenForm = () => [], canvasHeight = height }) => {
+  const styles = useStyles();
+  const isDark = useColorScheme() === 'dark';
   const rtl = isRTL(langCode);
   const [seeMeaningVisible, setSeeMeaningVisible] = useState(false);
   const [seeMeaningWords, setSeeMeaningWords] = useState([]);
@@ -281,7 +286,7 @@ const Grid = memo(({ boxData, gridWords, foundWords, filledBoxes, boxAnimations,
 
           const backgroundColor = boxAnimations[boxIndex].interpolate({
             inputRange: [0, 1],
-            outputRange: ['#ffffff', GREEN],
+            outputRange: [isDark ? '#2b2b2b' : '#ffffff', GREEN],
           });
 
           const letterOpacity = boxAnimations[boxIndex].interpolate({
@@ -318,7 +323,7 @@ const Grid = memo(({ boxData, gridWords, foundWords, filledBoxes, boxAnimations,
                   left: gridLeft + (rtl ? (columns - 1 - colIndex) : colIndex) * boxSize,
                   top: gridTop + rowIndex * boxSize,
                   backgroundColor,
-                  borderColor: '#ddd',
+                  borderColor: isDark ? '#555' : '#ddd',
                   transform: transform,
                 },
               ]}
@@ -354,7 +359,7 @@ const Grid = memo(({ boxData, gridWords, foundWords, filledBoxes, boxAnimations,
 
 Grid.displayName = 'Grid';
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
   gridContainer: {
   },
   gridBox: {
@@ -366,8 +371,8 @@ const styles = StyleSheet.create({
   },
   letterText: {
     fontWeight: 'bold',
-    color: '#333',
+    color: t('#333', DARK_COLORS.text),
   },
-});
+}));
 
 export default Grid;

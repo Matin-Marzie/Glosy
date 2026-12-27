@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Modal, Animated, Easing, Dimensions, SectionList } from 'react-native';
+import { View, Text, Modal, Animated, Easing, Dimensions, SectionList } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { popupStyles } from './popupStyles';
+import { usePopupStyles } from './popupStyles';
 import { GREEN } from '../gameConstants';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
@@ -13,6 +13,8 @@ import { WORD_OF_WONDERS_XP } from '@/components/games/gameXp';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const COIN_COUNT = 6;
 const { height: screenHeight } = Dimensions.get('window');
@@ -31,6 +33,8 @@ const PATHS = [
 // streakExtension: set when this level extended the streak; the streak
 // celebration then shows after the coins land, before the screen closes.
 export default function FinishScreen({ visible = false, reward, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord, streakExtension = null }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
     const vibrate = useVibration();
     // Loaded during the game, so they play without delay
     useEffect(() => {
@@ -348,7 +352,7 @@ export default function FinishScreen({ visible = false, reward, onCollect, coinT
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     popup: {
         height: screenHeight * 0.70,
     },
@@ -370,7 +374,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#FFF8E1',
+        backgroundColor: t('#FFF8E1', '#332b10'),
         paddingVertical: 8,
         paddingHorizontal: 16,
         borderRadius: 20,
@@ -395,31 +399,31 @@ const styles = StyleSheet.create({
     },
     divider: {
         height: 1,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: t('#e0e0e0', DARK_COLORS.border),
         marginHorizontal: 0,
     },
     list: {
         flex: 1,
     },
     sectionHeader: {
-        backgroundColor: '#f0faf0',
+        backgroundColor: t('#f0faf0', '#12292b'),
         paddingVertical: 6,
         paddingHorizontal: 14,
         borderBottomWidth: 1,
-        borderBottomColor: '#d4ecd4',
+        borderBottomColor: t('#d4ecd4', DARK_COLORS.border),
     },
     sectionHeaderMissed: {
-        backgroundColor: '#fafafa',
-        borderBottomColor: '#e0e0e0',
+        backgroundColor: t('#fafafa', '#262626'),
+        borderBottomColor: t('#e0e0e0', DARK_COLORS.border),
     },
     sectionHeaderText: {
         fontSize: 13,
         fontWeight: '700',
-        color: GREEN,
+        color: t(GREEN, '#4fc3cc'),
         letterSpacing: 0.3,
     },
     sectionHeaderTextMissed: {
-        color: '#999',
+        color: t('#999', DARK_COLORS.textSecondary),
     },
     missedRow: {
         opacity: 0.5,
@@ -430,4 +434,4 @@ const styles = StyleSheet.create({
     flyingCoin: {
         position: 'absolute',
     },
-});
+}));

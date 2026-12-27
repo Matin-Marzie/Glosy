@@ -2,20 +2,25 @@ import React from 'react';
 import {
     View,
     Text,
-    StyleSheet,
     Dimensions,
     Modal,
     Switch,
 } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GREEN } from '../gameConstants';
-import { popupStyles } from './popupStyles';
+import { usePopupStyles } from './popupStyles';
 import { useSoundSettings } from '@/context/SoundContext';
 import { useVibrationSettings } from '@/context/VibrationContext';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { useColorScheme } from '@/components/useColorScheme';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 export default function SettingsPopup({ visible, onClose }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
+    const trackOff = useColorScheme() === 'dark' ? '#555' : '#ccc';
     // For the whole app, not only this game
     const { soundSettings, setSoundSettings } = useSoundSettings();
     const { vibrationSettings, setVibrationSettings } = useVibrationSettings();
@@ -65,7 +70,7 @@ export default function SettingsPopup({ visible, onClose }) {
                                     <Switch
                                         value={soundSettings.enabled}
                                         onValueChange={(enabled) => setSoundSettings({ enabled })}
-                                        trackColor={{ false: '#ccc', true: GREEN }}
+                                        trackColor={{ false: trackOff, true: GREEN }}
                                         thumbColor={'#fff'}
                                     />
                                 </View>
@@ -79,7 +84,7 @@ export default function SettingsPopup({ visible, onClose }) {
                                         value={vibrationSettings.wordOfWonders}
                                         onValueChange={setWordOfWondersVibration}
                                         disabled={!vibrationSettings.enabled}
-                                        trackColor={{ false: '#ccc', true: vibrationSettings.enabled ? GREEN : '#ccc' }}
+                                        trackColor={{ false: trackOff, true: vibrationSettings.enabled ? GREEN : trackOff }}
                                         thumbColor={'#fff'}
                                     />
                                 </View>
@@ -92,7 +97,7 @@ export default function SettingsPopup({ visible, onClose }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     content: {
         padding: 15,
     },
@@ -104,7 +109,7 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 18,
         fontWeight: '600',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         marginBottom: 10,
     },
     sectionTitleSpaced: {
@@ -117,8 +122,9 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     settingLabel: {
+        color: t('#000', DARK_COLORS.text),
     },
     settingLabelDisabled: {
-        color: '#aaa',
+        color: t('#aaa', '#666'),
     },
-});
+}));

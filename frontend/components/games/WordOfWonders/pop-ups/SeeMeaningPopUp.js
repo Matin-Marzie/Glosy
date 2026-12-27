@@ -2,17 +2,20 @@ import React from 'react';
 import {
     View,
     Text,
-    StyleSheet,
     Modal,
     Animated,
 } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { popupStyles } from './popupStyles';
+import { usePopupStyles } from './popupStyles';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 export default function SeeMeaningPopUp({ visible, onClose, foundWords = [] }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
     return (
         <Modal
             visible={visible}
@@ -71,10 +74,10 @@ export default function SeeMeaningPopUp({ visible, onClose, foundWords = [] }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     emptyText: {
-        color: '#888',
+        color: t('#888', DARK_COLORS.textSecondary),
         textAlign: 'center',
         paddingVertical: 10,
     },
-});
+}));

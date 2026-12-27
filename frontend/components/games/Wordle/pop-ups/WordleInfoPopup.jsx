@@ -2,8 +2,10 @@ import React from 'react';
 import { View, Text, StyleSheet, Modal, ScrollView, Animated } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { popupStyles } from '../../WordOfWonders/pop-ups/popupStyles';
+import { usePopupStyles } from '../../WordOfWonders/pop-ups/popupStyles';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const TILE_COLORS = {
     green: '#6aaa64',
@@ -117,6 +119,7 @@ const TRANSLATIONS = {
 };
 
 function TileRow({ letters, highlightIndex, color, isRTL }) {
+    const styles = useStyles();
     const displayed = isRTL ? [...letters].reverse() : letters;
     const adjustedIndex = isRTL ? letters.length - 1 - highlightIndex : highlightIndex;
 
@@ -130,7 +133,7 @@ function TileRow({ letters, highlightIndex, color, isRTL }) {
                         style={[
                             styles.tile,
                             highlighted
-                                ? { backgroundColor: TILE_COLORS[color], borderColor: TILE_COLORS[color] }
+                                ? (color === 'gray' ? styles.tileGray : { backgroundColor: TILE_COLORS[color], borderColor: TILE_COLORS[color] })
                                 : styles.tileEmpty,
                         ]}
                     >
@@ -145,6 +148,8 @@ function TileRow({ letters, highlightIndex, color, isRTL }) {
 }
 
 export default function WordleInfoPopup({ visible, onClose, nativeLanguage = 'en' }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
     const t = TRANSLATIONS[nativeLanguage] || TRANSLATIONS.en;
 
     return (
@@ -223,11 +228,11 @@ export default function WordleInfoPopup({ visible, onClose, nativeLanguage = 'en
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     sectionTitle: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         marginBottom: 5,
         marginHorizontal: 15,
     },
@@ -242,14 +247,14 @@ const styles = StyleSheet.create({
     },
     ruleBullet: {
         fontSize: 13,
-        color: '#555',
+        color: t('#555', DARK_COLORS.textSecondary),
         lineHeight: 20,
         marginHorizontal: 5,
     },
     ruleItem: {
         flex: 1,
         fontSize: 13,
-        color: '#555',
+        color: t('#555', DARK_COLORS.textSecondary),
         lineHeight: 20,
     },
     rtl: {
@@ -258,7 +263,7 @@ const styles = StyleSheet.create({
     },
     divider: {
         height: 1,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: t('#e0e0e0', DARK_COLORS.border),
         marginHorizontal: 15,
         marginVertical: 12,
     },
@@ -283,21 +288,25 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     tileEmpty: {
-        backgroundColor: '#fff',
-        borderColor: '#d3d6da',
+        backgroundColor: t('#fff', DARK_COLORS.surface),
+        borderColor: t('#d3d6da', '#3a3a3c'),
+    },
+    tileGray: {
+        backgroundColor: t(TILE_COLORS.gray, '#3a3a3c'),
+        borderColor: t(TILE_COLORS.gray, '#3a3a3c'),
     },
     tileLetter: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
     },
     tileLetterLight: {
         color: '#fff',
     },
     colorLabel: {
         fontSize: 13,
-        color: '#555',
+        color: t('#555', DARK_COLORS.textSecondary),
         lineHeight: 19,
         marginHorizontal: 2,
     },
-});
+}));

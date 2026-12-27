@@ -1,8 +1,11 @@
 import React, { memo, useRef, useCallback, useState, useEffect } from 'react';
 import { View, Text, Animated, PanResponder, StyleSheet, Platform } from 'react-native';
 import { Entypo } from '@expo/vector-icons';
+import { useColorScheme } from '@/components/useColorScheme';
 import { GREEN, width, height, MAX_CIRCLE_RADIUS } from './gameConstants';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 // Only import SVG on native platforms
 let Svg, Line;
@@ -23,6 +26,8 @@ const LettersCycle = memo(({
   canvasHeight = height,
   contentOriginYRef,
 }) => {
+  const styles = useStyles();
+  const isDark = useColorScheme() === 'dark';
   const [currentPointer, setCurrentPointer] = useState(null);
   const [isTouch, setIsTouch] = useState(false);
   const letterCenters = useRef([]);
@@ -215,7 +220,7 @@ const LettersCycle = memo(({
 
       const backgroundColor = letterAnimations[index].interpolate({
         inputRange: [0, 1],
-        outputRange: ['rgba(255,255,255,0.9)', GREEN],
+        outputRange: [isDark ? 'rgba(58,58,60,0.95)' : 'rgba(255,255,255,0.9)', GREEN],
       });
 
       return (
@@ -272,7 +277,7 @@ const LettersCycle = memo(({
           activeOpacity={0.7}
           game="wordOfWonders"
         >
-          <Entypo name="shuffle" size={24} color="#333" />
+          <Entypo name="shuffle" size={24} color={isDark ? '#fff' : '#333'} />
         </TouchableOpacity>
       )}
     </View>
@@ -281,17 +286,17 @@ const LettersCycle = memo(({
 
 LettersCycle.displayName = 'LettersCycle';
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
   circleContainer: {
     position: 'absolute',
     width: '100%',
     height: '100%',
-    backgroundColor: '#fff'
+    backgroundColor: t('#fff', DARK_COLORS.background)
   },
   circleBackground: {
     position: 'absolute',
     borderRadius: 1000,
-    backgroundColor: 'rgba(255, 255, 255, 0.73)',
+    backgroundColor: t('rgba(255, 255, 255, 0.73)', 'rgba(28, 28, 28, 0.73)'),
   },
   letterCircle: {
     position: 'absolute',
@@ -309,7 +314,7 @@ const styles = StyleSheet.create({
   letterText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: GREEN,
+    color: t(GREEN, '#fff'),
   },
   letterTextSelected: {
     color: '#fff',
@@ -323,6 +328,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 100,
   },
-});
+}));
 
 export default LettersCycle;

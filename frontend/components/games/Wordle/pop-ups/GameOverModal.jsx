@@ -3,14 +3,13 @@ import {
     Modal,
     View,
     Text,
-    StyleSheet,
     Animated,
     Easing,
     Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
-import { PRIMARY_COLOR } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -20,6 +19,7 @@ import { WORDLE_XP } from '../../gameXp';
 import { LAST_RESULTS } from '../reward';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -54,6 +54,7 @@ export default function GameOverModal({
     // Set when this game extended the streak: shown after the coins land
     streakExtension = null,
 }) {
+    const styles = useStyles();
     const vibrate = useVibration();
     // Loaded during the game, so they play without delay
     useEffect(() => {
@@ -292,6 +293,7 @@ export default function GameOverModal({
 
 /** A check or a cross for each of the last games, this one last and outlined. */
 function LastResults({ results }) {
+    const styles = useStyles();
     const wins = results.filter(Boolean).length;
     return (
         <View
@@ -316,14 +318,14 @@ function LastResults({ results }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     lastResults: {
         alignItems: 'center',
         marginBottom: 16,
     },
     lastResultsLabel: {
         fontSize: 14,
-        color: '#666',
+        color: t('#666', DARK_COLORS.textSecondary),
         marginBottom: 6,
     },
     lastResultsRow: {
@@ -337,7 +339,7 @@ const styles = StyleSheet.create({
         borderColor: 'transparent',
     },
     resultRingCurrent: {
-        borderColor: '#333',
+        borderColor: t('#333', DARK_COLORS.text),
     },
     result: {
         width: 24,
@@ -345,7 +347,7 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#e0e0e0',
+        backgroundColor: t('#e0e0e0', '#3a3a3c'),
     },
     container: {
         flex: 1,
@@ -354,7 +356,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     modalContent: {
-        backgroundColor: '#fff',
+        backgroundColor: t('#fff', DARK_COLORS.surface),
         borderRadius: 12,
         padding: 24,
         alignItems: 'center',
@@ -372,7 +374,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         marginBottom: 20,
         textAlign: 'center',
     },
@@ -382,7 +384,7 @@ const styles = StyleSheet.create({
     },
     statsLabel: {
         fontSize: 16,
-        color: '#666',
+        color: t('#666', DARK_COLORS.textSecondary),
         marginBottom: 8,
     },
     statsValue: {
@@ -393,13 +395,13 @@ const styles = StyleSheet.create({
     secretWord: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         letterSpacing: 2,
     },
     divider: {
         width: '100%',
         height: 1,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: t('#e0e0e0', DARK_COLORS.border),
         marginBottom: 4,
     },
     reward: {
@@ -416,7 +418,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#FFF8E1',
+        backgroundColor: t('#FFF8E1', '#332b10'),
         paddingVertical: 8,
         paddingHorizontal: 16,
         borderRadius: 20,
@@ -445,4 +447,4 @@ const styles = StyleSheet.create({
     flyingCoin: {
         position: 'absolute',
     },
-});
+}));

@@ -1,9 +1,11 @@
-import { StyleSheet, Dimensions } from 'react-native';
+import { Dimensions } from 'react-native';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 import { GREEN, height } from '../gameConstants';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
-export const popupStyles = StyleSheet.create({
+export const usePopupStyles = createThemedStyles((t) => ({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -11,7 +13,7 @@ export const popupStyles = StyleSheet.create({
         alignItems: 'center',
     },
     popup: {
-        backgroundColor: '#fff',
+        backgroundColor: t('#fff', DARK_COLORS.surface),
         borderRadius: 15,
         width: SCREEN_WIDTH * 0.85,
         height: height * 0.6,
@@ -29,14 +31,14 @@ export const popupStyles = StyleSheet.create({
         width: 30,
     },
     headerText: {
-        color: '#000',
+        color: t('#000', DARK_COLORS.text),
         fontSize: 18,
         fontWeight: 'bold',
         flex: 1,
         textAlign: 'center',
     },
     closeButton: {
-        color: '#000',
+        color: t('#000', DARK_COLORS.text),
         size: 24,
         width: 30,
         height: 30,
@@ -49,4 +51,4 @@ export const popupStyles = StyleSheet.create({
         paddingHorizontal: 2,
         height: '100%',
     },
-});
+}));

@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
-    StyleSheet,
     Modal,
 } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
-import { PRIMARY_COLOR } from '@/constants/App';
-import { popupStyles } from './WordOfWonders/pop-ups/popupStyles';
+import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { usePopupStyles } from './WordOfWonders/pop-ups/popupStyles';
 import { height } from './WordOfWonders/gameConstants';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 /**
  * Asks before doing something, with CANCEL and YES by default.
@@ -20,6 +20,8 @@ import TouchableOpacity from '@/components/TouchableOpacity';
  * @param {string} [confirmIcon] - FontAwesome5 icon shown before confirmText
  */
 export default function ConfirmationPopup({ visible, onConfirm, onCancel, title = 'Confirm', message = 'Are you sure?', confirmText = 'YES', confirmIcon = null, alternative = null }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
     // The alternative was tapped once and waits for the second tap
     const [isAsking, setIsAsking] = useState(false);
     useEffect(() => {
@@ -98,7 +100,7 @@ export default function ConfirmationPopup({ visible, onConfirm, onCancel, title 
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     popup: {
         height: height * 0.3
     },
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     },
     message: {
         fontSize: 16,
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         textAlign: 'center',
         lineHeight: 24,
     },
@@ -121,7 +123,7 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderTopWidth: 1,
-        borderTopColor: '#e0e0e0',
+        borderTopColor: t('#e0e0e0', DARK_COLORS.border),
     },
     button: {
         flex: 1,
@@ -133,7 +135,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     cancelButton: {
-        backgroundColor: '#f0f0f0',
+        backgroundColor: t('#f0f0f0', DARK_COLORS.border),
     },
     confirmButton: {
         backgroundColor: PRIMARY_COLOR,
@@ -143,9 +145,9 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     cancelText: {
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
     },
     confirmText: {
         color: '#fff',
     },
-});
+}));

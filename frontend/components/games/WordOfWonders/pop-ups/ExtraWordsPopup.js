@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
     View,
     Text,
-    StyleSheet,
     Modal,
     Animated,
     Easing,
@@ -10,11 +9,13 @@ import {
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GestureHandlerRootView, FlatList } from 'react-native-gesture-handler';
 import { GREEN, height as screenHeight } from '../gameConstants';
-import { popupStyles } from './popupStyles';
+import { usePopupStyles } from './popupStyles';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { collectSound } from '@/components/games/gameSounds';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const COIN_COUNT = 6;
 
@@ -42,6 +43,8 @@ export default function ExtraWordsPopup({
     coinTarget,
     onCollect,
 }) {
+    const popupStyles = usePopupStyles();
+    const styles = useStyles();
     const vibrate = useVibration();
     // Loaded before it's needed, so it plays the moment Collect is pressed
     useEffect(() => {
@@ -305,15 +308,15 @@ export default function ExtraWordsPopup({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     scoreText: {
         fontSize: 16,
         fontWeight: '600',
-        color: GREEN,
+        color: t(GREEN, '#4fc3cc'),
         padding: 5,
     },
     emptyText: {
-        color: '#888',
+        color: t('#888', DARK_COLORS.textSecondary),
         textAlign: 'center',
         paddingVertical: 10,
     },
@@ -331,13 +334,13 @@ const styles = StyleSheet.create({
     progressLabel: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#555',
+        color: t('#555', DARK_COLORS.textSecondary),
     },
     rewardChip: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        backgroundColor: '#FFF8E1',
+        backgroundColor: t('#FFF8E1', '#332b10'),
         paddingVertical: 3,
         paddingHorizontal: 10,
         borderRadius: 12,
@@ -352,7 +355,7 @@ const styles = StyleSheet.create({
     progressTrack: {
         height: 10,
         borderRadius: 5,
-        backgroundColor: '#e6e6e6',
+        backgroundColor: t('#e6e6e6', DARK_COLORS.border),
         overflow: 'hidden',
         marginBottom: 10,
     },
@@ -369,7 +372,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     collectButtonDisabled: {
-        backgroundColor: '#dcdcdc',
+        backgroundColor: t('#dcdcdc', DARK_COLORS.border),
     },
     collectButtonText: {
         color: '#fff',
@@ -377,7 +380,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     collectButtonTextDisabled: {
-        color: '#999',
+        color: t('#999', DARK_COLORS.textMuted),
     },
     coinsOrigin: {
         position: 'absolute',
@@ -385,4 +388,4 @@ const styles = StyleSheet.create({
     flyingCoin: {
         position: 'absolute',
     },
-});
+}));

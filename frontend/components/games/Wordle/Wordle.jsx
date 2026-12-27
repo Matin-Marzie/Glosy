@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
     View,
     Text,
-    StyleSheet,
     ScrollView,
     Alert,
     ActivityIndicator,
@@ -22,7 +21,7 @@ import GameOverModal from './pop-ups/GameOverModal';
 import ConfirmationPopup from '../ConfirmationPopup';
 import TimedMessage from './pop-ups/TimedMessage';
 import WordleInfoPopup from './pop-ups/WordleInfoPopup';
-import { PRIMARY_COLOR } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { getWordleConfig } from '@/constants/wordleConfig';
 import { normalizeWord } from '@/utils/wordNormalizer';
 import WordleCellPopup from './pop-ups/WordleCellPopup';
@@ -33,6 +32,7 @@ import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { addXp, WORDLE_XP } from '../gameXp';
 import { getReward, LAST_RESULTS } from './reward';
+import { createThemedStyles } from '@/utils/themedStyles';
 
 const COLORS = {
     correct: '#6aaa64',
@@ -44,6 +44,7 @@ const COLORS = {
 
 
 export default function Wordle({ onClose }) {
+    const styles = useStyles();
     const { userProgress, setUserProgress } = useProgress();
     const { recordGameFinished } = useStreak();
     const { dictionary, getWordsByWrittenForm } = useDictionaryContext();
@@ -263,7 +264,7 @@ export default function Wordle({ onClose }) {
                         style={styles.backButton}
                         game="wordle"
                     >
-                        <FontAwesome5 name="chevron-left" size={22} color="#333" />
+                        <FontAwesome5 name="chevron-left" size={22} color={styles.headerTitle.color} />
                     </TouchableOpacity>
 
                     <View pointerEvents="none" style={styles.headerTitleWrap}>
@@ -385,14 +386,14 @@ export default function Wordle({ onClose }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
     layout: {
         backgroundColor: PRIMARY_COLOR,
         flex: 1,
     },
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: t('#fff', DARK_COLORS.background),
     },
     header: {
         position: 'relative',
@@ -401,7 +402,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 10,
         borderBottomWidth: 1,
-        borderBottomColor: '#e0e0e0',
+        borderBottomColor: t('#e0e0e0', DARK_COLORS.border),
         backgroundColor: PRIMARY_COLOR,
     },
     headerTitleWrap: {
@@ -422,7 +423,7 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
         textAlign: 'center',
     },
     coinsContainer: {
@@ -437,7 +438,7 @@ const styles = StyleSheet.create({
     coinsText: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#333',
+        color: t('#333', DARK_COLORS.text),
     },
     content: {
         paddingHorizontal: 20,
@@ -450,7 +451,7 @@ const styles = StyleSheet.create({
     },
     statsText: {
         fontSize: 16,
-        color: '#666',
+        color: t('#666', DARK_COLORS.textSecondary),
         fontWeight: '600',
     },
     infoButtonContainer: {
@@ -458,4 +459,4 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         alignItems: 'flex-end'
     }
-});
+}));

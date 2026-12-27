@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Text, Animated } from 'react-native';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { useColorScheme } from '@/components/useColorScheme';
+import { DARK_COLORS } from '@/constants/App';
 
 const COLORS = {
   correct: '#6aaa64',
@@ -22,6 +24,7 @@ export default function WordleGrid({
   invalidTrigger = 0,
   onInvalidAnimationEnd,
 }) {
+  const isDark = useColorScheme() === 'dark';
   const flashOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -47,10 +50,15 @@ export default function WordleGrid({
     colorLetter = displayText
   ) => {
     const isEmpty = !displayText;
-    const backgroundColor = isEmpty || isCurrentGuess
-      ? (isCurrentGuess && displayText ? COLORS.absent : '#fff')
-      : getLetterColor(colorLetter, colIndex, guessKey);
-    const borderColor = isEmpty ? COLORS.border : backgroundColor;
+    let backgroundColor;
+    if (isEmpty) backgroundColor = isDark ? DARK_COLORS.background : '#fff';
+    else if (isCurrentGuess) backgroundColor = isDark ? '#565758' : COLORS.absent;
+    else {
+      backgroundColor = getLetterColor(colorLetter, colIndex, guessKey);
+      if (isDark && backgroundColor === COLORS.absent) backgroundColor = '#3a3a3c';
+    }
+    const emptyBorder = isDark ? '#3a3a3c' : COLORS.border;
+    const borderColor = isEmpty ? emptyBorder : backgroundColor;
 
     return (
       <TouchableOpacity

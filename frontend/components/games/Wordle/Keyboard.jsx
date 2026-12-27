@@ -1,8 +1,17 @@
 import React, { useMemo } from 'react';
-import { View, TouchableOpacity, StyleSheet, Text, Dimensions } from 'react-native';
+import { View, TouchableOpacity, Text, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { getWordleConfig } from '@/constants/wordleConfig';
 import { useVibration } from '@/hooks/useVibration';
+import { useColorScheme } from '@/components/useColorScheme';
+import { DARK_COLORS } from '@/constants/App';
+import { createThemedStyles } from '@/utils/themedStyles';
+
+// Shown instead in dark mode: a letter ruled out must be darker than an unused one
+const DARK_KEYS = {
+  '#d3d6da': '#818384', // empty
+  '#787c7e': '#3a3a3c', // absent
+};
 
 const COLORS = {
   correct: '#6aaa64',
@@ -19,6 +28,9 @@ export default function Keyboard({
   disabled,
   langCode = 'en',
 }) {
+  const styles = useStyles();
+  const isDark = useColorScheme() === 'dark';
+  const shown = (color) => (isDark && DARK_KEYS[color]) || color;
   const vibrate = useVibration();
   const { keyboardRows, isRTL } = useMemo(() => getWordleConfig(langCode), [langCode]);
 
@@ -60,7 +72,7 @@ export default function Keyboard({
   };
 
   const renderKey = (letter) => {
-    const backgroundColor = getKeyColor(letter);
+    const backgroundColor = shown(getKeyColor(letter));
     return (
       <TouchableOpacity
         key={letter}
@@ -91,12 +103,12 @@ export default function Keyboard({
           onPress={() => pressKey('BACKSPACE')}
           onLongPress={() => pressKey('CLEAR')}
           disabled={disabled}
-          style={[styles.specialKey, { backgroundColor: COLORS.empty }]}
+          style={[styles.specialKey, { backgroundColor: shown(COLORS.empty) }]}
         >
           <Ionicons
             name="backspace-outline"
             size={32}
-            color="#333"
+            color={isDark ? '#fff' : '#333'}
             style={isRTL && { transform: [{ scaleX: -1 }] }}
           />
         </TouchableOpacity>
@@ -112,13 +124,13 @@ export default function Keyboard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((t) => ({
   keyboard: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: t('#f5f5f5', DARK_COLORS.surface),
     paddingVertical: 6,
     paddingHorizontal: 4,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: t('#e0e0e0', DARK_COLORS.border),
   },
   row: {
     flexDirection: 'row',
@@ -159,4 +171,4 @@ const styles = StyleSheet.create({
   keyTextCompact: {
     fontSize: 28, 
   },
-});
+}));
