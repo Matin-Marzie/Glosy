@@ -18,6 +18,12 @@ volume.
 Made for this app: a rising C major arpeggio generated with code, with no
 samples from anywhere else. The chord lands at 0.55 s, when the bar is full.
 
+## batch-reward.mp3
+
+Made for this app: generated with code, with no samples from anywhere else.
+Three rising bubble pops (C, D, E) at 0, 1.0 and 2.0 s, when the coins, the XP and
+the button appear; see the times in components/review/BatchReward.tsx.
+
 ## coins-collect.mp3
 
 Made for this app, like batch-reward.mp3: only its first bubble pop (C).

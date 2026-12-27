@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 import StreakModal from '@/components/streak/StreakModal';
-import BatchReward from '@/components/review/BatchReward';
+import BatchReward, { batchRewardSound } from '@/components/review/BatchReward';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { REVIEW_RATING_OPTIONS } from '@/components/SR/ReviewFeedbackRow';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -98,9 +99,16 @@ export default function CardReviewScreen() {
   // Taken once per batch, so rating a word doesn't reshuffle its cards
   const [batch, setBatch] = useState<Batch | null>(null);
   const [revealed, setRevealed] = useState(false);
+  // Whether the finished batch's reward has played, to show the button after it
+  const [isRewardDone, setIsRewardDone] = useState(false);
   const { recordWordReviewed } = useStreak();
   // Set while the streak celebration shows
   const [streakExtension, setStreakExtension] = useState<StreakExtension | null>(null);
+
+  // Loaded while the cards are reviewed, so it plays on time
+  useEffect(() => {
+    batchRewardSound.load();
+  }, []);
 
   const findDue = () => getDueWords(userVocabulary).map((w) => w.wordId).filter((id) => wordsById.has(id));
 
@@ -186,19 +194,34 @@ export default function CardReviewScreen() {
     content = (
       <>
         <View style={styles.centered}>
+          <Image source={require('@/assets/images/cat-smile-no-bg.png')} style={styles.cat} resizeMode="contain" />
           <Text style={[styles.doneTitle, textColor]}>{dueLeft > 0 ? 'Nice work!' : 'All done!'}</Text>
           <Text style={[styles.message, secondaryColor]}>
             {dueLeft > 0 ? `${dueLeft} due ${dueLeft === 1 ? 'word' : 'words'} left` : 'No more words are due right now.'}
           </Text>
         </View>
-        <BatchReward amount={batch.size * FLASHCARD_CARD_REWARD} />
-        <TouchableOpacity
-          style={styles.primaryButton}
-          onPress={() => (dueLeft > 0 ? setBatch(startBatch(findDue())) : router.back())}
-          accessibilityRole="button"
-        >
-          <Text style={styles.primaryButtonText}>{dueLeft > 0 ? 'Continue' : 'Done'}</Text>
-        </TouchableOpacity>
+        <BatchReward amount={batch.size * FLASHCARD_CARD_REWARD} onDone={() => setIsRewardDone(true)} />
+        {/* Its space is kept, so nothing moves when the button appears */}
+        <View style={styles.buttonSpace}>
+          {isRewardDone && (
+            <Animated.View entering={FadeIn.duration(250)}>
+              <TouchableOpacity
+                style={styles.primaryButton}
+                onPress={() => {
+                  if (dueLeft === 0) {
+                    router.back();
+                    return;
+                  }
+                  setIsRewardDone(false);
+                  setBatch(startBatch(findDue()));
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.primaryButtonText}>{dueLeft > 0 ? 'Continue' : 'Done'}</Text>
+              </TouchableOpacity>
+            </Animated.View>
+          )}
+        </View>
       </>
     );
   } else {
@@ -331,6 +354,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
   },
+  buttonSpace: {
+    height: BUTTON_HEIGHT,
+  },
   primaryButton: {
     height: BUTTON_HEIGHT,
     borderRadius: 12,
@@ -342,6 +368,10 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '700',
+  },
+  cat: {
+    width: 140,
+    height: 140,
   },
   doneTitle: {
     marginTop: 16,

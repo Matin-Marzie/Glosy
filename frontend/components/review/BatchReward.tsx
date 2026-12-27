@@ -13,34 +13,46 @@ import CoinReward, { COIN_REWARD_MS, useCountUp } from '@/components/level/CoinR
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { useVibration } from '@/hooks/useVibration';
+import { createCelebrationSound, QUIET_VOLUME } from '@/utils/celebrationSound';
 
 // Lets the last card leave before the coins start; the XP follows them
 const T_COINS = 300;
 const T_XP = T_COINS + COIN_REWARD_MS;
+// The XP has counted up. Not after its pop too: the three notes are evenly spaced
+const T_DONE = T_XP + COIN_REWARD_MS;
 // Between the light taps while a number counts up
 const TICK_MS = 120;
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
+// batch-reward.mp3 is three rising bubble pops, timed from T_COINS on: one when the
+// coins appear, one for the XP (T_XP) and one for the button shown at T_DONE
+export const batchRewardSound = createCelebrationSound(require('@/assets/sounds/batch-reward.mp3'), QUIET_VOLUME);
+
 /**
  * What a finished batch of flashcards paid: the coins count up, then the XP,
- * each with light vibrations that end in a stronger one. Plays once, when
- * mounted, and only shows the reward; whoever uses it adds it.
+ * each with a note and light vibrations that end in a stronger one. Plays
+ * once, when mounted, and only shows the reward; whoever uses it adds it.
+ * `onDone` is called when both have counted up.
  */
-export default function BatchReward({ amount }: { amount: number }) {
+export default function BatchReward({ amount, onDone }: { amount: number; onDone: () => void }) {
   const isDark = useColorScheme() === 'dark';
   const reducedMotion = useReducedMotion();
   const vibrate = useVibration();
 
   useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
+    const timers = [setTimeout(() => batchRewardSound.play(), T_COINS)];
     for (const start of [T_COINS, T_XP]) {
       for (let t = 0; !reducedMotion && t < COIN_REWARD_MS - TICK_MS; t += TICK_MS) {
         timers.push(setTimeout(() => vibrate(10, { type: 'animation' }), start + t));
       }
       timers.push(setTimeout(() => vibrate(50, { type: 'animation' }), start + COIN_REWARD_MS));
     }
-    return () => timers.forEach(clearTimeout);
+    timers.push(setTimeout(onDone, T_DONE));
+    return () => {
+      timers.forEach(clearTimeout);
+      batchRewardSound.stop();
+    };
     // Runs once: it's mounted fresh for each batch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
