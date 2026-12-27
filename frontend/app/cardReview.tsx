@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Image } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
+import { useIsFocused } from 'expo-router/react-navigation';
 import { FontAwesome } from '@expo/vector-icons';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 import StreakModal from '@/components/streak/StreakModal';
@@ -18,7 +19,6 @@ import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { useStreak } from '@/context/StreakContext';
 import type { LevelLanguage } from '@/utils/levelProgress';
-import type { StreakExtension } from '@/utils/streak';
 import { getDueWords, scheduleReview, type FsrsVocabEntry } from '@/utils/fsrs';
 
 type DictionaryWord = {
@@ -101,9 +101,34 @@ export default function CardReviewScreen() {
   const [revealed, setRevealed] = useState(false);
   // Whether the finished batch's reward has played, to show the button after it
   const [isRewardDone, setIsRewardDone] = useState(false);
-  const { recordWordReviewed } = useStreak();
-  // Set while the streak celebration shows
-  const [streakExtension, setStreakExtension] = useState<StreakExtension | null>(null);
+  // reviewStreak is set while the streak celebration shows. If this screen is
+  // closed first, ReviewStreakCelebration shows it over the tabs.
+  const { recordWordReviewed, reviewStreak, setReviewStreak } = useStreak();
+  const isFocused = useIsFocused();
+  const navigation = useNavigation();
+  const [isClosing, setIsClosing] = useState(false);
+  const [isStreakShown, setIsStreakShown] = useState(false);
+
+  // The screen stays focused until its closing animation ends; this says it
+  // when the animation starts
+  useEffect(() => (
+    navigation.addListener('transitionStart' as never, ((event: { data: { closing: boolean } }) => {
+      setIsClosing(event.data.closing);
+    }) as never)
+  ), [navigation]);
+
+  // Waits a moment, to know whether the screen is being closed. Without that
+  // the celebration, and its sound, would start here and again over the tabs.
+  const canShowStreak = !!reviewStreak && isFocused && !isClosing;
+  useEffect(() => {
+    if (!canShowStreak) {
+      setIsStreakShown(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsStreakShown(true), STREAK_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [canShowStreak]);
+  const showStreak = canShowStreak && isStreakShown;
 
   // Loaded while the cards are reviewed, so it plays on time
   useEffect(() => {
@@ -141,7 +166,7 @@ export default function CardReviewScreen() {
     if (!batch || !wordId) return;
     reviewWord(wordId, rating);
     const extension = recordWordReviewed(wordId);
-    if (extension) setStreakExtension(extension);
+    if (extension) setReviewStreak(extension);
     const cards = batch.cards.slice(1);
     setBatch({ ...batch, cards });
     setSaved({ language, done: cards.length > 0 ? batch.size - cards.length : 0 });
@@ -187,7 +212,7 @@ export default function CardReviewScreen() {
         </TouchableOpacity>
       </>
     );
-  } else if (!word && streakExtension) {
+  } else if (!word && reviewStreak) {
     // The reward plays once the streak celebration on top is closed
     content = null;
   } else if (!word) {
@@ -273,14 +298,16 @@ export default function CardReviewScreen() {
   return (
     <SafeAreaView edges={['bottom']} style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
       {content}
-      <StreakModal visible={!!streakExtension} onClose={() => setStreakExtension(null)}>
-        <StreakThenLevelUp extension={streakExtension} onContinue={() => setStreakExtension(null)} />
+      <StreakModal visible={showStreak} onClose={() => setReviewStreak(null)}>
+        <StreakThenLevelUp extension={showStreak ? reviewStreak : null} onContinue={() => setReviewStreak(null)} />
       </StreakModal>
     </SafeAreaView>
   );
 }
 
 const BUTTON_HEIGHT = 56;
+// Between the rating that extends the streak and its celebration
+const STREAK_DELAY_MS = 400;
 
 const styles = StyleSheet.create({
   container: {

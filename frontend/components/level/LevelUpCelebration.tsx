@@ -24,6 +24,7 @@ import { PROFICIENCY_LEVELS } from '@/constants/Vocabulary';
 import { DEFAULT_USER_PROFILE } from '@/constants/defaults';
 import { useProfile } from '@/context/ProfileContext';
 import { useProgress } from '@/context/ProgressContext';
+import { useStreak } from '@/context/StreakContext';
 import { useVibration } from '@/hooks/useVibration';
 import { createCelebrationSound } from '@/utils/celebrationSound';
 import { getPendingLevelUp, type LevelLanguage } from '@/utils/levelProgress';
@@ -108,7 +109,9 @@ export default function LevelUpCelebration() {
   const { lostStreak, offline } = useStreakLostMessage();
   // Not while a game is open on top of the tabs: it shows its own
   const isFocused = useIsFocused();
-  const canShow = isFocused && !lostStreak && !offline;
+  // Nor before the card review's streak celebration
+  const { reviewStreak } = useStreak();
+  const canShow = isFocused && !lostStreak && !offline && !reviewStreak;
 
   const language = userProgress?.languages?.find((l) => l.is_current_language);
   const pending = getPendingLevelUp(language);

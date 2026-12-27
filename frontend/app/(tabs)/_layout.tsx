@@ -9,6 +9,7 @@ import { PRIMARY_COLOR } from '@/constants/App';
 import TabBarIcon from '@/components/TabBarIcon';
 import ProgressHeaderTitle from '@/components/ProgressHeaderTitle';
 import StreakLostModal from '@/components/streak/StreakLostModal';
+import ReviewStreakCelebration from '@/components/streak/ReviewStreakCelebration';
 import LevelUpCelebration from '@/components/level/LevelUpCelebration';
 
 export default function TabLayout() {
@@ -19,6 +20,8 @@ export default function TabLayout() {
     {/* "Your streak ended", once per lost streak, when the app opens. Here
         and not in ProgressHeaderTitle, which two tabs show at the same time. */}
     <StreakLostModal />
+    {/* The streak celebration, if the card review was closed before showing it */}
+    <ReviewStreakCelebration />
     {/* "Level Up", over the language sheet, or if closing the app interrupted it */}
     <LevelUpCelebration />
     <Tabs

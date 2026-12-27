@@ -31,6 +31,10 @@ type StreakContextType = {
   // by itself). The STREAK_REVIEW_WORDS-th different word of the day, in any
   // language, counts like a finished game and returns the same.
   recordWordReviewed: (wordId: number | string) => StreakExtension | null;
+  // The card review's streak celebration until it's closed. Here and not in
+  // that screen, so closing the screen first doesn't lose it.
+  reviewStreak: StreakExtension | null;
+  setReviewStreak: (extension: StreakExtension | null) => void;
   // How many different words that is so far today, up to STREAK_REVIEW_WORDS
   wordsReviewedToday: number;
   gameSessions: GameSessionChanges;
@@ -140,6 +144,8 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setGameSessions((prev: GameSessionChanges) => ({ ...prev, inserts: { ...prev.inserts, [id]: session } }));
     return extension;
   }, [setGameSessions]);
+
+  const [reviewStreak, setReviewStreak] = useState<StreakExtension | null>(null);
 
   // Read and updated right away, so two quick ratings both count
   const reviewedRef = useRef<ReviewedWords | null>(null);
@@ -256,6 +262,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     setCutSeen(null);
     setActivityYear(null);
     setReviewedToday(null);
+    setReviewStreak(null);
   }, [setReviewedToday, setGameSessions, setServerStreak, setStreakFetchedOn, setLostSeen, setCutSeen, setActivityYear]);
 
   const discardUnsyncedGames = useCallback(() => {
@@ -353,6 +360,8 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     saveActivityYear: setActivityYear as (activity: ActivityYear) => void,
     recordGameFinished,
     recordWordReviewed,
+    reviewStreak,
+    setReviewStreak,
     wordsReviewedToday,
     gameSessions: gameSessions as GameSessionChanges,
     isGameSessionsLoaded,
@@ -361,7 +370,7 @@ export const StreakProvider = ({ children }: { children: React.ReactNode }) => {
     refreshStreak,
     clearStreak,
     discardUnsyncedGames,
-  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, activityYear, isActivityYearLoaded, setActivityYear, recordGameFinished, recordWordReviewed, wordsReviewedToday, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
+  }), [streak, firstGameDay, lost, dismissLostStreak, cut, unseenCut, dismissCutStreak, offlineDeadline, activityYear, isActivityYearLoaded, setActivityYear, recordGameFinished, recordWordReviewed, reviewStreak, wordsReviewedToday, gameSessions, isGameSessionsLoaded, isStreakLoaded, onGameSessionsSynced, refreshStreak, clearStreak, discardUnsyncedGames]);
 
   return <StreakContext.Provider value={value}>{children}</StreakContext.Provider>;
 };
