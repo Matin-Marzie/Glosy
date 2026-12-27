@@ -31,6 +31,7 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { useStreak } from '@/context/StreakContext';
 import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import { usePersistedState } from '@/hooks/usePersistedState';
+import { addXp, WORDLE_XP } from '../gameXp';
 import { getReward, LAST_RESULTS } from './reward';
 
 const COLORS = {
@@ -173,9 +174,7 @@ export default function Wordle({ onClose }) {
 
     const handleCollect = useCallback((reward = 1) => {
         const add = Number(reward) || 0;
-        if (add > 0) {
-            setUserProgress(prev => ({ ...prev, coins: (prev.coins || 0) + add }));
-        }
+        setUserProgress(prev => addXp({ ...prev, coins: (prev.coins || 0) + add }, WORDLE_XP));
         initializeGame();
     }, [setUserProgress, initializeGame]);
 

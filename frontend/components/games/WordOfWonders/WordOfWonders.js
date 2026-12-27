@@ -19,6 +19,7 @@ import Grid from './Grid';
 import LettersCycle from './LettersCycle';
 import SettingsPopup from './pop-ups/SettingsPopup';
 import ExtraWordsPopup from './pop-ups/ExtraWordsPopup';
+import { addXp, WORD_OF_WONDERS_XP } from '../gameXp';
 import FinishScreen from './pop-ups/FinishScreen';
 import TutorialOverlay from './pop-ups/TutorialOverlay';
 import ConfirmationPopup from '../ConfirmationPopup';
@@ -612,8 +613,9 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         coinsRef.current = newCoins;
         setCoins(newCoins);
         saveCoins();
+        setUserProgress((prev) => addXp(prev, WORD_OF_WONDERS_XP));
         onPlayAgain?.();
-    }, [finalReward, onPlayAgain, saveCoins]);
+    }, [finalReward, onPlayAgain, saveCoins, setUserProgress]);
 
     // Gives up this level for another one. Nothing is won or counted for the
     // streak, and its due word stays due.

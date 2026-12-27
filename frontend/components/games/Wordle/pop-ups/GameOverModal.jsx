@@ -15,6 +15,8 @@ import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { collectSound, loseSound, winSound } from '@/components/games/gameSounds';
+import XpBadge from '../../XpBadge';
+import { WORDLE_XP } from '../../gameXp';
 import { LAST_RESULTS } from '../reward';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
@@ -234,13 +236,16 @@ export default function GameOverModal({
 
                     <View style={styles.divider} />
 
-                    {/* Reward + Collect row */}
-                    <View style={styles.rewardRow}>
-                        <View ref={badgeRef} onLayout={onBadgeLayout}>
-                            <Animated.View style={[styles.rewardBadge, { transform: [{ scale: badgeScale }], opacity: badgeOpacity }]}>
-                                <FontAwesome5 name="coins" size={22} color="#FFD700" />
-                                <Text style={styles.rewardText}>+{reward}</Text>
-                            </Animated.View>
+                    {/* Coins and XP, with Collect below */}
+                    <View style={styles.reward}>
+                        <View style={styles.rewards}>
+                            <View ref={badgeRef} onLayout={onBadgeLayout}>
+                                <Animated.View style={[styles.rewardBadge, { transform: [{ scale: badgeScale }], opacity: badgeOpacity }]}>
+                                    <FontAwesome5 name="coins" size={22} color="#FFD700" />
+                                    <Text style={styles.rewardText}>+{reward}</Text>
+                                </Animated.View>
+                            </View>
+                            <XpBadge xp={WORDLE_XP} scale={badgeScale} opacity={badgeOpacity} />
                         </View>
 
                         <TouchableOpacity
@@ -397,13 +402,15 @@ const styles = StyleSheet.create({
         backgroundColor: '#e0e0e0',
         marginBottom: 4,
     },
-    rewardRow: {
+    reward: {
         width: '100%',
+        gap: 14,
+        paddingTop: 12,
+    },
+    rewards: {
         flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 4,
-        paddingVertical: 12,
+        justifyContent: 'center',
+        gap: 12,
     },
     rewardBadge: {
         flexDirection: 'row',
@@ -424,8 +431,8 @@ const styles = StyleSheet.create({
     playAgainButton: {
         backgroundColor: PRIMARY_COLOR,
         borderRadius: 8,
-        paddingVertical: 10,
-        paddingHorizontal: 28,
+        paddingVertical: 12,
+        alignItems: 'center',
     },
     buttonText: {
         fontSize: 16,

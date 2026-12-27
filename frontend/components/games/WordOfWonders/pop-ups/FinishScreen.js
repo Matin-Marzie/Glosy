@@ -8,6 +8,8 @@ import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { collectSound, winSound } from '@/components/games/gameSounds';
+import XpBadge from '@/components/games/XpBadge';
+import { WORD_OF_WONDERS_XP } from '@/components/games/gameXp';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
@@ -279,18 +281,21 @@ export default function FinishScreen({ visible = false, reward, onCollect, coinT
                         style={styles.reviewFeedback}
                     />
 
-                    {/* Reward + Collect row */}
-                    <View style={styles.rewardRow}>
-                        <View ref={badgeRef} onLayout={onBadgeLayout}>
-                            <Animated.View
-                                style={[
-                                    styles.rewardBadge,
-                                    { transform: [{ scale: badgeScale }], opacity: badgeOpacity },
-                                ]}
-                            >
-                                <FontAwesome5 name="coins" size={22} color="#FFD700" />
-                                <Text style={styles.rewardText}>+{reward}</Text>
-                            </Animated.View>
+                    {/* Coins and XP, with Collect below */}
+                    <View style={styles.reward}>
+                        <View style={styles.rewards}>
+                            <View ref={badgeRef} onLayout={onBadgeLayout}>
+                                <Animated.View
+                                    style={[
+                                        styles.rewardBadge,
+                                        { transform: [{ scale: badgeScale }], opacity: badgeOpacity },
+                                    ]}
+                                >
+                                    <FontAwesome5 name="coins" size={22} color="#FFD700" />
+                                    <Text style={styles.rewardText}>+{reward}</Text>
+                                </Animated.View>
+                            </View>
+                            <XpBadge xp={WORD_OF_WONDERS_XP} scale={badgeScale} opacity={badgeOpacity} />
                         </View>
 
                         <TouchableOpacity
@@ -351,12 +356,15 @@ const styles = StyleSheet.create({
         marginHorizontal: 16,
         marginVertical: 10,
     },
-    rewardRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+    reward: {
+        gap: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
+    },
+    rewards: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: 12,
     },
     rewardBadge: {
         flexDirection: 'row',
@@ -377,8 +385,8 @@ const styles = StyleSheet.create({
     actionButton: {
         backgroundColor: '#1E9FFC',
         borderRadius: 8,
-        paddingVertical: 10,
-        paddingHorizontal: 28,
+        paddingVertical: 12,
+        alignItems: 'center',
     },
     actionText: {
         color: '#fff',
