@@ -1,16 +1,36 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
     StyleSheet,
     Modal,
 } from 'react-native';
+import { FontAwesome5 } from '@expo/vector-icons';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { popupStyles } from './WordOfWonders/pop-ups/popupStyles';
 import { height } from './WordOfWonders/gameConstants';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
-export default function ConfirmationPopup({ visible, onConfirm, onCancel, title = 'Confirm', message = 'Are you sure?' }) {
+/**
+ * Asks before doing something, with CANCEL and YES by default.
+ *
+ * @param {{ label: string, confirmLabel?: string, onPress: () => void }} [alternative]
+ *   Another action, shown instead of CANCEL; an X in the header then closes the
+ *   popup. With a confirmLabel it takes two taps: the first shows that label.
+ * @param {string} [confirmIcon] - FontAwesome5 icon shown before confirmText
+ */
+export default function ConfirmationPopup({ visible, onConfirm, onCancel, title = 'Confirm', message = 'Are you sure?', confirmText = 'YES', confirmIcon = null, alternative = null }) {
+    // The alternative was tapped once and waits for the second tap
+    const [isAsking, setIsAsking] = useState(false);
+    useEffect(() => {
+        if (!visible) setIsAsking(false);
+    }, [visible]);
+
+    const handleAlternative = () => {
+        if (alternative.confirmLabel && !isAsking) setIsAsking(true);
+        else alternative.onPress();
+    };
+
     return (
         <Modal
             visible={visible}
@@ -33,7 +53,19 @@ export default function ConfirmationPopup({ visible, onConfirm, onCancel, title 
                         <View style={popupStyles.popupHeader}>
                             <View style={popupStyles.placeholder} />
                             <Text style={popupStyles.headerText}>{title}</Text>
-                            <View style={popupStyles.placeholder} />
+                            {alternative ? (
+                                <TouchableOpacity
+                                    style={popupStyles.closeButton}
+                                    onPress={onCancel}
+                                    hitSlop={8}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Close"
+                                >
+                                    <FontAwesome5 name="times" size={popupStyles.closeButton.size} style={popupStyles.closeButton} />
+                                </TouchableOpacity>
+                            ) : (
+                                <View style={popupStyles.placeholder} />
+                            )}
                         </View>
 
                         {/* Content */}
@@ -45,15 +77,18 @@ export default function ConfirmationPopup({ visible, onConfirm, onCancel, title 
                         <View style={styles.buttonRow}>
                             <TouchableOpacity
                                 style={[styles.button, styles.cancelButton]}
-                                onPress={onCancel}
+                                onPress={alternative ? handleAlternative : onCancel}
                             >
-                                <Text style={[styles.buttonText, styles.cancelText]}>CANCEL</Text>
+                                <Text style={[styles.buttonText, styles.cancelText]}>
+                                    {alternative ? (isAsking ? alternative.confirmLabel : alternative.label) : 'CANCEL'}
+                                </Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={[styles.button, styles.confirmButton]}
                                 onPress={onConfirm}
                             >
-                                <Text style={[styles.buttonText, styles.confirmText]}>YES</Text>
+                                {confirmIcon && <FontAwesome5 name={confirmIcon} size={14} color="#fff" />}
+                                <Text style={[styles.buttonText, styles.confirmText]}>{confirmText}</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -90,6 +125,8 @@ const styles = StyleSheet.create({
     },
     button: {
         flex: 1,
+        flexDirection: 'row',
+        gap: 8,
         paddingVertical: 12,
         borderRadius: 8,
         alignItems: 'center',

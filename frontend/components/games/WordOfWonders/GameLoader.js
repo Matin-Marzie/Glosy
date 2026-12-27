@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, Image, Animated, Easing, BackHandler } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -6,9 +6,12 @@ import { useDictionaryContext } from '@/context/DictionaryContext';
 import { useProgress } from '@/context/ProgressContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { getDueWords } from '@/utils/fsrs';
+import { usePersistedState } from '@/hooks/usePersistedState';
+import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import GenerateWordOfWonderLevel from './LevelGenerator';
 import WordOfWonders from './WordOfWonders';
 import { isBoardWord } from './languageUtils';
+import { restoreLevel } from './savedGame';
 import ConfirmationPopup from '../ConfirmationPopup';
 import { BACKGROUND_IMAGE_URI, width, MAX_WIDTH, height } from './gameConstants';
 
@@ -24,6 +27,23 @@ export default function GameLoader() {
 
     const currentLang = userProgress?.languages?.find(l => l.is_current_language);
     const learningLangCode = currentLang?.learning_language?.code || 'en';
+
+    // The unfinished level of each language, so leaving the game or closing
+    // the app doesn't lose it. The id keeps accounts apart; the code is there
+    // because a guest's languages have no id.
+    const language = `${currentLang?.id}:${learningLangCode}`;
+    const { value: savedGames, setValue: setSavedGames, isLoaded: isSavedLoaded } = usePersistedState(
+        STORAGE_KEYS.WORD_OF_WONDERS, {}, validators.wordOfWonders
+    );
+
+    // Null once the level is finished: there's nothing left to continue
+    const saveProgress = useCallback((progress) => {
+        setSavedGames(({ [language]: _old, ...others }) => {
+            if (!progress) return others;
+            const { boxData, gridWords, letters, reviewWordId } = levelData;
+            return { ...others, [language]: { level: { boxData, gridWords, letters, reviewWordId }, progress } };
+        });
+    }, [language, levelData, setSavedGames]);
 
     useEffect(() => {
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -89,7 +109,7 @@ export default function GameLoader() {
         }, 0);
     };
 
-    // Generate the level once tracked vocabulary words first become
+    // Continue the saved level, or generate one, once tracked vocabulary words first become
     // available - NOT on every subsequent trackedWords/userVocabulary change.
     // reviewWord() (called from the finish screen's Collect handler) updates
     // userVocabulary, which would otherwise change this memo's identity and
@@ -100,10 +120,16 @@ export default function GameLoader() {
     const hasGeneratedRef = useRef(false);
     useEffect(() => {
         if (hasGeneratedRef.current) return;
-        if (trackedWords.length === 0) return;
+        if (trackedWords.length === 0 || !isSavedLoaded) return;
         hasGeneratedRef.current = true;
-        generateLevel(trackedWords);
-    }, [trackedWords]);
+        const restored = restoreLevel(savedGames[language], dueWordsRef.current.map((w) => w.wordId));
+        if (restored) {
+            setLevelData(restored);
+            setIsGenerating(false);
+        } else {
+            generateLevel(trackedWords);
+        }
+    }, [trackedWords, isSavedLoaded, savedGames, language]);
 
     // Show loading screen while generating
     const spin = spinValue.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
@@ -147,6 +173,8 @@ export default function GameLoader() {
             letters={levelData.letters}
             reviewWordId={levelData.reviewWordId}
             langCode={learningLangCode}
+            savedProgress={levelData.progress}
+            onProgress={saveProgress}
             onPlayAgain={() => generateLevel(trackedWords)}
         />
     );

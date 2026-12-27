@@ -12,7 +12,8 @@ const Grid = memo(({ boxData, gridWords, foundWords, filledBoxes, boxAnimations,
   const pressScaleAnimation = useRef(new Animated.Value(1)).current;
   
   const [wordFoundAnimations, setWordFoundAnimations] = useState({});
-  const lastFoundWordsCountRef = useRef(0);
+  // Words already found when continuing a saved level aren't celebrated again
+  const lastFoundWordsCountRef = useRef(foundWords.length);
 
   const columns = boxData[0].length;
   const rows = boxData.length;

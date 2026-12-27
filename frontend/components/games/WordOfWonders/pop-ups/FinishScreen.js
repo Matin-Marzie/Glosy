@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Modal, Animated, Easing, Dimensions, SectionLis
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { popupStyles } from './popupStyles';
-import { GREEN, GAME_WIN_REWARD } from '../gameConstants';
+import { GREEN } from '../gameConstants';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -12,7 +12,6 @@ import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 
 const COIN_COUNT = 6;
-const REWARD = GAME_WIN_REWARD;
 const { height: screenHeight } = Dimensions.get('window');
 
 // Each entry: midX (px right of origin), midY (px down from origin), p1 (fraction of DURATION spent reaching midpoint)
@@ -28,7 +27,7 @@ const PATHS = [
 
 // streakExtension: set when this level extended the streak; the streak
 // celebration then shows after the coins land, before the screen closes.
-export default function FinishScreen({ visible = false, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord, streakExtension = null }) {
+export default function FinishScreen({ visible = false, reward, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord, streakExtension = null }) {
     const vibrate = useVibration();
     const [showStreak, setShowStreak] = useState(false);
     const afterStreakRef = useRef(null);
@@ -280,7 +279,7 @@ export default function FinishScreen({ visible = false, onCollect, coinTarget, g
                                 ]}
                             >
                                 <FontAwesome5 name="coins" size={22} color="#FFD700" />
-                                <Text style={styles.rewardText}>+{REWARD}</Text>
+                                <Text style={styles.rewardText}>+{reward}</Text>
                             </Animated.View>
                         </View>
 

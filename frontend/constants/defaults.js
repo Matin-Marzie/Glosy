@@ -100,6 +100,9 @@ export const STORAGE_KEYS = {
   // Cards already rated in an unfinished flashcard batch, and the language
   // they're in ({ language, done }), so closing the review keeps the count
   FLASHCARD_BATCH: 'flashcard_batch',
+  // The unfinished Word of Wonders level of each language, to continue it
+  // ({ [language]: saved level }, see WordOfWonders/savedGame.js)
+  WORD_OF_WONDERS: 'word_of_wonders',
 };
 
 // Validators for loaded data
@@ -177,6 +180,9 @@ export const validators = {
     data && typeof data === 'object' &&
     typeof data.language === 'string' &&
     Number.isInteger(data.done) && data.done >= 0 && data.done < FLASHCARD_BATCH_SIZE,
+
+  wordOfWonders: (data) =>
+    data && typeof data === 'object' && !Array.isArray(data),
 
   streakReminderSettings: (data) =>
     data && typeof data === 'object' && typeof data.enabled === 'boolean',

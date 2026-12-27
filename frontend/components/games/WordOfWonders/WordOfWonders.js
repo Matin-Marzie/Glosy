@@ -44,7 +44,11 @@ const shuffleArray = (array) => {
     return shuffled;
 };
 
-export default function WordOfWonders({ boxData: initialBoxData, gridWords: initialGridWords, letters: initialLetters, reviewWordId = null, onPlayAgain, langCode = 'en' }) {
+// savedProgress: set when continuing a saved level. onProgress gets the progress
+// after every move, and null once the level is finished.
+// Each level mounts this anew (GameLoader shows its loading screen in between),
+// so the state below starts fresh without resetting it.
+export default function WordOfWonders({ boxData: initialBoxData, gridWords: initialGridWords, letters: initialLetters, reviewWordId = null, onPlayAgain, langCode = 'en', savedProgress, onProgress }) {
 
     const { userVocabulary, reviewWord } = useVocabularyContext();
     const { userProgress, setUserProgress } = useProgress();
@@ -98,15 +102,16 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
 
     const router = useRouter();
     const [selectedLetters, setSelectedLetters] = useState([]);
-    const [filledBoxes, setFilledBoxes] = useState([]);
-    const [foundWords, setFoundWords] = useState([]);
-    const [extraWordsScore, setExtraWordsScore] = useState(0);
+    const [filledBoxes, setFilledBoxes] = useState(savedProgress?.filledBoxes ?? []);
+    const [foundWords, setFoundWords] = useState(savedProgress?.foundWords ?? []);
+    // Counts up only when a found word's animation lands, so it isn't saved
+    const [extraWordsScore, setExtraWordsScore] = useState(() => foundWords.filter((w) => !gridWords[w]).length);
     // How many extra words have already been cashed in via the Extra Words
     // popup's Collect button - always a multiple of EXTRA_WORDS_BATCH_SIZE.
     // (extraWordsScore - extraWordsCollected) is the progress toward the
     // next collectible batch, and can exceed the batch size if the player
     // keeps finding words without opening the popup.
-    const [extraWordsCollected, setExtraWordsCollected] = useState(0);
+    const [extraWordsCollected, setExtraWordsCollected] = useState(savedProgress?.extraWordsCollected ?? 0);
     const [gameFinished, setGameFinished] = useState(false);
 
     // A finished level extends the daily streak, offline too. The first one
@@ -115,7 +120,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     useEffect(() => {
         setStreakExtension(gameFinished ? recordGameFinished('wordofwonders') : null);
     }, [gameFinished, recordGameFinished]);
-    const [shuffledLetters, setShuffledLetters] = useState(() => shuffleArray(letters));
+    const [shuffledLetters, setShuffledLetters] = useState(() => savedProgress?.shuffledLetters ?? shuffleArray(letters));
     const [animatingWord, setAnimatingWord] = useState(null);
     const [shakeWord, setShakeWord] = useState(null);
     const [coins, setCoins] = useState(userProgress.coins || 0);
@@ -140,7 +145,9 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     const boxAnimations = useMemo(() =>
         Array(rows * columns)
             .fill(0)
-            .map(() => new Animated.Value(0)),
+            .map((_, i) => new Animated.Value(filledBoxes.includes(i) ? 1 : 0)),
+        // Only the boxes filled at the start; later ones are animated
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         [rows, columns]
     );
 
@@ -174,22 +181,15 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
     const hammerScale = useRef(new Animated.Value(1)).current;
     const hammerRotation = useRef(new Animated.Value(0)).current;
 
-    // Reset game state when component mounts or boxData, gridWords, letters changes
+    // A level not started yet isn't saved, so leaving it still gives a new one.
+    // A finished one is dropped as soon as it counts as a game for the streak,
+    // so it can't count (or pay) twice.
     useEffect(() => {
-        setGameFinished(false);
-        setFoundWords([]);
-        setFilledBoxes([]);
-        setSelectedLetters([]);
-        setAnimatingWord(null);
-        setShakeWord(null);
-        setExtraWordsScore(0);
-        setExtraWordsCollected(0);
-        setShuffledLetters(shuffleArray(letters));
-
-        // Reset box animations
-        boxAnimations.forEach(anim => anim?.setValue(0));
-        letterAnimations.forEach(anim => anim?.setValue(0));
-    }, [boxData, gridWords, letters, boxAnimations, letterAnimations]);
+        if (gameFinished) onProgress?.(null);
+        else if (foundWords.length > 0 || filledBoxes.length > 0) {
+            onProgress?.({ foundWords, filledBoxes, shuffledLetters, extraWordsCollected });
+        }
+    }, [gameFinished, foundWords, filledBoxes, shuffledLetters, extraWordsCollected, onProgress]);
 
     // Check if game is complete
     useEffect(() => {
@@ -440,12 +440,11 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         setUserProgress((prev) => ({ ...prev, coins: (prev.coins || 0) + change }));
     }, [setUserProgress]);
 
-    // Sync coins to context on unmount or game finish
+    // Right away, like the progress: a hint must not be kept without its cost
+    // when the app is closed mid-game
     useEffect(() => {
-        if (gameFinished) saveCoins();
-    }, [gameFinished, saveCoins]);
-
-    useEffect(() => saveCoins, [saveCoins]);
+        saveCoins();
+    }, [coins, saveCoins]);
 
     useEffect(() => {
         filledBoxesRef.current = filledBoxes;
@@ -604,13 +603,27 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         router.back();
     }, [router]);
 
+    // Extra words not collected yet are paid with the win, in full batches like
+    // in their popup. Counted from foundWords: extraWordsScore is still behind
+    // while the last word's animation runs.
+    const extraWordsCount = foundWords.filter((w) => !gridWords[w]).length;
+    const uncollectedBatches = Math.floor((extraWordsCount - extraWordsCollected) / EXTRA_WORDS_BATCH_SIZE);
+    const finalReward = GAME_WIN_REWARD + uncollectedBatches * EXTRA_WORDS_REWARD;
+
     const handleCollect = useCallback(() => {
-        const newCoins = coinsRef.current + GAME_WIN_REWARD;
+        const newCoins = coinsRef.current + finalReward;
         coinsRef.current = newCoins;
         setCoins(newCoins);
         saveCoins();
         onPlayAgain?.();
-    }, [onPlayAgain, saveCoins]);
+    }, [finalReward, onPlayAgain, saveCoins]);
+
+    // Gives up this level for another one. Nothing is won or counted for the
+    // streak, and its due word stays due.
+    const handleNewGrid = useCallback(() => {
+        onProgress?.(null);
+        onPlayAgain?.();
+    }, [onProgress, onPlayAgain]);
 
     // The word this round's crossword was actually built around from a real
     // due tracked word (null when the level fell back to a random practice
@@ -1043,6 +1056,7 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                     {/* Finish Screen (moved to component) */}
                     <FinishScreen
                         visible={gameFinished}
+                        reward={finalReward}
                         onCollect={handleCollect}
                         coinTarget={coinTarget}
                         gridWords={gridWords}
@@ -1061,8 +1075,16 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
                     {/* Exit Confirmation Popup */}
                     <ConfirmationPopup
                         visible={confirmVisible}
-                        title="Quit Game"
-                        message="Are you sure you want to leave? Your progress will be lost."
+                        title="Game Paused"
+                        message="Your progress is saved. You can go home and continue this grid later."
+                        confirmText="HOME"
+                        confirmIcon="home"
+                        alternative={{
+                            label: 'NEW GRID',
+                            // Nothing to lose before the first move
+                            confirmLabel: foundWords.length > 0 || filledBoxes.length > 0 ? 'LOSE THIS GRID?' : undefined,
+                            onPress: handleNewGrid,
+                        }}
                         onConfirm={() => router.back()}
                         onCancel={() => setConfirmVisible(false)}
                     />
