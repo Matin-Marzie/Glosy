@@ -20,6 +20,7 @@ import Keyboard from './Keyboard';
 import WordleGrid from './WordleGrid';
 import GameOverModal from './pop-ups/GameOverModal';
 import ConfirmationPopup from '../ConfirmationPopup';
+import TimedMessage from './pop-ups/TimedMessage';
 import WordleInfoPopup from './pop-ups/WordleInfoPopup';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { getWordleConfig } from '@/constants/wordleConfig';
@@ -102,6 +103,8 @@ export default function Wordle({ onClose }) {
     const [cellPopupVisible, setCellPopupVisible] = useState(false);
     const [selectedWordItems, setSelectedWordItems] = useState([]);
     const [invalidTrigger, setInvalidTrigger] = useState(0);
+    // Counts the too-short guesses, so each one starts the message again; 0 hides it
+    const [tooShortCount, setTooShortCount] = useState(0);
     const [confirmVisible, setConfirmVisible] = useState(false);
     const coins = userProgress?.coins || 0;
     const [coinTarget, setCoinTarget] = useState(null);
@@ -200,9 +203,10 @@ export default function Wordle({ onClose }) {
             const normalizedGuess = normalizeKey(currentGuess);
 
             if ([...normalizedGuess].length !== wordLength) {
-                Alert.alert('Invalid', `Word must be ${wordLength} letters`);
+                setTooShortCount(prev => prev + 1);
                 return;
             }
+            setTooShortCount(0);
 
             const wordExists = getWordsByWrittenForm(normalizedGuess).length > 0;
 
@@ -251,7 +255,8 @@ export default function Wordle({ onClose }) {
 
     return (
         <SafeAreaView style={styles.layout} edges={['top', 'bottom']}>
-            <View style={styles.container}>
+            {/* A touch anywhere closes the message, and still does what it was for */}
+            <View style={styles.container} onTouchStart={() => setTooShortCount(0)}>
                 {/* Header */}
                 <View style={styles.header}>
                     <TouchableOpacity
@@ -308,6 +313,14 @@ export default function Wordle({ onClose }) {
                         </View>
                     )}
                 </ScrollView>
+
+                {tooShortCount > 0 && (
+                    <TimedMessage
+                        key={tooShortCount}
+                        text={`Word must be ${wordLength} letters`}
+                        onClose={() => setTooShortCount(0)}
+                    />
+                )}
 
                 {/* Info Button */}
                 <View style={styles.infoButtonContainer}>
