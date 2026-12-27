@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLargeItem, setLargeItem } from '../utils/largeStorage';
 
 /**
  * Safely parse JSON with fallback
@@ -32,7 +33,7 @@ export const usePersistedState = (key, defaultValue, validator = null) => {
   useEffect(() => {
     (async () => {
       try {
-        const storedStr = await AsyncStorage.getItem(key);
+        const storedStr = await getLargeItem(key);
         const loaded = safeJSONParse(storedStr, null);
 
         if (loaded !== null) {
@@ -47,6 +48,7 @@ export const usePersistedState = (key, defaultValue, validator = null) => {
           }
         }
       } catch (e) {
+        console.error(`[${key}] Failed to load from AsyncStorage:`, e);
       } finally {
         isInitialLoadComplete.current = true;
         setIsLoaded(true);
@@ -60,7 +62,7 @@ export const usePersistedState = (key, defaultValue, validator = null) => {
 
     (async () => {
       try {
-        await AsyncStorage.setItem(key, JSON.stringify(value));
+        await setLargeItem(key, JSON.stringify(value));
       } catch (e) {
         console.error(`[${key}] Failed to persist to AsyncStorage:`, e);
       }

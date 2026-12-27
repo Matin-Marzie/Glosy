@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { AppState } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLargeItem } from '../utils/largeStorage';
 import { syncUserData } from '../api/user';
 
 const SYNC_INTERVAL_MS = 1000 * 60 * 5; // 5 minute
@@ -152,7 +152,7 @@ export const useBackendSync = (isOnline, isAuthenticated, userProgress, isProgre
       const readChanges = await Promise.all(
         currentChangeSets.map(async (cs) => {
           try {
-            const stored = await AsyncStorage.getItem(cs.storageKey);
+            const stored = await getLargeItem(cs.storageKey);
             return stored ? JSON.parse(stored) : cs.defaultValue;
           } catch (e) {
             console.error(`[useBackendSync] Failed to read ${cs.key}:`, e.message);
