@@ -1,7 +1,6 @@
-import axios from 'axios';
 import apiClient from './client.js';
 import { setAccessToken, storeRefreshToken, getRefreshToken } from './tokens.js';
-import { API_BASE_URL } from '../config/api.config.js';
+import { refreshTokens, isRefreshTokenRejected } from './refresh.js';
 import { apiEvents, API_EVENTS } from './apiEvents.js';
 
 /**
@@ -232,47 +231,20 @@ export const registerWithGoogle = async (data) => {
  */
 export const refreshAccessToken = async () => {
   try {
-    const refreshToken = await getRefreshToken();
+    const newAccessToken = await refreshTokens();
 
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
+    if (!newAccessToken) {
+      throw new Error('Failed to refresh token');
     }
 
-    // Send refresh token in request body (not cookies)
-    const response = await axios.post(
-      `${API_BASE_URL}/refresh`,
-      { refreshToken },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-
-    // TO DO: remove data.data
-    if (response.data?.data?.accessToken) {
-      setAccessToken(response.data.data.accessToken);
-
-      // Update refresh token if backend rotates it
-      if (response.data?.data?.refreshToken) {
-        await storeRefreshToken(response.data.data.refreshToken);
-      }
-
-      return response.data.data.accessToken;
-    }
-
-    throw new Error('Failed to refresh token');
+    return newAccessToken;
   } catch (error) {
-    // Preserve error type for proper handling in initApp
-    // Network errors: error.response is undefined and error.code might be 'ERR_NETWORK'
-    // Server errors: error.response?.status >= 500
-    const isNetworkError = !error.response || error.code === 'ERR_NETWORK';
-    const isServerError = error.response?.status >= 500;
-    
-    if (isNetworkError || isServerError) {
+    // Unless the refresh token was rejected, the session may still be fine:
+    // offline, 5xx or rate limited. initApp then enters offline mode.
+    if (!isRefreshTokenRejected(error)) {
       // Emit server error event so the banner shows
       apiEvents.emit(API_EVENTS.SERVER_ERROR, {
-        isNetworkError,
+        isNetworkError: !error.response,
         status: error.response?.status,
         message: 'Server not reachable',
       });
@@ -285,8 +257,7 @@ export const refreshAccessToken = async () => {
     }
     
     // Auth error (invalid/expired/reused refresh token) - the session is
-    // definitively dead, not just temporarily unreachable.
-    apiEvents.emit(API_EVENTS.AUTH_SESSION_EXPIRED);
+    // definitively dead (refreshTokens has emitted AUTH_SESSION_EXPIRED).
     const errorMessage = error.response?.data?.message || error.message || 'Token refresh failed';
     throw new Error(errorMessage);
   }
