@@ -57,8 +57,9 @@ const startBatch = (due: string[], done = 0): Batch => {
 
 /**
  * Flashcards for every word due for review: recall it, flip, rate it. They
- * come in batches, each card rated once; finishing one pays coins and XP. A
- * word due again within minutes (e.g. forgotten) is in a later batch.
+ * come in batches, each card rated once; finishing one pays coins and XP,
+ * shown with an animation after a full batch only. A word due again within
+ * minutes (e.g. forgotten) is in a later batch.
  */
 export default function CardReviewScreen() {
   const isDark = useColorScheme() === 'dark';
@@ -189,6 +190,20 @@ export default function CardReviewScreen() {
   const textColor = isDark && { color: DARK_COLORS.text };
   const secondaryColor = isDark && { color: DARK_COLORS.textSecondary };
 
+  const dueLeftMessage = dueLeft > 0
+    ? `${dueLeft} due ${dueLeft === 1 ? 'word' : 'words'} left`
+    : 'No more words are due right now.';
+
+  // The button after a batch: the next one, or leave when nothing is due
+  const finishBatch = () => {
+    if (!batch?.size || dueLeft === 0) {
+      router.back();
+      return;
+    }
+    setIsRewardDone(false);
+    setBatch(startBatch(findDue()));
+  };
+
   let content;
   if (!batch) {
     const isLoading = !isVocabularyLoaded || dictionaryLoading || wordsById.size > 0;
@@ -199,16 +214,23 @@ export default function CardReviewScreen() {
           : <Text style={[styles.message, secondaryColor]}>Your words couldn't be loaded. Check your connection and try again.</Text>}
       </View>
     );
-  } else if (!word && batch.size === 0) {
+  } else if (!word && batch.size < FLASHCARD_BATCH_SIZE) {
+    // Nothing was due, or fewer cards than a full batch: no reward animation
+    let title = 'Nothing to review';
+    let message = 'None of your words are due right now.';
+    if (batch.size > 0) {
+      title = dueLeft > 0 ? 'Nice work!' : 'All done!';
+      message = dueLeftMessage;
+    }
     content = (
       <>
         <View style={styles.centered}>
           <FontAwesome name="check-circle" size={64} color={PRIMARY_COLOR} />
-          <Text style={[styles.doneTitle, textColor]}>Nothing to review</Text>
-          <Text style={[styles.message, secondaryColor]}>None of your words are due right now.</Text>
+          <Text style={[styles.doneTitle, textColor]}>{title}</Text>
+          <Text style={[styles.message, secondaryColor]}>{message}</Text>
         </View>
-        <TouchableOpacity style={styles.primaryButton} onPress={() => router.back()} accessibilityRole="button">
-          <Text style={styles.primaryButtonText}>Done</Text>
+        <TouchableOpacity style={styles.primaryButton} onPress={finishBatch} accessibilityRole="button">
+          <Text style={styles.primaryButtonText}>{batch.size > 0 && dueLeft > 0 ? 'Continue' : 'Done'}</Text>
         </TouchableOpacity>
       </>
     );
@@ -222,7 +244,7 @@ export default function CardReviewScreen() {
           <Image source={require('@/assets/images/cat-smile-no-bg.png')} style={styles.cat} resizeMode="contain" />
           <Text style={[styles.doneTitle, textColor]}>{dueLeft > 0 ? 'Nice work!' : 'All done!'}</Text>
           <Text style={[styles.message, secondaryColor]}>
-            {dueLeft > 0 ? `${dueLeft} due ${dueLeft === 1 ? 'word' : 'words'} left` : 'No more words are due right now.'}
+            {dueLeftMessage}
           </Text>
         </View>
         <BatchReward amount={batch.size * FLASHCARD_CARD_REWARD} onDone={() => setIsRewardDone(true)} />
@@ -232,14 +254,7 @@ export default function CardReviewScreen() {
             <Animated.View entering={FadeIn.duration(250)}>
               <TouchableOpacity
                 style={styles.primaryButton}
-                onPress={() => {
-                  if (dueLeft === 0) {
-                    router.back();
-                    return;
-                  }
-                  setIsRewardDone(false);
-                  setBatch(startBatch(findDue()));
-                }}
+                onPress={finishBatch}
                 accessibilityRole="button"
               >
                 <Text style={styles.primaryButtonText}>{dueLeft > 0 ? 'Continue' : 'Done'}</Text>
