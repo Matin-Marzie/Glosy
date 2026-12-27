@@ -12,6 +12,7 @@ import { GestureHandlerRootView, FlatList } from 'react-native-gesture-handler';
 import { GREEN, height as screenHeight } from '../gameConstants';
 import { popupStyles } from './popupStyles';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
+import { collectSound } from '@/components/games/gameSounds';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
@@ -42,6 +43,10 @@ export default function ExtraWordsPopup({
     onCollect,
 }) {
     const vibrate = useVibration();
+    // Loaded before it's needed, so it plays the moment Collect is pressed
+    useEffect(() => {
+        collectSound.load();
+    }, []);
     const [collecting, setCollecting] = useState(false);
 
     const chipRef = useRef(null);
@@ -111,6 +116,7 @@ export default function ExtraWordsPopup({
     const handleCollectPress = () => {
         if (!canCollect) return;
         setCollecting(true);
+        collectSound.play();
         collectDone.current = false;
 
         // Unlike FinishScreen (which resets these in a useEffect keyed off

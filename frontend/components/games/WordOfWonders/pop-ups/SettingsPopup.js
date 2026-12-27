@@ -10,12 +10,14 @@ import {
 import { FontAwesome5 } from '@expo/vector-icons';
 import { GREEN } from '../gameConstants';
 import { popupStyles } from './popupStyles';
+import { useSoundSettings } from '@/context/SoundContext';
 import { useVibrationSettings } from '@/context/VibrationContext';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 export default function SettingsPopup({ visible, onClose }) {
-    const [letterSoundEnabled, setLetterSoundEnabled] = React.useState(true);
+    // For the whole app, not only this game
+    const { soundSettings, setSoundSettings } = useSoundSettings();
     const { vibrationSettings, setVibrationSettings } = useVibrationSettings();
 
     const setWordOfWondersVibration = (value) => {
@@ -59,19 +61,10 @@ export default function SettingsPopup({ visible, onClose }) {
                             <Text style={styles.sectionTitle}>Sounds</Text>
                             <View style={styles.section}>
                                 <View style={styles.sectionRow}>
-                                    <Text style={styles.settingLabel}>Letters</Text>
+                                    <Text style={styles.settingLabel}>Sounds</Text>
                                     <Switch
-                                        value={letterSoundEnabled}
-                                        onValueChange={setLetterSoundEnabled}
-                                        trackColor={{ false: '#ccc', true: GREEN }}
-                                        thumbColor={'#fff'}
-                                    />
-                                </View>
-                                <View style={styles.sectionRow}>
-                                    <Text style={styles.settingLabel}>Words</Text>
-                                    <Switch
-                                        value={letterSoundEnabled}
-                                        onValueChange={setLetterSoundEnabled}
+                                        value={soundSettings.enabled}
+                                        onValueChange={(enabled) => setSoundSettings({ enabled })}
                                         trackColor={{ false: '#ccc', true: GREEN }}
                                         thumbColor={'#fff'}
                                     />

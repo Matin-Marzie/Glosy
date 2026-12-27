@@ -109,7 +109,10 @@ function Celebration({ extension, onContinue, vibrationGame }: Required<Pick<Pro
       setTimeout(() => vibrate(10, options), T_TODAY + 150),
       setTimeout(() => setReady(true), T_BUTTON),
     ];
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      timers.forEach(clearTimeout);
+      streakSound.stop();
+    };
     // Runs once per showing: the component is remounted for each one
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

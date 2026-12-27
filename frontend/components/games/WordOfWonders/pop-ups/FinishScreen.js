@@ -7,6 +7,7 @@ import { GREEN } from '../gameConstants';
 import VocabularyListItem from '../../../vocabulary/VocabularyListItem';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { collectSound, winSound } from '@/components/games/gameSounds';
 import ReviewFeedbackRow from '@/components/SR/ReviewFeedbackRow';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
@@ -29,6 +30,14 @@ const PATHS = [
 // celebration then shows after the coins land, before the screen closes.
 export default function FinishScreen({ visible = false, reward, onCollect, coinTarget, gridWords = {}, getWordsByWrittenForm = () => [], reviewWordText = null, onRateReviewWord, streakExtension = null }) {
     const vibrate = useVibration();
+    // Loaded during the game, so they play without delay
+    useEffect(() => {
+        winSound.load();
+        collectSound.load();
+    }, []);
+    useEffect(() => {
+        if (visible) winSound.play();
+    }, [visible]);
     const [showStreak, setShowStreak] = useState(false);
     const afterStreakRef = useRef(null);
     const afterStreakTimer = useRef(null);
@@ -108,6 +117,7 @@ export default function FinishScreen({ visible = false, reward, onCollect, coinT
     const handleCollect = () => {
         if (collecting) return;
         setCollecting(true);
+        collectSound.play();
 
         if (selectedRating != null) {
             onRateReviewWord?.(selectedRating);

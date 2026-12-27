@@ -14,6 +14,7 @@ import { PRIMARY_COLOR } from '@/constants/App';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
+import { collectSound, loseSound, winSound } from '@/components/games/gameSounds';
 import { AFTER_STREAK_DELAY_MS } from '@/components/streak/StreakExtended';
 import StreakThenLevelUp from '@/components/level/StreakThenLevelUp';
 
@@ -47,6 +48,17 @@ export default function GameOverModal({
     streakExtension = null,
 }) {
     const vibrate = useVibration();
+    // Loaded during the game, so they play without delay
+    useEffect(() => {
+        winSound.load();
+        loseSound.load();
+        collectSound.load();
+    }, []);
+    useEffect(() => {
+        if (visible) (won ? winSound : loseSound).play();
+        // Once, as the game ends: `won` is set together with `visible`
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [visible]);
     const [showStreak, setShowStreak] = useState(false);
     const afterStreakRef = useRef(null);
     const afterStreakTimer = useRef(null);
@@ -104,6 +116,7 @@ export default function GameOverModal({
     const handleCollect = () => {
         if (collecting) return;
         setCollecting(true);
+        collectSound.play();
 
         Animated.timing(badgeOpacity, {
             toValue: 0,

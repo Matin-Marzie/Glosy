@@ -239,7 +239,7 @@ function RootLayoutNav() {
           options={{
             presentation: 'modal',
             headerShown: true,
-            title: 'Vibrations',
+            title: 'Sounds & Vibrations',
             headerStyle: {
               backgroundColor: PRIMARY_COLOR,
             },

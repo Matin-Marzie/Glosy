@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
+import { useSoundSettings } from '@/context/SoundContext';
 import { useVibrationSettings } from '@/context/VibrationContext';
 import { PRIMARY_COLOR, DARK_COLORS } from '@/constants/App';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -7,6 +8,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 export default function VibrationsScreen() {
   const isDark = useColorScheme() === 'dark';
   const { vibrationSettings, setVibrationSettings } = useVibrationSettings();
+  const { soundSettings, setSoundSettings } = useSoundSettings();
 
   const toggle = (key: string) => (value: boolean) => {
     setVibrationSettings((prev: typeof vibrationSettings) => ({ ...prev, [key]: value }));
@@ -27,6 +29,23 @@ export default function VibrationsScreen() {
   return (
     <ScrollView style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
       <View style={styles.content}>
+        <Text style={sectionTitleStyle}>Sounds</Text>
+        <View style={sectionStyle}>
+          <View style={styles.row}>
+            <View style={styles.rowText}>
+              <Text style={rowLabelStyle}>Sounds</Text>
+              <Text style={rowDescriptionStyle}>Games, flashcards, streaks and level-ups</Text>
+            </View>
+            <Switch
+              value={soundSettings.enabled}
+              onValueChange={(enabled) => setSoundSettings({ enabled })}
+              trackColor={trackColor}
+              thumbColor={'#fff'}
+              style={{ paddingVertical: 4 }}
+            />
+          </View>
+        </View>
+
         <Text style={sectionTitleStyle}>Vibrations</Text>
         <View style={sectionStyle}>
           <View style={styles.row}>

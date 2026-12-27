@@ -94,7 +94,7 @@ export default function SettingsScreen() {
 
           <TouchableOpacity style={[styles.menuItem, isDark && { borderBottomColor: DARK_COLORS.border }]} onPress={() => router.push('/settings/vibrations')}>
             <Ionicons name="pulse-outline" size={24} color={iconColor} />
-            <Text style={[styles.menuText, isDark && { color: DARK_COLORS.text }]}>Vibrations</Text>
+            <Text style={[styles.menuText, isDark && { color: DARK_COLORS.text }]}>Sounds & Vibrations</Text>
             <Ionicons name="chevron-forward" size={20} color={chevronColor} />
           </TouchableOpacity>
 

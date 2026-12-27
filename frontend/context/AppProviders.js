@@ -5,6 +5,7 @@ import { VocabularyProvider } from './VocabularyContext';
 import { SentenceProvider } from './SentenceContext';
 import { UserReelsProvider } from './UserReelsContext';
 import { VibrationProvider } from './VibrationContext';
+import { SoundProvider } from './SoundContext';
 import { ReminderProvider } from './ReminderContext';
 import { StreakProvider } from './StreakContext';
 import { AuthProvider } from './AuthContext';
@@ -22,11 +23,13 @@ export const AppProviders = ({ children }) => (
           <SentenceProvider>
             <UserReelsProvider>
               <VibrationProvider>
-                <ReminderProvider>
-                  <StreakProvider>
-                    <AuthProvider>{children}</AuthProvider>
-                  </StreakProvider>
-                </ReminderProvider>
+                <SoundProvider>
+                  <ReminderProvider>
+                    <StreakProvider>
+                      <AuthProvider>{children}</AuthProvider>
+                    </StreakProvider>
+                  </ReminderProvider>
+                </SoundProvider>
               </VibrationProvider>
             </UserReelsProvider>
           </SentenceProvider>

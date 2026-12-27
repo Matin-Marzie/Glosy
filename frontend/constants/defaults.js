@@ -55,6 +55,10 @@ export const DEFAULT_VIBRATION_SETTINGS = {
   wordle: true,
 };
 
+export const DEFAULT_SOUND_SETTINGS = {
+  enabled: true,
+};
+
 // Default reminder time is 8:00 PM, matching what onboarding schedules on first grant
 export const DEFAULT_REMINDER_SETTINGS = {
   enabled: false,
@@ -79,6 +83,7 @@ export const STORAGE_KEYS = {
   USER_REELS: 'user_reels',
   ONBOARDING_COMPLETE: 'onboarding_complete',
   VIBRATION_SETTINGS: 'vibration_settings',
+  SOUND_SETTINGS: 'sound_settings',
   REMINDER_SETTINGS: 'reminder_settings',
   // Finished games not yet synced, as a change-set ({ inserts: { [id]: session } })
   GAME_SESSIONS: 'game_sessions',
@@ -158,6 +163,9 @@ export const validators = {
     typeof data.animations === 'boolean' &&
     typeof data.wordOfWonders === 'boolean' &&
     typeof data.wordle === 'boolean',
+
+  soundSettings: (data) =>
+    data && typeof data === 'object' && typeof data.enabled === 'boolean',
 
   streakLostSeen: (data) => data === null || typeof data === 'string',
 
