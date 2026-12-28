@@ -1,8 +1,8 @@
 -- Gives existing accounts the new review dates of words they already knew when
 -- they chose their level (addByProficiencyLevel in
 -- backend/models/userVocabularyModel.js):
---   1 level below the user's  -> 14 to 60 days
---   2 levels below            -> 30 to 120 days
+--   1 level below the user's  -> 60 to 120 days
+--   2 levels below            -> 120 to 180 days
 --   3 or more below           -> 365 days, which the app counts as learned
 --                                (from 180 days): never reviewed again
 --
@@ -25,7 +25,7 @@ WITH levels AS (
     FROM unnest(ARRAY['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX']) WITH ORDINALITY AS l(level, position)
 ),
 ranges (distance, min_stability, max_stability) AS (
-    VALUES (1, 14, 60), (2, 30, 120), (3, 365, 365)
+    VALUES (1, 60, 120), (2, 120, 180), (3, 365, 365)
 ),
 -- MATERIALIZED, so the random stability is picked once per word and the date
 -- matches it

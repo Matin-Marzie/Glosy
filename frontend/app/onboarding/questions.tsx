@@ -17,7 +17,7 @@ import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useSentenceContext } from '@/context/SentenceContext';
 import { useAuth } from '@/context/AuthContext';
 import { useDictionaryContext } from '@/context/DictionaryContext';
-import { getLevelsBelowProficiency, getDistanceForWordLevel } from '@/constants/Vocabulary';
+import { getKnownLevels, getDistanceForWordLevel } from '@/constants/Vocabulary';
 import { seedFieldsForDistance } from '@/utils/fsrs';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES, vocabularyChangesReducer } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
@@ -118,20 +118,20 @@ export default function OnboardingQuestions() {
 
     // TODO: Fetch Reels sending native_language_id and learning_language_id and proficiency_level and preferences and age
 
-    // Fetch dictionary and add words below user's proficiency level to vocabulary
+    // Fetch dictionary and add the words the user already knows to vocabulary
     if (selectedLearningLanguage?.code && selectedNativeLanguage?.code) {
       const dictionaryData = await fetchDictionary(selectedLearningLanguage.code, selectedNativeLanguage.code) as { words?: Array<{ id: number; level: string }> } | null;
 
-      // Add words below proficiency level to user's vocabulary, seeded into
+      // Add the words of the user's level and below to their vocabulary, seeded into
       // FSRS Review state with stability based on how far below the target
       // level each word's own level is - mirrors the backend's auto-seed
       // exactly (see seedFieldsForDistance / userVocabularyModel.addByProficiencyLevel)
       if (dictionaryData?.words && selectedLevel) {
-        const levelsBelowProficiency = getLevelsBelowProficiency(selectedLevel);
+        const knownLevels = getKnownLevels(selectedLevel);
         const wordIdsByDistance = new Map<number, number[]>();
 
         for (const word of dictionaryData.words) {
-          if (!levelsBelowProficiency.includes(word.level)) continue;
+          if (!knownLevels.includes(word.level)) continue;
           const distance = getDistanceForWordLevel(selectedLevel, word.level);
           const bucket = wordIdsByDistance.get(distance) ?? [];
           bucket.push(word.id);

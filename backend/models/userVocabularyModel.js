@@ -177,7 +177,7 @@ const userVocabularyModel = {
     },
 
     /**
-     * Bulk add vocabulary for words below a given proficiency level (optionally
+     * Bulk add vocabulary for words of a given proficiency level and below (optionally
      * starting above another level, to seed only the gap between two levels).
      * Used during registration to auto-add words the user already "knows", and
      * during login-merge to backfill the gap when a language's proficiency
@@ -185,12 +185,13 @@ const userVocabularyModel = {
      *
      * Seeded words go straight into FSRS Review state (not New), with an
      * initial stability based on how many levels below the target
-     * proficiencyLevel the word's own level is (distance 1 = the level just
-     * below target) - each word's actual stability is picked at random from
+     * proficiencyLevel the word's own level is (distance 0 = the target
+     * level itself) - each word's actual stability is picked at random from
      * a range rather than all sharing one value, so a large vocabulary
      * doesn't all become due on the exact same day:
-     *   distance 1  -> 14 to 60 days
-     *   distance 2  -> 30 to 120 days
+     *   distance 0  -> 1 to 60 days
+     *   distance 1  -> 60 to 120 days
+     *   distance 2  -> 120 to 180 days
      *   distance 3+ -> 365 days, which the app counts as learned: it never
      *                  asks to review a word from 180 days of stability on
      *                  (NO_REVIEW_STABILITY_DAYS in frontend/utils/fsrs.ts)
@@ -203,13 +204,13 @@ const userVocabularyModel = {
      * @param {number} userId - User's ID
      * @param {number} userLanguagesId - user_languages ID for the current language
      * @param {number} learningLanguageId - Learning language ID
-     * @param {string} proficiencyLevel - Level to seed up to (N, A1, A2, B1, B2, C1, C2, EX)
+     * @param {string} proficiencyLevel - Level to seed up to, inclusive (N, A1, A2, B1, B2, C1, C2, EX)
      * @param {Date|string} joinedDate - Date to use for created_at and last_review
-     * @param {string} fromProficiencyLevel - Level to seed from, exclusive (default 'N', i.e. seed everything below proficiencyLevel)
+     * @param {string} fromProficiencyLevel - Level to seed from (default 'N', i.e. seed everything up to proficiencyLevel)
      * @returns {Object} Vocabulary object { wordId: { last_review, created_at, review_count, next_review_at, stability, difficulty, lapses, fsrs_state, learning_steps } }
      */
     async addByProficiencyLevel(userId, userLanguagesId, learningLanguageId, proficiencyLevel, joinedDate = null, fromProficiencyLevel = 'N') {
-        // Proficiency levels in order - get all levels below the target level
+        // Proficiency levels in order
         const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX'];
         const levelIndex = PROFICIENCY_LEVELS.indexOf(proficiencyLevel);
         const fromIndex = Math.max(0, PROFICIENCY_LEVELS.indexOf(fromProficiencyLevel));
@@ -219,15 +220,14 @@ const userVocabularyModel = {
             return {};
         }
 
-        // Get levels in [fromProficiencyLevel, proficiencyLevel)
-        const levelsBelowProficiency = PROFICIENCY_LEVELS.slice(fromIndex, levelIndex);
+        // Levels from fromProficiencyLevel up to and including proficiencyLevel:
+        // someone who picks B2 knows the B2 words too. A1 is picked by people
+        // who only know the letters and basic phrases, so its own words are
+        // left out.
+        const knownLevels = PROFICIENCY_LEVELS.slice(fromIndex, proficiencyLevel === 'A1' ? levelIndex : levelIndex + 1);
 
-        // [min, max] days
-        const stabilityForDistance = (distance) => {
-            if (distance <= 1) return [14, 60];
-            if (distance === 2) return [30, 120];
-            return [365, 365];
-        };
+        // [min, max) days, by distance; further below is learned
+        const stabilityForDistance = (distance) => [[1, 60], [60, 120], [120, 180]][distance] ?? [365, 365];
         const SEEDED_DIFFICULTY = 5.0; // mid-scale default (FSRS difficulty ranges ~1-10)
         const SEEDED_FSRS_STATE = 2; // Review
 
@@ -240,14 +240,14 @@ const userVocabularyModel = {
         const values = [userId, userLanguagesId, learningLanguageId, dateValue];
         let minCaseWhens = '';
         let maxCaseWhens = '';
-        for (const level of levelsBelowProficiency) {
+        for (const level of knownLevels) {
             const distance = levelIndex - PROFICIENCY_LEVELS.indexOf(level);
             values.push(level, ...stabilityForDistance(distance));
             const levelParam = `$${values.length - 2}`;
             minCaseWhens += ` WHEN ${levelParam} THEN $${values.length - 1}::double precision`;
             maxCaseWhens += ` WHEN ${levelParam} THEN $${values.length}::double precision`;
         }
-        values.push(levelsBelowProficiency);
+        values.push(knownLevels);
         const levelsArrayParam = `$${values.length}`;
         values.push(SEEDED_DIFFICULTY, SEEDED_FSRS_STATE);
         const difficultyParam = `$${values.length - 1}`;

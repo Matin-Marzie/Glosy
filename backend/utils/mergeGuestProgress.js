@@ -37,7 +37,7 @@ const higherProficiency = (a, b) => {
  *       actual known words stay consistent with each other. For an
  *       existing pair this seeds only the gap between the account's old
  *       level and the new (higher of local/account) one; for a brand new
- *       pair it seeds everything below the local level, same as a fresh
+ *       pair it seeds the local level and everything below, same as a fresh
  *       registration would.
  * - sentences: same word-by-word merge rule as vocabulary (only the guest's
  *   manually-tracked sentence_changes inserts/updates, higher mastery_level

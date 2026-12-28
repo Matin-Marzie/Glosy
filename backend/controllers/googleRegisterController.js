@@ -81,7 +81,7 @@ const googleRegisterController = async (req, res) => {
     const userLanguages = await userLanguagesModel.add(user.id, languages);
     const current_language = userLanguages.find(lang => lang.is_current_language);
 
-    // Add vocabulary based on proficiency level (bulk insert words below user's level)
+    // Add vocabulary based on proficiency level (bulk insert words of the user's level and below)
     let userVocabulary = await userVocabularyModel.addByProficiencyLevel(
       user.id,
       current_language.id,

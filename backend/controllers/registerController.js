@@ -124,12 +124,12 @@ const registerController = async (req, res) => {
     const new_user_languages = await userLanguagesModel.add(newUser.id, user_progress.languages);
     const current_language = new_user_languages.find(lang => lang.is_current_language);
 
-    // Add vocabulary based on proficiency level (bulk insert words below user's level)
+    // Add vocabulary based on proficiency level (bulk insert words of the user's level and below)
     let new_user_vocabulary = {};
     const proficiencyLevel = current_language.proficiency_level;
     const learningLanguageId = current_language.learning_language.id;
     
-    // Bulk add words below proficiency level, seeded straight into FSRS Review state
+    // Bulk add words of the proficiency level and below, seeded straight into FSRS Review state
     new_user_vocabulary = await userVocabularyModel.addByProficiencyLevel(
       newUser.id,
       current_language.id,

@@ -129,19 +129,20 @@ export function isDue(entry: FsrsVocabEntry | null | undefined, now: Date = new 
 /**
  * FSRS state for words seeded as "already known" (onboarding auto-fill),
  * based on how many proficiency levels below the user's stated level the
- * word's own level is (distance 1 = the level just below target).
+ * word's own level is (distance 0 = the target level itself).
  * Mirrors the backend's auto-seed exactly (userVocabularyModel.js
  * addByProficiencyLevel) - seeded words go straight into Review state
  * instead of New:
- *   distance 1  -> first review in 14 to 60 days
- *   distance 2  -> first review in 30 to 120 days
+ *   distance 0  -> first review in 1 to 60 days
+ *   distance 1  -> first review in 60 to 120 days
+ *   distance 2  -> first review in 120 to 180 days
  *   distance 3+ -> learned (see isLearned), never reviewed
  * vocabularyReducer's ADD_MANY picks a random stability per word from the
  * range, so a whole bucket of words doesn't all get the exact same
  * next_review_at (see its comment for why).
  */
 export function seedFieldsForDistance(distance: number) {
-  const [minStability, maxStability] = distance <= 1 ? [14, 60] : distance === 2 ? [30, 120] : [365, 365];
+  const [minStability, maxStability] = [[1, 60], [60, 120], [120, 180]][distance] ?? [365, 365];
   return { minStability, maxStability, difficulty: 5.0, fsrsState: State.Review };
 }
 
