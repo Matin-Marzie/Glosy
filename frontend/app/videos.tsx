@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Image, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as WebBrowser from 'expo-web-browser';
 import YoutubePlayer, { getYoutubeMeta } from 'react-native-youtube-iframe';
 import { FontAwesome } from '@expo/vector-icons';
 import { useProgress } from '@/context/ProgressContext';
@@ -107,8 +106,11 @@ export default function VideosScreen() {
     setErroredIds((current) => new Set(current).add(id));
   }, []);
 
+  // Opens the YouTube app when it's installed, otherwise the browser
   const openInYoutube = useCallback((url) => {
-    WebBrowser.openBrowserAsync(url);
+    Linking.openURL(url).catch((err) => {
+      console.warn('[videos] Failed to open YouTube:', err?.message);
+    });
   }, []);
 
   const renderItem = useCallback(

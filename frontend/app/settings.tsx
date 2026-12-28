@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import * as WebBrowser from 'expo-web-browser';
+import { openInAppBrowser } from '@/utils/openInAppBrowser';
 import TouchableOpacity from '../components/TouchableOpacity';
 import { useColorScheme } from '../components/useColorScheme';
 import { useAuth } from '../context/AuthContext';
@@ -44,7 +44,7 @@ export default function SettingsScreen() {
         ? userProfile.email
         : null;
       const url = email ? `${FEEDBACK_URL}?email=${encodeURIComponent(email)}` : FEEDBACK_URL;
-      await WebBrowser.openBrowserAsync(url);
+      await openInAppBrowser(url);
     } catch (error) {
       console.error('Open feedback error:', error);
       Alert.alert('Could not open page', 'Please try again later.');
@@ -53,7 +53,7 @@ export default function SettingsScreen() {
 
   const handleOpenPrivacyPolicy = async () => {
     try {
-      await WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL);
+      await openInAppBrowser(PRIVACY_POLICY_URL);
     } catch (error) {
       console.error('Open privacy policy error:', error);
       Alert.alert('Could not open page', 'Please try again later.');
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
 
   const handleOpenTermsOfUse = async () => {
     try {
-      await WebBrowser.openBrowserAsync(TERMS_OF_USE_URL);
+      await openInAppBrowser(TERMS_OF_USE_URL);
     } catch (error) {
       console.error('Open terms of use error:', error);
       Alert.alert('Could not open page', 'Please try again later.');
@@ -71,7 +71,7 @@ export default function SettingsScreen() {
 
   const handleOpenOssLicenses = async () => {
     try {
-      await WebBrowser.openBrowserAsync(OSS_LICENSES_URL);
+      await openInAppBrowser(OSS_LICENSES_URL);
     } catch (error) {
       console.error('Open OSS licenses error:', error);
       Alert.alert('Could not open page', 'Please try again later.');

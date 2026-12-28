@@ -3,7 +3,7 @@ import { useNetwork } from '@/context/NetworkContext';
 import { useProgress } from '@/context/ProgressContext';
 import React, { useState, useCallback, useMemo, useRef, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
+import { openInAppBrowser } from '@/utils/openInAppBrowser';
 import { wiktionaryUrl } from '@/utils/wiktionary';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
@@ -114,7 +114,7 @@ function WordItem({ item, refreshedAt }) {
         // Normalized for Wiktionary's titles, e.g. vowel marks dropped from
         // Persian words (داشتَن -> داشتن)
         const url = wiktionaryUrl(written_form, learning_language_code, native_language_code);
-        WebBrowser.openBrowserAsync(url).catch((err) => {
+        openInAppBrowser(url).catch((err) => {
             console.warn('[wiktionary] Failed to open browser:', err?.message);
         });
     }, [learning_language_code, native_language_code, written_form]);
