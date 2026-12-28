@@ -22,7 +22,7 @@ import { ReportReelBottomSheetModal } from './ReportReelBottomSheetModal';
 import { ReviewBottomSheetModal } from './ReviewBottomSheetModal';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { reportReel as reportReelRequest, toggleSaveReel } from '@/api/reelCreation';
-import { Rating, type FsrsVocabEntry } from '@/utils/fsrs';
+import { isDue, Rating, type FsrsVocabEntry } from '@/utils/fsrs';
 import StreakExtended from '@/components/streak/StreakExtended';
 import StreakModal from '@/components/streak/StreakModal';
 import { useLevelCheck } from '@/hooks/useLevelCheck';
@@ -113,8 +113,7 @@ export function ReelsList({ onRetry }: ReelsListProps) {
   vocabularyRef.current = userVocabulary as Record<string, FsrsVocabEntry>;
   const canReview = useCallback((reel: Reel) => {
     if (!reel.review_word || reviewedReelIdsRef.current.has(reel.id)) return false;
-    const nextReviewAt = vocabularyRef.current[reel.review_word.id]?.next_review_at;
-    return !!nextReviewAt && new Date(nextReviewAt).getTime() <= Date.now();
+    return isDue(vocabularyRef.current[reel.review_word.id]);
   }, []);
 
   // A review can be the one that extends the day's streak: celebrated once

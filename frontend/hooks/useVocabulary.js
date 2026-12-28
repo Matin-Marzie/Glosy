@@ -54,18 +54,17 @@ export const vocabularyReducer = (state, action) => {
       // Bulk add words seeded as already-known (onboarding auto-fill),
       // straight into FSRS Review state - mirrors the backend's
       // addByProficiencyLevel auto-seed.
-      // payload: { wordIds: number[], baseStability: number, difficulty: number, fsrsState: number }
-      const { wordIds, baseStability, difficulty, fsrsState } = action.payload;
+      // payload: { wordIds: number[], minStability: number, maxStability: number, difficulty: number, fsrsState: number }
+      const { wordIds, minStability, maxStability, difficulty, fsrsState } = action.payload;
       const newEntries = {};
       for (const wordId of wordIds) {
         // Skip if word already exists
         if (!state[wordId]) {
-          // Every word in this bucket shares the same baseStability - if
-          // they all got that exact value, they'd all share the same
-          // next_review_at too, and a large vocabulary would become due all
-          // on one day. Pick a random stability per word from [1,
-          // baseStability] instead, same fix as the backend's seed_words CTE.
-          const stability = 1 + Math.random() * (baseStability - 1);
+          // If every word in this bucket got the same stability, they'd all
+          // share the same next_review_at too, and a large vocabulary would
+          // become due all on one day. Pick a random stability per word from
+          // the range instead, same as the backend's seed_words CTE.
+          const stability = minStability + Math.random() * (maxStability - minStability);
           newEntries[wordId] = {
             last_review: now,
             created_at: now,

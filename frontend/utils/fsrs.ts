@@ -106,38 +106,56 @@ export function scheduleReview(
   };
 }
 
+// FSRS stability (days the memory is expected to last) from which a word is
+// learned for good and never comes up for review again: a C1 speaker doesn't
+// forget "house". Higher than what counts towards finishing a level
+// (LEARNED_STABILITY_DAYS in levelProgress.ts), which still needs reviews.
+export const NO_REVIEW_STABILITY_DAYS = 180;
+
 /**
- * Base FSRS state for words seeded as "already known" (onboarding
- * auto-fill), based on how many proficiency levels below the user's stated
- * level the word's own level is (distance 1 = the level just below target).
- * Mirrors the backend's auto-seed exactly (userVocabularyModel.js
- * addByProficiencyLevel) - seeded words go straight into Review state
- * instead of New, with baseStability standing in for how recently/well
- * reinforced a word at that distance would plausibly be:
- *   distance 1  -> up to 7 days
- *   distance 2  -> up to 20 days
- *   distance 3+ -> up to 60 days
- * baseStability is the upper bound of a [1, baseStability] range, not the
- * actual value to seed each word with - vocabularyReducer's ADD_MANY picks
- * a random stability per word from that range, so a whole bucket of words
- * doesn't all get the exact same next_review_at (see its comment for why).
+ * Whether a word is learned for good. Read from its stability, so it needs no
+ * field of its own and is the same on every device. Forgetting the word lowers
+ * its stability, and "I forgot this" in the word list starts it over.
  */
-export function seedFieldsForDistance(distance: number): { baseStability: number; difficulty: number; fsrsState: number } {
-  const baseStability = distance <= 1 ? 7 : distance === 2 ? 20 : 60;
-  return { baseStability, difficulty: 5.0, fsrsState: State.Review };
+export function isLearned(entry: FsrsVocabEntry | null | undefined): boolean {
+  return entry?.fsrs_state === State.Review && (entry.stability ?? 0) >= NO_REVIEW_STABILITY_DAYS;
+}
+
+/** Whether a word should be reviewed now. A learned word never is. */
+export function isDue(entry: FsrsVocabEntry | null | undefined, now: Date = new Date()): boolean {
+  return !!entry?.next_review_at && new Date(entry.next_review_at) <= now && !isLearned(entry);
 }
 
 /**
- * Words currently due for review (next_review_at has passed), most-overdue
- * first. Used by review/exercise screens (and games like Wordle) to pick
- * what to practice next.
+ * FSRS state for words seeded as "already known" (onboarding auto-fill),
+ * based on how many proficiency levels below the user's stated level the
+ * word's own level is (distance 1 = the level just below target).
+ * Mirrors the backend's auto-seed exactly (userVocabularyModel.js
+ * addByProficiencyLevel) - seeded words go straight into Review state
+ * instead of New:
+ *   distance 1  -> first review in 14 to 60 days
+ *   distance 2  -> first review in 30 to 120 days
+ *   distance 3+ -> learned (see isLearned), never reviewed
+ * vocabularyReducer's ADD_MANY picks a random stability per word from the
+ * range, so a whole bucket of words doesn't all get the exact same
+ * next_review_at (see its comment for why).
+ */
+export function seedFieldsForDistance(distance: number) {
+  const [minStability, maxStability] = distance <= 1 ? [14, 60] : distance === 2 ? [30, 120] : [365, 365];
+  return { minStability, maxStability, difficulty: 5.0, fsrsState: State.Review };
+}
+
+/**
+ * Words currently due for review (see isDue), most-overdue first. Used by
+ * review/exercise screens (and games like Wordle) to pick what to practice
+ * next.
  */
 export function getDueWords<T extends FsrsVocabEntry>(
   userVocabulary: Record<string, T>,
   now: Date = new Date(),
 ): Array<{ wordId: string } & T> {
   return Object.entries(userVocabulary)
-    .filter(([, e]) => e.next_review_at && new Date(e.next_review_at) <= now)
+    .filter(([, e]) => isDue(e, now))
     .map(([wordId, e]) => ({ wordId, ...e }))
     .sort((a, b) => new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime());
 }
@@ -163,6 +181,8 @@ export function wordProgress(
 ): number {
   if (!entry) return 0;
   if (entry.stability == null || entry.fsrs_state == null) return STARTED_PROGRESS;
+  // Never reviewed again, so its recall would only sink over the years
+  if (isLearned(entry)) return 1;
   const recall = scheduler.get_retrievability(entryToCard(entry, now), now, false);
   const strength = Math.min(1, Math.log1p(entry.stability) / Math.log1p(masteredDays));
   return Math.max(STARTED_PROGRESS, recall * strength);

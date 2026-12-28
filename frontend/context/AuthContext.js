@@ -3,6 +3,7 @@ import { getRefreshToken } from '../api/tokens';
 import { refreshAccessToken } from '../api/auth';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useBackendSync } from '../hooks/useBackendSync';
+import { useVocabularyRefresh } from '../hooks/useVocabularyRefresh';
 import { STORAGE_KEYS, validators } from '../constants/defaults';
 
 import { useNetwork } from './NetworkContext';
@@ -93,6 +94,11 @@ export const AuthProvider = ({ children }) => {
 
   // Backend sync periodically from custom hook
   const { forceSync } = useBackendSync(isOnline, isAuthenticated, userProgress, isProgressLoaded, changeSets);
+
+  // Words changed on another device, once a day. Not before initApp is done:
+  // it sends this phone's changes first.
+  const currentLanguageId = userProgress.languages?.find((lang) => lang.is_current_language)?.id;
+  useVocabularyRefresh(isAuthenticated && !!isOnline && !isLoading, currentLanguageId, forceSync);
 
   // Check for existing auth session on app load
   const initApp = useCallback(async () => {

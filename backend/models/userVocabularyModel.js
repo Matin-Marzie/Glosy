@@ -186,12 +186,16 @@ const userVocabularyModel = {
      * Seeded words go straight into FSRS Review state (not New), with an
      * initial stability based on how many levels below the target
      * proficiencyLevel the word's own level is (distance 1 = the level just
-     * below target) - each word's actual stability is randomized uniformly
-     * across [1, base] days rather than all sharing the flat base value, so
-     * a large vocabulary doesn't all become due on the exact same day:
-     *   distance 1  -> up to 7 days
-     *   distance 2  -> up to 20 days
-     *   distance 3+ -> up to 60 days
+     * below target) - each word's actual stability is picked at random from
+     * a range rather than all sharing one value, so a large vocabulary
+     * doesn't all become due on the exact same day:
+     *   distance 1  -> 14 to 60 days
+     *   distance 2  -> 30 to 120 days
+     *   distance 3+ -> 365 days, which the app counts as learned: it never
+     *                  asks to review a word from 180 days of stability on
+     *                  (NO_REVIEW_STABILITY_DAYS in frontend/utils/fsrs.ts)
+     * The app seeds guests with the same numbers (seedFieldsForDistance in
+     * frontend/utils/fsrs.ts).
      * The intuition: the closer a word's level is to the target, the more
      * recently it would've been learned and the less reinforced it is;
      * more foundational levels further below are assumed well-known.
@@ -218,10 +222,11 @@ const userVocabularyModel = {
         // Get levels in [fromProficiencyLevel, proficiencyLevel)
         const levelsBelowProficiency = PROFICIENCY_LEVELS.slice(fromIndex, levelIndex);
 
+        // [min, max] days
         const stabilityForDistance = (distance) => {
-            if (distance <= 1) return 7; // days
-            if (distance === 2) return 20;
-            return 60;
+            if (distance <= 1) return [14, 60];
+            if (distance === 2) return [30, 120];
+            return [365, 365];
         };
         const SEEDED_DIFFICULTY = 5.0; // mid-scale default (FSRS difficulty ranges ~1-10)
         const SEEDED_FSRS_STATE = 2; // Review
@@ -229,17 +234,18 @@ const userVocabularyModel = {
         // Use joinedDate if provided, otherwise use NOW()
         const dateValue = joinedDate || new Date().toISOString();
 
-        // Build a CASE w.level WHEN ... THEN ... END block so each word gets
-        // an initial FSRS stability based on the distance of its own level
-        // from the target, instead of one flat value for everything seeded.
+        // Build a CASE w.level WHEN ... THEN ... END block for each end of the
+        // range, so each word gets an initial FSRS stability based on the
+        // distance of its own level from the target.
         const values = [userId, userLanguagesId, learningLanguageId, dateValue];
-        let stabilityCaseWhens = '';
+        let minCaseWhens = '';
+        let maxCaseWhens = '';
         for (const level of levelsBelowProficiency) {
             const distance = levelIndex - PROFICIENCY_LEVELS.indexOf(level);
-            values.push(level, stabilityForDistance(distance));
-            const levelParam = `$${values.length - 1}`;
-            const stabilityParam = `$${values.length}`;
-            stabilityCaseWhens += ` WHEN ${levelParam} THEN ${stabilityParam}`;
+            values.push(level, ...stabilityForDistance(distance));
+            const levelParam = `$${values.length - 2}`;
+            minCaseWhens += ` WHEN ${levelParam} THEN $${values.length - 1}::double precision`;
+            maxCaseWhens += ` WHEN ${levelParam} THEN $${values.length}::double precision`;
         }
         values.push(levelsBelowProficiency);
         const levelsArrayParam = `$${values.length}`;
@@ -247,21 +253,23 @@ const userVocabularyModel = {
         const difficultyParam = `$${values.length - 1}`;
         const fsrsStateParam = `$${values.length}`;
 
-        // Every word at the same distance would otherwise get the exact same
-        // stability and next_review_at (same created_at, same CASE value) -
-        // seeding a large vocabulary this way means thousands of words all
-        // becoming due on the same single day. Spread them out instead: each
-        // word gets its own stability picked uniformly from [1, base] days,
-        // computed once per row (seed_words CTE) and reused for both
-        // next_review_at and stability so the two stay consistent with each
-        // other, matching a genuinely-reviewed FSRS card's shape.
+        // Each word gets its own random stability from its range, computed
+        // once per row (seed_words CTE) and reused for both next_review_at
+        // and stability so the two stay consistent with each other, matching
+        // a genuinely-reviewed FSRS card's shape.
         const query = `
-            WITH seed_words AS (
+            WITH ranges AS (
                 SELECT w.id AS word_id,
-                    1 + random() * ((CASE w.level${stabilityCaseWhens} END)::double precision - 1) AS seeded_stability
+                    CASE w.level${minCaseWhens} END AS min_stability,
+                    CASE w.level${maxCaseWhens} END AS max_stability
                 FROM words w
                 WHERE w.language_id = $3
                   AND w.level = ANY(${levelsArrayParam})
+            ),
+            seed_words AS (
+                SELECT word_id,
+                    min_stability + random() * (max_stability - min_stability) AS seeded_stability
+                FROM ranges
             )
             INSERT INTO user_vocabulary (user_id, word_id, user_languages_id, last_review, created_at, review_count, next_review_at, stability, difficulty, lapses, fsrs_state, learning_steps)
             SELECT $1, word_id, $2,

@@ -3,11 +3,13 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 /**
  * Get current user profile with language preferences
+ * @param {Object} [options]
+ * @param {boolean} [options.silent=false] - If true, suppress error banner (for background refresh)
  * @returns {Promise<Object>} - { success, data: { user, languages, user_vocabulary, user_sentences } }
  */
-export const getCurrentUser = async () => {
+export const getCurrentUser = async ({ silent = false } = {}) => {
   try {
-    const response = await apiClient.get('/user/me');
+    const response = await apiClient.get('/user/me', { silent });
     return response.data;
   } catch (error) {
     console.error('Get user error:', error.response?.data || error.message);

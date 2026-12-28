@@ -19,7 +19,7 @@ import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { useStreak } from '@/context/StreakContext';
 import type { LevelLanguage } from '@/utils/levelProgress';
-import { getDueWords, scheduleReview, type FsrsVocabEntry } from '@/utils/fsrs';
+import { getDueWords, isLearned, scheduleReview, type FsrsVocabEntry } from '@/utils/fsrs';
 
 type DictionaryWord = {
   id: number | string;
@@ -154,13 +154,14 @@ export default function CardReviewScreen() {
   const word = wordId ? wordsById.get(wordId) : undefined;
   const entry = wordId ? userVocabulary[wordId] : undefined;
 
-  // When each rating would bring the word back
+  // When each rating would bring the word back, if it does
   const intervals = useMemo(() => {
     if (!revealed) return null;
     const now = new Date();
-    return REVIEW_RATING_OPTIONS.map(({ rating }) => (
-      formatInterval(new Date(scheduleReview(entry, rating as Grade, now).next_review_at).getTime() - now.getTime())
-    ));
+    return REVIEW_RATING_OPTIONS.map(({ rating }) => {
+      const result = scheduleReview(entry, rating as Grade, now);
+      return isLearned(result) ? 'Learned' : formatInterval(new Date(result.next_review_at).getTime() - now.getTime());
+    });
   }, [revealed, entry]);
 
   const handleRate = (rating: Grade) => {
@@ -294,7 +295,7 @@ export default function CardReviewScreen() {
                 style={[styles.ratingButton, { backgroundColor: color }]}
                 onPress={() => handleRate(rating as Grade)}
                 accessibilityRole="button"
-                accessibilityLabel={`${label}, next review in ${intervals?.[i]}`}
+                accessibilityLabel={intervals?.[i] === 'Learned' ? `${label}, learned` : `${label}, next review in ${intervals?.[i]}`}
               >
                 <Text style={styles.ratingLabel}>{label}</Text>
                 <Text style={styles.ratingInterval}>{intervals?.[i]}</Text>

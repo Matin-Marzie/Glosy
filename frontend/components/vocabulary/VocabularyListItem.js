@@ -9,6 +9,7 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
+import { isDue, isLearned, State } from '@/utils/fsrs';
 import { useVibration } from '@/hooks/useVibration';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -44,9 +45,8 @@ function WordItem({ item, refreshedAt }) {
     // index.tsx) bumps refreshedAt, which recomputes this against the
     // current time even though next_review_at itself hasn't changed.
     const now = refreshedAt ?? Date.now();
-    const isNextReviewDue = UserVocabularyEntry?.next_review_at
-        ? new Date(UserVocabularyEntry.next_review_at).getTime() <= now
-        : false;
+    const isNextReviewDue = isDue(UserVocabularyEntry, new Date(now));
+    const isWordLearned = isLearned(UserVocabularyEntry);
     const nextReviewLabel = useMemo(() => {
         if (!UserVocabularyEntry?.next_review_at) return '';
         const msRemaining = new Date(UserVocabularyEntry.next_review_at).getTime() - now;
@@ -106,6 +106,24 @@ function WordItem({ item, refreshedAt }) {
         });
     }, [word, vocabularyDispatch, current_language]);
 
+    // Starts a learned word over as a new one, due now. Not a review rated
+    // "Again": FSRS keeps months of stability for a word forgotten soon after
+    // it was seeded, so it would hardly come back.
+    const handleForgotWord = useCallback(() => {
+        if (!word) return;
+        vocabularyDispatch({
+            type: VOCABULARY_ACTIONS.UPDATE,
+            payload: {
+                wordId: word.id,
+                next_review_at: new Date(now).toISOString(),
+                stability: null,
+                difficulty: null,
+                fsrs_state: State.New,
+                learning_steps: 0,
+            },
+        });
+    }, [word, vocabularyDispatch, now]);
+
     // Opens the word's page on the native-language Wiktionary in the in-app
     // browser, e.g. en.wiktionary.org/wiki/σπίτι for an English speaker
     // learning Greek
@@ -145,7 +163,15 @@ function WordItem({ item, refreshedAt }) {
                     <View style={styles.written_formTranslationRow}>
                         <Text style={[styles.written_form, isDark && { color: DARK_COLORS.text }]}>{written_form}</Text>
                         <Text style={[styles.translationText, isDark && { color: DARK_COLORS.textSecondary }]}>{translations}</Text>
-                        {UserVocabularyEntry?.next_review_at && (
+                        {isWordLearned && (
+                            <View style={styles.learnedRow}>
+                                <Text style={[styles.nextReviewText, styles.learnedText]}>Learned</Text>
+                                <VibrantTouchableOpacity onPress={handleForgotWord} hitSlop={10} accessibilityRole="button">
+                                    <Text style={[styles.nextReviewText, styles.forgotText, isDark && { color: DARK_COLORS.textSecondary }]}>I forgot this</Text>
+                                </VibrantTouchableOpacity>
+                            </View>
+                        )}
+                        {!isWordLearned && UserVocabularyEntry?.next_review_at && (
                             <Text style={[styles.nextReviewText, isDark && { color: DARK_COLORS.textSecondary }, isNextReviewDue && styles.nextReviewDueText]}>
                                 {isNextReviewDue ? 'Due now' : `Next review: ${nextReviewLabel}`}
                             </Text>
@@ -234,6 +260,17 @@ const styles = StyleSheet.create({
     nextReviewDueText: {
         color: '#e07b00',
         fontWeight: '600',
+    },
+    learnedRow: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    learnedText: {
+        color: '#2e9e5b',
+        fontWeight: '600',
+    },
+    forgotText: {
+        textDecorationLine: 'underline',
     },
     addButton: {
         width: 38,

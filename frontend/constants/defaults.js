@@ -78,6 +78,9 @@ export const STORAGE_KEYS = {
   USER_PROGRESS: 'user_progress',
   USER_VOCABULARY: 'user_vocabulary',
   USER_VOCABULARY_CHANGES: 'user_vocabulary_changes',
+  // The language (its user_languages id) and day the vocabulary was last read
+  // from the server, as 'id:YYYY-MM-DD'; see useVocabularyRefresh
+  VOCABULARY_FETCHED_ON: 'vocabulary_fetched_on',
   USER_SENTENCES: 'user_sentences',
   USER_SENTENCE_CHANGES: 'user_sentence_changes',
   USER_REELS: 'user_reels',
