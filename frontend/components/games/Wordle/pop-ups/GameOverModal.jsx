@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem.js';
 import { useVibration } from '@/hooks/useVibration';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -201,92 +202,96 @@ export default function GameOverModal({
             animationType="none"
             hardwareAccelerated={false}
         >
-            <Animated.View style={[styles.container, { opacity: overlayOpacity }]}>
-                <Animated.View style={[styles.modalContent, { transform: [{ scale: cardScale }] }]}>
-                    <View style={styles.header}>
+            {/* A Modal is outside the app's own gesture root, which Android needs
+                for the word's swipe actions */}
+            <GestureHandlerRootView style={{ flex: 1 }}>
+                <Animated.View style={[styles.container, { opacity: overlayOpacity }]}>
+                    <Animated.View style={[styles.modalContent, { transform: [{ scale: cardScale }] }]}>
+                        <View style={styles.header}>
+                            {won ? (
+                                <Ionicons name="checkmark-circle" size={60} color={COLORS.correct} />
+                            ) : (
+                                <Ionicons name="close-circle" size={60} color="#c9b458" />
+                            )}
+                        </View>
+
+                        <Text style={[styles.title, rtlText]}>
+                            {won ? '🎉 You Won!' : '😔 Game Over'}
+                        </Text>
+
                         {won ? (
-                            <Ionicons name="checkmark-circle" size={60} color={COLORS.correct} />
-                        ) : (
-                            <Ionicons name="close-circle" size={60} color="#c9b458" />
-                        )}
-                    </View>
-
-                    <Text style={[styles.title, rtlText]}>
-                        {won ? '🎉 You Won!' : '😔 Game Over'}
-                    </Text>
-
-                    {won ? (
-                        <View style={styles.statsContainer}>
-                            <Text style={styles.statsLabel}>Guesses used:</Text>
-                            <Text style={styles.statsValue}>{guessCount} / {maxAttempts}</Text>
-                        </View>
-                    ) : (
-                        <View style={styles.statsContainer}>
-                            <Text style={styles.statsLabel}>The word was:</Text>
-                            <Text style={[styles.secretWord, rtlText]}>{secretWordItem?.written_form}</Text>
-                        </View>
-                    )}
-
-                    {secretWordItem && (
-                        <View style={{ width: '100%', marginBottom: 20 }}>
-                            <VocabularyListItem item={secretWordItem} />
-                        </View>
-                    )}
-
-                    <LastResults results={lastResults} />
-
-                    <View style={styles.divider} />
-
-                    {/* Coins and XP, with Collect below */}
-                    <View style={styles.reward}>
-                        <View style={styles.rewards}>
-                            <View ref={badgeRef} onLayout={onBadgeLayout}>
-                                <Animated.View style={[styles.rewardBadge, { transform: [{ scale: badgeScale }], opacity: badgeOpacity }]}>
-                                    <FontAwesome5 name="coins" size={22} color="#FFD700" />
-                                    <Text style={styles.rewardText}>+{reward}</Text>
-                                </Animated.View>
+                            <View style={styles.statsContainer}>
+                                <Text style={styles.statsLabel}>Guesses used:</Text>
+                                <Text style={styles.statsValue}>{guessCount} / {maxAttempts}</Text>
                             </View>
-                            <XpBadge xp={WORDLE_XP} scale={badgeScale} opacity={badgeOpacity} />
+                        ) : (
+                            <View style={styles.statsContainer}>
+                                <Text style={styles.statsLabel}>The word was:</Text>
+                                <Text style={[styles.secretWord, rtlText]}>{secretWordItem?.written_form}</Text>
+                            </View>
+                        )}
+
+                        {secretWordItem && (
+                            <View style={{ width: '100%', marginBottom: 20 }}>
+                                <VocabularyListItem item={secretWordItem} />
+                            </View>
+                        )}
+
+                        <LastResults results={lastResults} />
+
+                        <View style={styles.divider} />
+
+                        {/* Coins and XP, with Collect below */}
+                        <View style={styles.reward}>
+                            <View style={styles.rewards}>
+                                <View ref={badgeRef} onLayout={onBadgeLayout}>
+                                    <Animated.View style={[styles.rewardBadge, { transform: [{ scale: badgeScale }], opacity: badgeOpacity }]}>
+                                        <FontAwesome5 name="coins" size={22} color="#FFD700" />
+                                        <Text style={styles.rewardText}>+{reward}</Text>
+                                    </Animated.View>
+                                </View>
+                                <XpBadge xp={WORDLE_XP} scale={badgeScale} opacity={badgeOpacity} />
+                            </View>
+
+                            <TouchableOpacity
+                                style={[styles.playAgainButton, collecting && { opacity: 0.6 }]}
+                                onPress={handleCollect}
+                                disabled={collecting}
+                                game="wordle"
+                            >
+                                <Text style={styles.buttonText}>Collect</Text>
+                            </TouchableOpacity>
                         </View>
+                    </Animated.View>
 
-                        <TouchableOpacity
-                            style={[styles.playAgainButton, collecting && { opacity: 0.6 }]}
-                            onPress={handleCollect}
-                            disabled={collecting}
-                            game="wordle"
-                        >
-                            <Text style={styles.buttonText}>Collect</Text>
-                        </TouchableOpacity>
+                    {/* Coins fly from badge toward coinTarget */}
+                    <View style={[styles.coinsOrigin, { left: coinsPos.x, top: coinsPos.y }]} pointerEvents="none">
+                        {coinAnims.map((coin, i) => (
+                            <Animated.View
+                                key={i}
+                                style={[styles.flyingCoin, {
+                                    opacity: coin.opacity,
+                                    transform: [{ translateX: coin.translateX }, { translateY: coin.translateY }],
+                                }]}
+                            >
+                                <FontAwesome5 name="coins" size={18} color="#FFD700" />
+                            </Animated.View>
+                        ))}
                     </View>
+
+                    <StreakThenLevelUp
+                        extension={showStreak ? streakExtension : null}
+                        onContinue={() => {
+                            setShowStreak(false);
+                            // A pause on the finish screen before it closes. Only once, if
+                            // CONTINUE was tapped twice: closing pays the reward.
+                            clearTimeout(afterStreakTimer.current);
+                            afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
+                        }}
+                        vibrationGame="wordle"
+                    />
                 </Animated.View>
-
-                {/* Coins fly from badge toward coinTarget */}
-                <View style={[styles.coinsOrigin, { left: coinsPos.x, top: coinsPos.y }]} pointerEvents="none">
-                    {coinAnims.map((coin, i) => (
-                        <Animated.View
-                            key={i}
-                            style={[styles.flyingCoin, {
-                                opacity: coin.opacity,
-                                transform: [{ translateX: coin.translateX }, { translateY: coin.translateY }],
-                            }]}
-                        >
-                            <FontAwesome5 name="coins" size={18} color="#FFD700" />
-                        </Animated.View>
-                    ))}
-                </View>
-
-                <StreakThenLevelUp
-                    extension={showStreak ? streakExtension : null}
-                    onContinue={() => {
-                        setShowStreak(false);
-                        // A pause on the finish screen before it closes. Only once, if
-                        // CONTINUE was tapped twice: closing pays the reward.
-                        clearTimeout(afterStreakTimer.current);
-                        afterStreakTimer.current = setTimeout(() => afterStreakRef.current?.(), AFTER_STREAK_DELAY_MS);
-                    }}
-                    vibrationGame="wordle"
-                />
-            </Animated.View>
+            </GestureHandlerRootView>
         </Modal>
     );
 }

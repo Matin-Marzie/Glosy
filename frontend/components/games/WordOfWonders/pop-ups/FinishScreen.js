@@ -58,6 +58,12 @@ export default function FinishScreen({ visible = false, reward, onCollect, coinT
     // on Collect, so switching your mind doesn't call reviewWord repeatedly.
     const [selectedRating, setSelectedRating] = useState(null);
 
+    // The word changes when it's rated from the list above: a rating picked
+    // for the old one isn't for the new one
+    useEffect(() => {
+        setSelectedRating(null);
+    }, [reviewWordText]);
+
     const badgeRef = useRef(null);
     const originRef = useRef({ x: screenHeight * 0.8, y: screenHeight * 0.8 });
     const [coinsPos, setCoinsPos] = useState(originRef.current);
@@ -276,7 +282,7 @@ export default function FinishScreen({ visible = false, reward, onCollect, coinT
                     <View style={styles.divider} />
 
                     {/* Review word + FSRS rating buttons - only rendered when
-                        this round was actually built on a real due word */}
+                        one of this round's words is due */}
                     <ReviewFeedbackRow
                         word={reviewWordText}
                         value={selectedRating}

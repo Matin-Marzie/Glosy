@@ -25,7 +25,7 @@ import TutorialOverlay from './pop-ups/TutorialOverlay';
 import ConfirmationPopup from '../ConfirmationPopup';
 import { GREEN, MAX_WIDTH, width, height, horizontalOffset, BACKGROUND_IMAGE_URI, BACKGROUND_OVERLAY_OPACITY, EXTRA_WORDS_BATCH_SIZE, EXTRA_WORDS_REWARD, GAME_WIN_REWARD } from './gameConstants';
 import { useVocabularyContext } from '@/context/VocabularyContext';
-import { Rating } from '@/utils/fsrs';
+import { getDueWords, isDue, Rating } from '@/utils/fsrs';
 import { useProgress } from '@/context/ProgressContext';
 import { useDictionaryContext } from '@/context/DictionaryContext';
 import { isRTL } from './languageUtils';
@@ -635,23 +635,35 @@ export default function WordOfWonders({ boxData: initialBoxData, gridWords: init
         onPlayAgain?.();
     }, [onProgress, onPlayAgain]);
 
-    // The word this round's crossword was actually built around from a real
-    // due tracked word (null when the level fell back to a random practice
-    // word - see LevelGenerator/GameLoader) - the finish screen grades this
-    // one with an FSRS rating, matching Wordle's reviewWord call on a win.
+    // The word the finish screen grades with an FSRS rating: the due word this
+    // round's crossword was built around (see LevelGenerator/GameLoader), or,
+    // when that isn't due any more (e.g. already rated or deleted from a word
+    // list during the round), the most overdue of the other grid words. Null
+    // when none is due. Kept once rated here, so the finish screen doesn't
+    // move on to another word while it closes.
+    const ratedWordIdRef = useRef(null);
+    const activeReviewWordId = useMemo(() => {
+        if (!gameFinished) return null;
+        if (ratedWordIdRef.current != null) return ratedWordIdRef.current;
+        if (reviewWordId != null && isDue(userVocabulary[reviewWordId])) return reviewWordId;
+        const gridWordIds = new Set(Object.values(gridWords).map((w) => String(w.DictionaryId)));
+        return getDueWords(userVocabulary).find((w) => gridWordIds.has(w.wordId))?.wordId ?? null;
+    }, [gameFinished, reviewWordId, gridWords, userVocabulary]);
+
     // Looked up straight from the dictionary (not gridWords) so it displays
     // the word's real written_form - gridWords only stores the normalized
     // (diacritics-stripped, lowercased) form used for on-grid letter matching.
     const reviewWordText = useMemo(() => {
-        if (reviewWordId == null) return null;
-        const entry = dictionary?.words?.find((w) => w.id === reviewWordId);
+        if (activeReviewWordId == null) return null;
+        const entry = dictionary?.words?.find((w) => String(w.id) === String(activeReviewWordId));
         return entry?.written_form ?? null;
-    }, [dictionary, reviewWordId]);
+    }, [dictionary, activeReviewWordId]);
 
     const handleRateReviewWord = useCallback((rating) => {
-        if (reviewWordId == null) return;
-        reviewWord(reviewWordId, rating);
-    }, [reviewWordId, reviewWord]);
+        if (activeReviewWordId == null || ratedWordIdRef.current != null) return;
+        ratedWordIdRef.current = activeReviewWordId;
+        reviewWord(activeReviewWordId, rating);
+    }, [activeReviewWordId, reviewWord]);
 
     // Cashes in one batch of EXTRA_WORDS_BATCH_SIZE extra words for
     // EXTRA_WORDS_REWARD coins. Deducts only one batch per call - e.g. at
