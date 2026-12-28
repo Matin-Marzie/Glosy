@@ -559,9 +559,12 @@ ALTER SEQUENCE public.sentences_id_seq OWNED BY public.sentences.id;
 CREATE TABLE public.word_translations (
     id bigint NOT NULL,
     word_id bigint NOT NULL,
-    translation_word_id bigint NOT NULL,
+    translation_word_id bigint,
     level character varying(2),
-    CONSTRAINT translations_check CHECK ((word_id <> translation_word_id))
+    text text,
+    text_language_id bigint,
+    CONSTRAINT translations_check CHECK ((word_id <> translation_word_id)),
+    CONSTRAINT word_translations_word_or_text_check CHECK ((((translation_word_id IS NOT NULL) AND (text IS NULL) AND (text_language_id IS NULL)) OR ((translation_word_id IS NULL) AND (text IS NOT NULL) AND (btrim(text) <> ''::text) AND (text_language_id IS NOT NULL))))
 );
 
 
@@ -1206,6 +1209,13 @@ CREATE INDEX idx_words_language_id ON public.words USING btree (language_id);
 
 
 --
+-- Name: word_translations_word_id_text_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX word_translations_word_id_text_key ON public.word_translations USING btree (word_id, text_language_id, text) WHERE (text IS NOT NULL);
+
+
+--
 -- Name: letters_word_id_key; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1430,6 +1440,14 @@ ALTER TABLE ONLY public.word_translations
 
 ALTER TABLE ONLY public.word_translations
     ADD CONSTRAINT translations_word_id_fkey FOREIGN KEY (word_id) REFERENCES public.words(id) ON DELETE CASCADE;
+
+
+--
+-- Name: word_translations word_translations_text_language_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.word_translations
+    ADD CONSTRAINT word_translations_text_language_id_fkey FOREIGN KEY (text_language_id) REFERENCES public.languages(id) ON DELETE CASCADE;
 
 
 --

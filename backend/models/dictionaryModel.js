@@ -1,5 +1,7 @@
 import pool from "../config/db.js";
 
+// A translation is either another word (translation_word_id) or plain text
+// (text, text_language_id), for names that aren't words to learn.
 const dictionaryModel = {
 
     async getLanguageIdByCode(language_code) {
@@ -14,11 +16,11 @@ const dictionaryModel = {
             w.id,
             w.level,
             w.written_form,
-            ARRAY_AGG(tw.written_form)
-                FILTER (WHERE tw.id IS NOT NULL) AS translations,
+            ARRAY_AGG(COALESCE(tw.written_form, t.text))
+                FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = tl.id) AS translations,
             w.part_of_speech,
             ARRAY_AGG(t.level)
-                FILTER (WHERE tw.id IS NOT NULL) AS translation_levels
+                FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = tl.id) AS translation_levels
         FROM words w
 
         JOIN languages ll
@@ -65,12 +67,12 @@ const dictionaryModel = {
             w.id,
             w.level,
             w.written_form,
-            ARRAY_AGG(tw.written_form)
-                FILTER (WHERE tw.id IS NOT NULL) AS translations,
+            ARRAY_AGG(COALESCE(tw.written_form, t.text))
+                FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = $2) AS translations,
             w.part_of_speech,
 
             ARRAY_AGG(t.level)
-                FILTER (WHERE tw.id IS NOT NULL) AS translation_levels
+                FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = $2) AS translation_levels
 
         FROM words w
         LEFT JOIN word_translations t

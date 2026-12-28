@@ -28,7 +28,10 @@ class WordTranslation(Base):
 
     id = Column(BigInteger, primary_key=True, index=True)
     word_id = Column(BigInteger, ForeignKey("words.id"), nullable=False)
-    translation_word_id = Column(BigInteger, ForeignKey("words.id"), nullable=False)
+    # Either translation_word_id, or text with text_language_id
+    translation_word_id = Column(BigInteger, ForeignKey("words.id"), nullable=True)
+    text = Column(Text, nullable=True)
+    text_language_id = Column(BigInteger, ForeignKey("languages.id"), nullable=True)
     level = Column(String(2), nullable=True)
     
     # Relationships
