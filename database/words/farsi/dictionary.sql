@@ -163,7 +163,7 @@ VALUES
 (200170, 'رَأی', 'noun', NULL, NULL, 3, 'N', NULL),  -- vote
 (200171, 'رَئیس', 'noun', NULL, NULL, 3, 'N', NULL), -- boss
 (200172, 'رَصَدخانه', 'noun', NULL, NULL, 3, 'N', NULL), -- observatory
-(200173, 'رَعد و بَرق', 'noun', NULL, NULL, 3, 'N', NULL), -- thunder and lightning
+(200173, 'رَعد‌وبَرق', 'noun', NULL, NULL, 3, 'N', NULL), -- thunder and lightning
 (200174, 'رَفتَن', 'verb', NULL, NULL, 3, 'N', NULL), -- to go
 (200175, 'رَنده', 'noun', NULL, NULL, 3, 'N', NULL), -- grater
 (200176, 'رَگ', 'noun', NULL, NULL, 3, 'N', NULL),   -- blood vessel
@@ -449,9 +449,9 @@ VALUES
 (200488, 'باغ', 'noun', NULL, NULL, 3, 'A1', NULL),              -- garden
 (200489, 'بالا', 'preposition / adjective', NULL, NULL, 3, 'A1', NULL),    -- up / above
 (200491, 'باهوش', 'adjective', NULL, NULL, 3, 'A1', NULL),       -- smart
-(200492, 'به خِیر', 'phrase', NULL, NULL, 3, 'A1', NULL),        -- good... / farewell
+(200492, 'به‌خِیر', 'phrase', NULL, NULL, 3, 'A1', NULL),        -- good... / farewell
 (200493, 'بِه دُنیا آمَدَن', 'verb', NULL, NULL, 3, 'A1', NULL),  -- to be born
-(200494, 'به سَمت', 'preposition', NULL, NULL, 3, 'A1', NULL),  -- towards
+(200494, 'به‌سَمت', 'preposition', NULL, NULL, 3, 'A1', NULL),  -- towards
 (200495, 'به پیکنیک رَفتَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to go on a picnic
 (200496, 'به کوه رَفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),    -- to go mountain climbing
 (200498, 'بودَن', 'verb', NULL, NULL, 3, 'A1', NULL),            -- to be
@@ -463,19 +463,19 @@ VALUES
 (200504, 'بَرادَرزاده', 'noun', NULL, NULL, 3, 'A2', NULL),     -- nephew / niece / brother's child
 (200505, 'بَرداشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),              -- to pick up / to take
 (200506, 'بَرف آمَدَن', 'verb', NULL, NULL, 3, 'A1', NULL),      -- to snow
-(200507, 'بَرف بازی', 'noun', NULL, NULL, 3, 'A2', NULL),              -- playing in snow
+(200507, 'بَرف‌بازی', 'noun', NULL, NULL, 3, 'A2', NULL),              -- playing in snow
 (200508, 'بَرق', 'noun', NULL, NULL, 3, 'A1', NULL),             -- electricity
 (200509, 'بَرنامه', 'noun', NULL, NULL, 3, 'A1', NULL),       -- program
 (200511, 'بَرگَشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),        -- to return
 (200512, 'بَستَن', 'verb', NULL, NULL, 3, 'A1', NULL),                 -- to close
 (200514, 'بَعد', 'adverb', NULL, NULL, 3, 'A1', NULL),           -- then
 (200515, 'بَعد اَز', 'preposition', NULL, NULL, 3, 'A1', NULL),  -- after
-(200516, 'بَعد اَظُهر', 'noun', NULL, NULL, 3, 'A1', NULL),      -- afternoon
+(200516, 'بَعد‌اَز‌ظُهر', 'noun', NULL, NULL, 3, 'A1', NULL),      -- afternoon
 (200517, 'بَعداً', 'adverb', NULL, NULL, 3, 'A1', NULL),               -- later
 (200518, 'بَعدَش', 'adverb', NULL, NULL, 3, 'A1', NULL),               -- after that
 (200519, 'بَعدی', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- next
 (200520, 'بَعضی', 'adjective', NULL, NULL, 3, 'A1', NULL),       -- some
-(200521, 'بَعضی وَقتها', 'adverb', NULL, NULL, 3, 'A2', NULL),   -- sometimes
+(200521, 'بَعضی‌وَقت‌ها', 'adverb', NULL, NULL, 3, 'A2', NULL),   -- sometimes
 (200522, 'بَعضی‌ها', 'pronoun', NULL, NULL, 3, 'A2', NULL),            -- some people
 (200523, 'بِفَرمایید', 'phrase', NULL, NULL, 3, 'A1', NULL),     -- here you are / please
 (200524, 'بَله', 'adverb', NULL, NULL, 3, 'A1', NULL),           -- yes
@@ -606,8 +606,8 @@ VALUES
 (200664, 'دُرُست کَردَن', 'verb', NULL, NULL, 3, 'A1', NULL),          -- to make / to fix
 (200665, 'دُنیا', 'noun', NULL, NULL, 3, 'A1', NULL),                  -- world
 (200666, 'دُوُم', 'number', NULL, NULL, 3, 'A1', NULL),                -- second
-(200668, 'دُوچَرخه سَواری', 'noun', NULL, NULL, 3, 'A2', NULL),       -- cycling / bike riding
-(200669, 'دُوچَرخه سَواری کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to ride a bicycle
+(200668, 'دُوچَرخه‌سَواری', 'noun', NULL, NULL, 3, 'A2', NULL),       -- cycling / bike riding
+(200669, 'دُوچَرخه‌سَواری کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to ride a bicycle
 (200670, 'دُویِدَن', 'verb / noun', NULL, NULL, 3, 'A1', NULL),               -- to run
 (200671, 'دُکتُر', 'noun', NULL, NULL, 3, 'A1', NULL),                 -- doctor
 (200672, 'دیر', 'adjective', NULL, NULL, 3, 'A1', NULL),               -- late
@@ -675,7 +675,7 @@ VALUES
 (200738, 'شایَد', 'adverb', NULL, NULL, 3, 'A1', NULL),                -- maybe / perhaps
 (200739, 'شَخصی', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- personal / private
 (200740, 'شَربَت', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- syrup / sherbet
-(200741, 'شُروع شُدَن/کَردَن', 'verb', NULL, NULL, 3, 'A1', NULL), -- to start
+(200741, 'شُروع شُدَن', 'verb', NULL, NULL, 3, 'A1', NULL), -- to start
 (200742, 'شُستَن', 'verb', NULL, NULL, 3, 'A1', NULL),           -- to wash
 (200744, 'شُلوغ', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- busy / crowded
 (200745, 'شُماره', 'noun', NULL, NULL, 3, 'A1', NULL),         -- number/phone number
@@ -721,7 +721,7 @@ VALUES
 (200792, 'قَبل اَز', 'preposition', NULL, NULL, 3, 'A1', NULL),        -- before
 (200793, 'قَدَم زَدَن', 'verb / noun', NULL, NULL, 3, 'A1', NULL),            -- to walk / to stroll
 (200794, 'قَدیمی', 'adjective', NULL, NULL, 3, 'A1', NULL),            -- old / ancient
-(200796, 'قُرمه سَبزی', 'noun', NULL, NULL, 3, 'A2', NULL),           -- Ghormeh sabzi (Iranian dish)
+(200796, 'قُرمه‌سَبزی', 'noun', NULL, NULL, 3, 'A2', NULL),           -- Ghormeh sabzi (Iranian dish)
 (200797, 'قِسمَت', 'noun', NULL, NULL, 3, 'A1', NULL),                 -- part / share / fate
 (200798, 'لازِم', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- necessary / needed
 (200799, 'لازِم داشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),           -- to need
@@ -826,7 +826,7 @@ VALUES
 (200912, 'نِگَران', 'verb / adjective', NULL, NULL, 3, 'A1', NULL),  -- (to be) worried
 (200913, 'نیم', 'noun', NULL, NULL, 3, 'A1', NULL),              -- half
 (200914, 'نیمرو', 'noun', NULL, NULL, 3, 'A2', NULL),            -- fried eggs
-(200915, 'نیمه شَب', 'noun', NULL, NULL, 3, 'A1', NULL),        -- midnight
+(200915, 'نیمه‌شَب', 'noun', NULL, NULL, 3, 'A1', NULL),        -- midnight
 (200916, 'هِدیه', 'noun', NULL, NULL, 3, 'A1', NULL),                 -- gift / present
 (200917, 'هَر', 'adjective/pronoun', NULL, NULL, 3, 'A1', NULL), -- each/every
 (200918, 'هَرروز', 'adverb', NULL, NULL, 3, 'A2', NULL),       -- everyday
@@ -835,16 +835,16 @@ VALUES
 (200921, 'هَفته', 'noun', NULL, NULL, 3, 'A1', NULL),           -- week
 (200922, 'هَم', 'adverb', NULL, NULL, 3, 'A1', NULL),                  -- also / too / both
 (200923, 'هَمدیگَر', 'pronoun', NULL, NULL, 3, 'A1', NULL),      -- each other
-(200924, 'هَمراه، هَمراه با', 'preposition', NULL, NULL, 3, 'A1', NULL), -- along with / accompanied by
+(200924, 'هَمراه با', 'preposition', NULL, NULL, 3, 'A1', NULL), -- along with / accompanied by
 (200925, 'هَمسایه', 'noun / adjective', NULL, NULL, 3, 'A1', NULL),         -- neighbor
 (200926, 'هَمسَر', 'noun', NULL, NULL, 3, 'A1', NULL),           -- spouse
 (200927, 'هَمسَفَر', 'noun', NULL, NULL, 3, 'A2', NULL),               -- fellow traveler / travel companion
 (200928, 'هَمه', 'pronoun', NULL, NULL, 3, 'A1', NULL),         -- all
-(200929, 'هَمه جا', 'adverb', NULL, NULL, 3, 'A1', NULL),             -- everywhere
-(200930, 'هَمه چیز', 'noun', NULL, NULL, 3, 'A1', NULL),       -- everything
+(200929, 'هَمه‌جا', 'adverb', NULL, NULL, 3, 'A1', NULL),             -- everywhere
+(200930, 'هَمه‌چیز', 'noun', NULL, NULL, 3, 'A1', NULL),       -- everything
 (200931, 'هَمکار', 'noun / adjective', NULL, NULL, 3, 'A1', NULL),           -- colleague
 (200932, 'هَمیشه', 'adverb', NULL, NULL, 3, 'A1', NULL),        -- always
-(200933, 'هَمین طور', 'adverb', NULL, NULL, 3, 'A1', NULL),      -- too / likewise
+(200933, 'هَمین‌طور', 'adverb', NULL, NULL, 3, 'A1', NULL),      -- too / likewise
 (200935, 'هَم‌اُتاقی', 'noun', NULL, NULL, 3, 'A1', NULL),             -- roommate
 (200936, 'هَم‌کِلاسی', 'noun', NULL, NULL, 3, 'A2', NULL),       -- classmate
 (200937, 'هَنوز', 'adverb', NULL, NULL, 3, 'A1', NULL),                -- still / yet
@@ -853,7 +853,7 @@ VALUES
 (200943, 'هُنَر', 'noun', NULL, NULL, 3, 'A1', NULL),            -- art
 (200944, 'هِزار', 'number', NULL, NULL, 3, 'A1', NULL),          -- thousand
 (200945, 'هیچ', 'adjective', NULL, NULL, 3, 'A1', NULL),               -- nothing / none
-(200946, 'هیچ کَس', 'pronoun', NULL, NULL, 3, 'A1', NULL),             -- nobody / no one
+(200946, 'هیچ‌کَس', 'pronoun', NULL, NULL, 3, 'A1', NULL),             -- nobody / no one
 (200947, 'هیچی', 'pronoun', NULL, NULL, 3, 'A1', NULL),                -- nothing
 (200948, 'هیچ‌وَقت', 'adverb', NULL, NULL, 3, 'A1', NULL),              -- never
 (200950, 'واتساپ', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- WhatsApp
@@ -874,7 +874,7 @@ VALUES
 (200965, 'وَقت', 'noun', NULL, NULL, 3, 'A1', NULL),             -- time
 (200966, 'وَقت داشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),      -- to have time
 (200967, 'وَقتی', 'conjunction', NULL, NULL, 3, 'A1', NULL),     -- when
-(200968, 'وَقتی کِه', 'conjunction', NULL, NULL, 3, 'A1', NULL),       -- when / at the time when
+(200968, 'وَقتی‌کِه', 'conjunction', NULL, NULL, 3, 'A1', NULL),       -- when / at the time when
 (200969, 'وَلی', 'conjunction', NULL, NULL, 3, 'A1', NULL),      -- but
 (200970, 'وَکیل', 'noun', NULL, NULL, 3, 'A1', NULL),            -- lawyer
 (200971, 'وُجود داشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),     -- to exist / to be there
@@ -983,7 +983,7 @@ VALUES
 (201083, 'یَخ', 'noun', NULL, NULL, 3, 'A1', NULL),                    -- ice
 (201084, 'یَعنی', 'adverb', NULL, NULL, 3, 'A1', NULL),                -- means / that is
 (201085, 'یَکدیگَر', 'pronoun', NULL, NULL, 3, 'A2', NULL),            -- each other / one another
-(201086, 'یِک/یَکی', 'number', NULL, NULL, 3, 'A1', NULL),       -- one
+(201086, 'یِک', 'number', NULL, NULL, 3, 'A1', NULL),       -- one
 (201087, 'یِکشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL),        -- Sunday
 (201088, 'آبان', 'noun', NULL, NULL, 3, 'B1', NULL),             -- The eighth month of the solar year
 (201089, 'آتَش زَدَن', 'verb', NULL, NULL, 3, 'A2', NULL),             -- to set fire
@@ -1012,7 +1012,7 @@ VALUES
 (201112, 'آموزِشی', 'adjective', NULL, NULL, 3, 'A2', NULL),           -- educational
 (201113, 'آمپول', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- injection
 (201114, 'آنتِن', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- antenna
-(201115, 'آنتی ویروس', 'noun', NULL, NULL, 3, 'A2', NULL),             -- antivirus
+(201115, 'آنتی‌ویروس', 'noun', NULL, NULL, 3, 'A2', NULL),             -- antivirus
 (201116, 'آهَن', 'noun', NULL, NULL, 3, 'A2', NULL),             -- iron
 (201118, 'آوریل', 'noun', NULL, NULL, 3, 'A2', NULL),            -- April
 (201119, 'آژانس', 'noun', NULL, NULL, 3, 'A2', NULL),            -- agency
@@ -1033,7 +1033,7 @@ VALUES
 (201138, 'اَز طَریق', 'preposition', NULL, NULL, 3, 'A2', NULL),      -- through / via
 (201139, 'اَز چیزی تَرسیدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to be afraid of s.th
 (201140, 'اَساسی', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- basic
-(201141, 'اَسب سَواری', 'noun', NULL, NULL, 3, 'A2', NULL),            -- horse riding
+(201141, 'اَسب‌سَواری', 'noun', NULL, NULL, 3, 'A2', NULL),            -- horse riding
 (201142, 'اَشک', 'noun', NULL, NULL, 3, 'A2', NULL),             -- tear
 (201143, 'اَشیاء', 'noun', NULL, NULL, 3, 'A2', NULL),           -- things
 (201144, 'اَصلی', 'adjective', NULL, NULL, 3, 'A2', NULL),             -- main / original
@@ -1095,7 +1095,7 @@ VALUES
 (201203, 'ایمِنی', 'noun', NULL, NULL, 3, 'A2', NULL),           -- security
 (201204, 'اینتِرنِتی', 'adjective', NULL, NULL, 3, 'A2', NULL), -- cyber / online
 (201205, 'اینقَدر', 'adverb', NULL, NULL, 3, 'A2', NULL),              -- so much / this much
-(201206, 'با این حال', 'conjunction / adverb', NULL, NULL, 3, 'A2', NULL),      -- nevertheless
+(201206, 'با‌این‌حال', 'conjunction / adverb', NULL, NULL, 3, 'A2', NULL),      -- nevertheless
 (201207, 'بااَرزِش', 'adjective', NULL, NULL, 3, 'A2', NULL),          -- valuable
 (201208, 'باتَعَجُّب', 'adverb', NULL, NULL, 3, 'B2', NULL),           -- surprisingly
 (201209, 'باجه', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- booth / kiosk
@@ -1106,19 +1106,19 @@ VALUES
 (201215, 'باسَواد', 'adjective', NULL, NULL, 3, 'B1', NULL),           -- literate
 (201216, 'باشگاه', 'noun', NULL, NULL, 3, 'A2', NULL),           -- club / gym
 (201217, 'باعَجَله', 'adverb', NULL, NULL, 3, 'B1', NULL),       -- in a hurry
-(201218, 'باعِث ... بودَن/شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to cause
+(201218, 'باعِث شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to cause
 (201219, 'باقی ماندَن', 'verb', NULL, NULL, 3, 'A2', NULL),      -- to remain
 (201220, 'بالاخَره', 'adverb', NULL, NULL, 3, 'A2', NULL),             -- finally
 (201221, 'بالِغ', 'adjective', NULL, NULL, 3, 'A2', NULL),       -- adult
 (201222, 'بالکُن', 'noun', NULL, NULL, 3, 'A2', NULL),       -- balcony/terrace
-(201223, 'بانجی جامپینگ', 'noun', NULL, NULL, 3, 'B1', NULL),          -- bungee jumping
-(201224, 'به دُرُستی', 'adverb', NULL, NULL, 3, 'A2', NULL),     -- properly
-(201225, 'به نُدرَت', 'adverb', NULL, NULL, 3, 'B1', NULL),      -- rarely
+(201223, 'بانجی‌جامپینگ', 'noun', NULL, NULL, 3, 'B1', NULL),          -- bungee jumping
+(201224, 'به‌دُرُستی', 'adverb', NULL, NULL, 3, 'A2', NULL),     -- properly
+(201225, 'به‌نُدرَت', 'adverb', NULL, NULL, 3, 'B1', NULL),      -- rarely
 (201226, 'بوستان', 'noun', NULL, NULL, 3, 'B1', NULL),                 -- park / garden
 (201227, 'بولینگ', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- bowling
 (201228, 'بَخش', 'noun', NULL, NULL, 3, 'A2', NULL),             -- part / section
-(201229, 'بَد اَخلاق', 'adjective', NULL, NULL, 3, 'A2', NULL),  -- bad-tempered
-(201230, 'بَدَن دَرد', 'noun', NULL, NULL, 3, 'A2', NULL),             -- body ache
+(201229, 'بَد‌اَخلاق', 'adjective', NULL, NULL, 3, 'A2', NULL),  -- bad-tempered
+(201230, 'بَدَن‌دَرد', 'noun', NULL, NULL, 3, 'A2', NULL),             -- body ache
 (201231, 'بَدَن‌سازی', 'noun', NULL, NULL, 3, 'A2', NULL),       -- body building
 (201232, 'بَر اَساس', 'preposition', NULL, NULL, 3, 'A2', NULL),      -- based on
 (201234, 'بَررِسی کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to check
@@ -1143,15 +1143,15 @@ VALUES
 (201254, 'بِرِشته', 'adjective', NULL, NULL, 3, 'A2', NULL),          -- roasted
 (201255, 'بِسیاری', 'adjective', NULL, NULL, 3, 'A2', NULL),           -- many / lots
 (201256, 'بِنابَراین', 'conjunction / adverb', NULL, NULL, 3, 'A2', NULL),       -- therefore
-(201257, 'بِه تَنهایی', 'adverb', NULL, NULL, 3, 'A2', NULL),          -- alone
-(201258, 'بِه جا', 'preposition / adjective', NULL, NULL, 3, 'A2', NULL),        -- instead of
-(201259, 'بِه خاطِر', 'preposition', NULL, NULL, 3, 'A2', NULL),      -- because of
+(201257, 'بِه‌تَنهایی', 'adverb', NULL, NULL, 3, 'A2', NULL),          -- alone
+(201258, 'بِه‌جا', 'preposition / adjective', NULL, NULL, 3, 'A2', NULL),        -- instead of
+(201259, 'بِه‌خاطِر', 'preposition', NULL, NULL, 3, 'A2', NULL),      -- because of
 (201260, 'بِه خواستِگاری رَفتَن', 'verb', NULL, NULL, 3, 'B1', NULL),  -- to propose (marriage)
-(201261, 'بِه خوبی', 'adverb', NULL, NULL, 3, 'A2', NULL),             -- well
+(201261, 'بِه‌خوبی', 'adverb', NULL, NULL, 3, 'A2', NULL),             -- well
 (201262, 'بِه دَست آوَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),       -- to obtain / to achieve
-(201263, 'بِه سُرعَت', 'adverb', NULL, NULL, 3, 'A2', NULL),           -- quickly / fast
-(201264, 'بِه هَر حال', 'adverb', NULL, NULL, 3, 'A2', NULL),          -- anyway
-(201265, 'بِه هَمین خاطِر', 'conjunction', NULL, NULL, 3, 'A2', NULL), -- for this reason
+(201263, 'بِه‌سُرعَت', 'adverb', NULL, NULL, 3, 'A2', NULL),           -- quickly / fast
+(201264, 'بِه‌هَر‌حال', 'adverb', NULL, NULL, 3, 'A2', NULL),          -- anyway
+(201265, 'بِه‌هَمین‌خاطِر', 'conjunction', NULL, NULL, 3, 'A2', NULL), -- for this reason
 (201266, 'بِه یاد آوَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),        -- to recall
 (201267, 'بِه یاد چیزی اُفتادَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to remember s.t.
 (201268, 'بِهداشتی', 'adjective', NULL, NULL, 3, 'A2', NULL),          -- hygienic / sanitary
@@ -1165,7 +1165,7 @@ VALUES
 (201276, 'بی‌اَهَمِّیَّت', 'adjective', NULL, NULL, 3, 'A2', NULL),    -- unimportant
 (201277, 'بی‌خیال', 'adjective', NULL, NULL, 3, 'A2', NULL),           -- carefree / relaxed
 (201278, 'بی‌پول', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- moneyless
-(201279, 'تا بِه حال', 'adverb', NULL, NULL, 3, 'A2', NULL),           -- until now / so far
+(201279, 'تا‌بِه‌حال', 'adverb', NULL, NULL, 3, 'A2', NULL),           -- until now / so far
 (201280, 'تا زَدَن', 'verb', NULL, NULL, 3, 'A2', NULL),               -- to fold
 (201281, 'تابلو', 'noun', NULL, NULL, 3, 'A2', NULL),        -- painting/sign
 (201282, 'تاکسی‌گِرِفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to take a taxi
@@ -1220,7 +1220,7 @@ VALUES
 (201332, 'تَوَسُّط', 'preposition', NULL, NULL, 3, 'A2', NULL),       -- by / through
 (201333, 'تُن', 'noun', NULL, NULL, 3, 'A2', NULL),           -- tuna
 (201334, 'تُند', 'adjective', NULL, NULL, 3, 'A2', NULL),    -- critical/fast
-(201335, 'تُند تُند', 'adverb', NULL, NULL, 3, 'A2', NULL),            -- quickly / fast
+(201335, 'تُند‌تُند', 'adverb', NULL, NULL, 3, 'A2', NULL),            -- quickly / fast
 (201336, 'تِئاتر', 'noun', NULL, NULL, 3, 'A2', NULL),        -- theater
 (201338, 'تِرم', 'noun', NULL, NULL, 3, 'A2', NULL),          -- term (academic)
 (201339, 'تِلِفُنی', 'adjective', NULL, NULL, 3, 'A2', NULL),          -- by phone / telephonic
@@ -1273,7 +1273,7 @@ VALUES
 (201389, 'خاطِر', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- mind / sake
 (201390, 'خاطِره', 'noun', NULL, NULL, 3, 'A2', NULL),                -- memory
 (201391, 'خام', 'adjective', NULL, NULL, 3, 'A2', NULL),               -- raw
-(201392, 'خانه تَکانی', 'noun', NULL, NULL, 3, 'B1', NULL),           -- housecleaning
+(201392, 'خانه‌تَکانی', 'noun', NULL, NULL, 3, 'B1', NULL),           -- housecleaning
 (201393, 'خانِگی', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- homemade
 (201394, 'خاچاپوری', 'noun', NULL, NULL, 3, 'A2', NULL),               -- Xachapuri (Georgian dish)
 (201395, 'خواب ماندَن', 'verb', NULL, NULL, 3, 'A2', NULL),            -- to oversleep
@@ -1366,12 +1366,12 @@ VALUES
 (201489, 'رِکورد', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- record
 (201490, 'ریشه', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- root / origin
 (201491, 'زَعفَرانی', 'adjective', NULL, NULL, 3, 'B1', NULL),         -- saffron-colored
-(201492, 'زَمانی کِه', 'conjunction', NULL, NULL, 3, 'A2', NULL),      -- when / at the time when
+(201492, 'زَمانی‌کِه', 'conjunction', NULL, NULL, 3, 'A2', NULL),      -- when / at the time when
 (201493, 'زُباله', 'noun', NULL, NULL, 3, 'A2', NULL),         -- garbage
 (201494, 'زُوج', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- pair / couple
 (201495, 'زِرِشک', 'noun', NULL, NULL, 3, 'B1', NULL),                 -- barberry
 (201496, 'زِلزِله', 'noun', NULL, NULL, 3, 'A2', NULL),               -- earthquake
-(201498, 'زِیتون پَروَرده', 'noun', NULL, NULL, 3, 'B1', NULL),       -- marinated olives
+(201498, 'زِیتون‌پَروَرده', 'noun', NULL, NULL, 3, 'B1', NULL),       -- marinated olives
 (201499, 'زیباتَرکَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),          -- to beautify
 (201500, 'زیبایی', 'noun', NULL, NULL, 3, 'A2', NULL),         -- beauty
 (201501, 'زیرا', 'conjunction', NULL, NULL, 3, 'A2', NULL),            -- because
@@ -1432,8 +1432,8 @@ VALUES
 (201559, 'صاف', 'adjective', NULL, NULL, 3, 'A2', NULL),       -- straight
 (201560, 'صَدبَرابَر', 'adjective', NULL, NULL, 3, 'B1', NULL),        -- a hundred times
 (201561, 'صَفحه', 'noun', NULL, NULL, 3, 'A2', NULL),          -- page
-(201562, 'صَفحه نَمایِش', 'noun', NULL, NULL, 3, 'A2', NULL),   -- monitor
-(201563, 'صَفحه کِلید', 'noun', NULL, NULL, 3, 'A2', NULL),     -- keyboard
+(201562, 'صَفحه‌نَمایِش', 'noun', NULL, NULL, 3, 'A2', NULL),   -- monitor
+(201563, 'صَفحه‌کِلید', 'noun', NULL, NULL, 3, 'A2', NULL),     -- keyboard
 (201565, 'صَمیمی', 'adjective', NULL, NULL, 3, 'A2', NULL),            -- warm / friendly / intimate
 (201566, 'صَنایعِ دَستی', 'noun', NULL, NULL, 3, 'B1', NULL),    -- handicrafts
 (201567, 'صَندوق', 'noun', NULL, NULL, 3, 'A2', NULL),         -- cash register/till
@@ -1452,9 +1452,9 @@ VALUES
 (201581, 'عاطِفی', 'adjective', NULL, NULL, 3, 'A2', NULL),            -- emotional / sentimental
 (201582, 'عَجیب', 'adjective', NULL, NULL, 3, 'A2', NULL),             -- strange / unusual
 (201583, 'عَصر', 'noun', NULL, NULL, 3, 'A2', NULL),         -- era/afternoon
-(201584, 'عَلاقه مَندی', 'noun', NULL, NULL, 3, 'A2', NULL),          -- interest / enthusiasm
-(201585, 'عَلاوه بَر', 'preposition', NULL, NULL, 3, 'A2', NULL),     -- in addition to
-(201586, 'عَلاوه بَر این', 'conjunction / adverb', NULL, NULL, 3, 'A2', NULL), -- in addition to this
+(201584, 'عَلاقه‌مَندی', 'noun', NULL, NULL, 3, 'A2', NULL),          -- interest / enthusiasm
+(201585, 'عَلاوه‌بَر', 'preposition', NULL, NULL, 3, 'A2', NULL),     -- in addition to
+(201586, 'عَلاوه‌بَر‌این', 'conjunction / adverb', NULL, NULL, 3, 'A2', NULL), -- in addition to this
 (201587, 'عُضو', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- member
 (201588, 'عُضویَّت', 'noun', NULL, NULL, 3, 'A2', NULL),               -- membership
 (201589, 'عِدِّه', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- a number of / some
@@ -1469,7 +1469,7 @@ VALUES
 (201598, 'فَرد', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- person / individual
 (201599, 'فَردی', 'adjective', NULL, NULL, 3, 'A2', NULL),             -- individual / personal
 (201600, 'فَرق', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- difference
-(201601, 'فَرهَنگ لُغَت', 'noun', NULL, NULL, 3, 'B1', NULL),          -- dictionary
+(201601, 'فَرهَنگ‌لُغَت', 'noun', NULL, NULL, 3, 'B1', NULL),          -- dictionary
 (201602, 'فَعّالیَّت', 'noun', NULL, NULL, 3, 'A2', NULL),             -- activity
 (201603, 'فَندَک', 'noun', NULL, NULL, 3, 'A2', NULL),         -- lighter
 (201604, 'فُتوشاپ', 'noun', NULL, NULL, 3, 'B1', NULL),                -- Photoshop
@@ -1545,7 +1545,6 @@ VALUES
 (201678, 'مَطَب', 'noun', NULL, NULL, 3, 'A2', NULL),            -- doctor's office
 (201679, 'مَعلول', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- handicapped
 (201680, 'مَعلوم', 'adjective', NULL, NULL, 3, 'A2', NULL),            -- known / obvious
-(201681, 'مَعنا/مَعنی', 'noun', NULL, NULL, 3, 'A2', NULL),     -- meaning
 (201682, 'مَفهوم', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- concept / meaning
 (201683, 'مَقاله', 'noun', NULL, NULL, 3, 'A2', NULL),          -- paper / article
 (201684, 'مَقصَد', 'noun', NULL, NULL, 3, 'A2', NULL),           -- destination
@@ -1595,7 +1594,7 @@ VALUES
 (201735, 'مُمکِن', 'adjective', NULL, NULL, 3, 'A2', NULL),       -- possible
 (201736, 'مُناسَبَت', 'noun', NULL, NULL, 3, 'A2', NULL),              -- occasion / event
 (201737, 'مُناسِب', 'adjective', NULL, NULL, 3, 'A2', NULL),     -- suitable / correct / proper
-(201738, 'مُنتَظِر ماندَن/بودَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to wait
+(201738, 'مُنتَظِر ماندَن', 'verb', NULL, NULL, 3, 'A2', NULL),  -- to wait
 (201739, 'مُهره', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- bead / chess piece / vertebra
 (201740, 'مُوج', 'noun', NULL, NULL, 3, 'A2', NULL),                   -- wave
 (201741, 'مُوجود', 'noun', NULL, NULL, 3, 'A2', NULL),           -- creature
@@ -1644,7 +1643,7 @@ VALUES
 (201785, 'نَهی', 'noun', NULL, NULL, 3, 'B1', NULL),             -- negative imperative
 (201786, 'نَپُخته', 'adjective', NULL, NULL, 3, 'B1', NULL),           -- half-cooked / uncooked
 (201787, 'نُرمال', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- normal
-(201788, 'نُقطه چین', 'noun', NULL, NULL, 3, 'A2', NULL),      -- dotted
+(201788, 'نُقطه‌چین', 'noun', NULL, NULL, 3, 'A2', NULL),      -- dotted
 (201790, 'نُوزاد', 'noun', NULL, NULL, 3, 'A2', NULL),          -- baby/newborn
 (201791, 'نِجات دادَن', 'verb', NULL, NULL, 3, 'A2', NULL),            -- to save / to rescue
 (201792, 'نِسبَت', 'noun', NULL, NULL, 3, 'A2', NULL),           -- relation
@@ -1669,13 +1668,13 @@ VALUES
 (201816, 'هَمچِنین', 'adverb', NULL, NULL, 3, 'A2', NULL),        -- also
 (201818, 'هَمین', 'pronoun/adjective', NULL, NULL, 3, 'A2', NULL), -- this
 (201819, 'هَنگام', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- time / occasion
-(201820, 'هَنگامی کِه', 'conjunction', NULL, NULL, 3, 'A2', NULL),     -- when / at the time when
+(201820, 'هَنگامی‌کِه', 'conjunction', NULL, NULL, 3, 'A2', NULL),     -- when / at the time when
 (201821, 'هَکِر', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- hacker
 (201822, 'هَیجان', 'noun', NULL, NULL, 3, 'A2', NULL),                 -- excitement / thrill
 (201823, 'هَیَجان‌اَنگیز', 'adjective', NULL, NULL, 3, 'A2', NULL),     -- exciting
 (201825, 'وارِد کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),     -- to enter
 (201827, 'واسه', 'preposition', NULL, NULL, 3, 'A2', NULL),     -- for (informal)
-(201828, 'واژه سازی', 'noun', NULL, NULL, 3, 'B1', NULL),       -- wordmaking
+(201828, 'واژه‌سازی', 'noun', NULL, NULL, 3, 'B1', NULL),       -- wordmaking
 (201829, 'ووشو', 'noun', NULL, NULL, 3, 'B1', NULL),                   -- wushu (martial art)
 (201830, 'وَحشی', 'adjective', NULL, NULL, 3, 'A2', NULL),       -- wild
 (201831, 'وَرزِشگاه', 'noun', NULL, NULL, 3, 'A2', NULL),       -- stadium
@@ -1708,7 +1707,7 @@ VALUES
 (201859, 'پُختَن', 'verb', NULL, NULL, 3, 'A2', NULL),          -- cooking
 (201860, 'پُرجَمعیَّت', 'adjective', NULL, NULL, 3, 'B1', NULL), -- populated / populous
 (201861, 'پیاده‌رَفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to walk
-(201862, 'پیاده رَوی', 'noun', NULL, NULL, 3, 'A2', NULL),            -- walking
+(201862, 'پیاده‌رَوی', 'noun', NULL, NULL, 3, 'A2', NULL),            -- walking
 (201865, 'پیش آمَدَن', 'verb', NULL, NULL, 3, 'A2', NULL),             -- to happen / to come up
 (201866, 'پیشخِدمَت', 'noun', NULL, NULL, 3, 'A2', NULL),              -- waiter / server
 (201867, 'پیشنَهاد', 'noun', NULL, NULL, 3, 'A2', NULL),               -- suggestion / proposal
@@ -1735,10 +1734,10 @@ VALUES
 (201890, 'کوچه', 'noun', NULL, NULL, 3, 'A2', NULL),            -- alley
 (201891, 'کَبود', 'adjective', NULL, NULL, 3, 'A2', NULL),             -- blue / bruised
 (201892, 'کَس', 'noun', NULL, NULL, 3, 'A2', NULL),            -- person
-(201893, 'کَسب و کار', 'noun', NULL, NULL, 3, 'A2', NULL),             -- business
+(201893, 'کَسب‌وکار', 'noun', NULL, NULL, 3, 'A2', NULL),             -- business
 (201894, 'کَلاغ', 'noun', NULL, NULL, 3, 'A2', NULL),          -- crow
 (201895, 'کَلِمات', 'noun', NULL, NULL, 3, 'A2', NULL),         -- words
-(201896, 'کَم و بیش', 'adverb', NULL, NULL, 3, 'A2', NULL),            -- more or less
+(201896, 'کَم‌وبیش', 'adverb', NULL, NULL, 3, 'A2', NULL),            -- more or less
 (201897, 'کَم‌رَنگ', 'adjective', NULL, NULL, 3, 'B1', NULL),    -- pale
 (201898, 'کُلّی', 'adjective', NULL, NULL, 3, 'A2', NULL),             -- general / wholesale
 (201899, 'کُمَک‌گِرِفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),    -- to get help
@@ -1770,7 +1769,7 @@ VALUES
 (201928, 'یونِسکو', 'noun', NULL, NULL, 3, 'B1', NULL),                -- UNESCO
 (201929, 'یوگا', 'noun', NULL, NULL, 3, 'A2', NULL),             -- yoga
 (201930, 'یِکسان', 'adjective', NULL, NULL, 3, 'A2', NULL),            -- equal / same
-(201931, 'یَک‌بار مَصرَف', 'adjective', NULL, NULL, 3, 'A2', NULL),    -- disposable / single-use
+(201931, 'یَک‌بار‌مَصرَف', 'adjective', NULL, NULL, 3, 'A2', NULL),    -- disposable / single-use
 (201932, 'یِک‌سالِگی', 'noun', NULL, NULL, 3, 'A2', NULL),      -- one year old
 (201933, 'آتَشفِشان', 'noun', NULL, NULL, 3, 'B2', NULL),              -- volcano
 (201934, 'آتَش‌سوزی', 'noun', NULL, NULL, 3, 'B2', NULL), -- fire (blaze/conflagration)
@@ -1807,7 +1806,7 @@ VALUES
 (201981, 'اَجزاء', 'noun', NULL, NULL, 3, 'C1', NULL),                 -- parts / components
 (201982, 'اَخذ کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),            -- to obtain
 (201983, 'اَدَبی', 'adjective', NULL, NULL, 3, 'B1', NULL),            -- literary
-(201984, 'اَرائه دادَن/کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),   -- to present
+(201984, 'اِرائه دادَن', 'verb', NULL, NULL, 3, 'B1', NULL),   -- to present
 (201985, 'اَز بَین بُردَن', 'verb', NULL, NULL, 3, 'B1', NULL),        -- to eliminate
 (201986, 'اَز دُنیا رَفتَن', 'verb', NULL, NULL, 3, 'B1', NULL),       -- to pass away
 (201987, 'اَز طَرَف', 'preposition / noun', NULL, NULL, 3, 'B1', NULL), -- from
@@ -1845,7 +1844,6 @@ VALUES
 (202019, 'بازیافت', 'noun', NULL, NULL, 3, 'B2', NULL),      -- recycle
 (202020, 'باسَوادی', 'noun', NULL, NULL, 3, 'C1', NULL),               -- literacy
 (202021, 'باعِث', 'noun', NULL, NULL, 3, 'A2', NULL),         -- cause
-(202022, 'باعِث شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to cause
 (202023, 'باوَر', 'noun', NULL, NULL, 3, 'A2', NULL),         -- belief
 (202024, 'باوَر کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to believe
 (202025, 'به‌آسانی', 'adverb', NULL, NULL, 3, 'B1', NULL),    -- easily
@@ -1879,14 +1877,14 @@ VALUES
 (202059, 'بُلبُل', 'noun', NULL, NULL, 3, 'B2', NULL),       -- nightingale
 (202060, 'بُلَندگو', 'noun', NULL, NULL, 3, 'B2', NULL),    -- speaker
 (202061, 'بِلافاصِله', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- instantly
-(202062, 'بِه تازِگی', 'adverb', NULL, NULL, 3, 'B2', NULL),           -- recently
+(202062, 'بِه‌تازِگی', 'adverb', NULL, NULL, 3, 'B2', NULL),           -- recently
 (202063, 'بِه حِساب آمَدَن', 'verb', NULL, NULL, 3, 'B1', NULL),       -- to be considered
-(202064, 'بِه روزرَسانی', 'noun', NULL, NULL, 3, 'C1', NULL),          -- update
+(202064, 'بِه‌روزرَسانی', 'noun', NULL, NULL, 3, 'C1', NULL),          -- update
 (202065, 'بِه شُمار رَفتَن', 'verb', NULL, NULL, 3, 'B2', NULL),       -- to be counted as
-(202066, 'بِه طورِ کُلّی', 'adverb', NULL, NULL, 3, 'B1', NULL),       -- generally
-(202067, 'بِه ویژه', 'adverb', NULL, NULL, 3, 'B1', NULL),            -- especially
+(202066, 'بِه‌طورِ کُلّی', 'adverb', NULL, NULL, 3, 'B1', NULL),       -- generally
+(202067, 'بِه‌ویژه', 'adverb', NULL, NULL, 3, 'B1', NULL),            -- especially
 (202068, 'بِه پایان رَسیدَن', 'verb', NULL, NULL, 3, 'B1', NULL),      -- to end / to finish
-(202069, 'بِه کُلّی', 'adverb', NULL, NULL, 3, 'B1', NULL),            -- completely
+(202069, 'بِه‌کُلّی', 'adverb', NULL, NULL, 3, 'B1', NULL),            -- completely
 (202070, 'بِهِشت', 'noun', NULL, NULL, 3, 'B1', NULL),          -- paradise
 (202071, 'بیکاری', 'noun', NULL, NULL, 3, 'B2', NULL),          -- unemployment
 (202072, 'بی‌خوابی', 'noun', NULL, NULL, 3, 'B2', NULL),        -- insomnia
@@ -1971,7 +1969,7 @@ VALUES
 (202156, 'جَدولِ کَلِماتِ مُتَقاطِع', 'noun', NULL, NULL, 3, 'C1', NULL), -- crossword puzzle
 (202157, 'جَذّاب', 'adjective', NULL, NULL, 3, 'B1', NULL),  -- interesting/attractive
 (202158, 'جَرّاح', 'noun', NULL, NULL, 3, 'B1', NULL),                 -- surgeon
-(202159, 'جَشنواره‌ سینَمایی', 'noun', NULL, NULL, 3, 'B2', NULL), -- film festival
+(202159, 'جَشنواره سینَمایی', 'noun', NULL, NULL, 3, 'B2', NULL), -- film festival
 (202160, 'جَمع کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),      -- to collect
 (202161, 'جَمعیَّت', 'noun', NULL, NULL, 3, 'B1', NULL),         -- population
 (202162, 'جَنگی', 'adjective', NULL, NULL, 3, 'B1', NULL),       -- war (adj)
@@ -1997,7 +1995,7 @@ VALUES
 (202182, 'حَق', 'noun', NULL, NULL, 3, 'A2', NULL),              -- right
 (202183, 'حَقیقَت', 'noun', NULL, NULL, 3, 'A2', NULL),          -- truth
 (202184, 'حَل کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),       -- to solve
-(202185, 'حَمل و نَقل', 'noun', NULL, NULL, 3, 'B1', NULL),     -- transportation
+(202185, 'حَمل‌ونَقل', 'noun', NULL, NULL, 3, 'B1', NULL),     -- transportation
 (202186, 'حَوادِث', 'noun', NULL, NULL, 3, 'B1', NULL),         -- accidents
 (202187, 'حَواست باشه', 'phrase', NULL, NULL, 3, 'B1', NULL), -- be careful!
 (202188, 'حَوصِله', 'noun', NULL, NULL, 3, 'B1', NULL),         -- mood/temper/patience
@@ -2032,7 +2030,7 @@ VALUES
 (202219, 'خِدَماتی', 'adjective', NULL, NULL, 3, 'B2', NULL),    -- service (adj)
 (202220, 'دائِمی', 'adjective', NULL, NULL, 3, 'B1', NULL),      -- permanent
 (202221, 'داخِلی', 'adjective', NULL, NULL, 3, 'B1', NULL),     -- internal/domestic
-(202222, 'دو بَرابَر', 'adjective', NULL, NULL, 3, 'B1', NULL), -- double
+(202222, 'دو‌بَرابَر', 'adjective', NULL, NULL, 3, 'B1', NULL), -- double
 (202223, 'دودکِش', 'noun', NULL, NULL, 3, 'B2', NULL),        -- chimney
 (202224, 'دودی', 'adjective', NULL, NULL, 3, 'B2', NULL),      -- sunglasses/smoky
 (202225, 'دَوران', 'noun', NULL, NULL, 3, 'B1', NULL),                  -- era / period
@@ -2043,10 +2041,10 @@ VALUES
 (202230, 'دَر بَرابَرِ کَسی', 'preposition', NULL, NULL, 3, 'B1', NULL), -- against / in front of s.o.
 (202231, 'دَر جَریان بودَن', 'verb', NULL, NULL, 3, 'B1', NULL),       -- to be aware / to be informed
 (202232, 'دَر حالِ حاضِر', 'adverb', NULL, NULL, 3, 'B1', NULL), -- currently
-(202233, 'دَر حالی کِه', 'conjunction', NULL, NULL, 3, 'B1', NULL),    -- while / whereas
+(202233, 'دَر حالی‌کِه', 'conjunction', NULL, NULL, 3, 'B1', NULL),    -- while / whereas
 (202234, 'دَر دَسترَس', 'adjective', NULL, NULL, 3, 'B2', NULL), -- available
 (202235, 'دَر دَسترَس بودَن', 'verb / noun', NULL, NULL, 3, 'B2', NULL), -- to be available
-(202236, 'دَر صورَتی که', 'conjunction', NULL, NULL, 3, 'B1', NULL), -- if
+(202236, 'دَر صورَتی‌که', 'conjunction', NULL, NULL, 3, 'B1', NULL), -- if
 (202237, 'دَر میلادِ مَسیح', 'noun', NULL, NULL, 3, 'B2', NULL),       -- in A.D. (Anno Domini)
 (202238, 'دَر واقِع', 'adverb', NULL, NULL, 3, 'B1', NULL),     -- actually
 (202239, 'دَرخواست', 'noun', NULL, NULL, 3, 'B1', NULL),      -- request
@@ -2079,7 +2077,7 @@ VALUES
 (202270, 'راحَتی', 'noun', NULL, NULL, 3, 'B1', NULL),         -- comfort
 (202271, 'راستی', 'adverb', NULL, NULL, 3, 'B1', NULL),        -- by the way
 (202272, 'راه اَنداختَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to launch
-(202273, 'راه اَندازی', 'noun', NULL, NULL, 3, 'B2', NULL),    -- Setting up
+(202273, 'راه‌اَندازی', 'noun', NULL, NULL, 3, 'B2', NULL),    -- Setting up
 (202274, 'راه اُفتادَن', 'verb', NULL, NULL, 3, 'A2', NULL),    -- to flow/to start moving
 (202275, 'راهنَمایی', 'noun', NULL, NULL, 3, 'B1', NULL),      -- guidance
 (202276, 'راهنَمایی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to guide
@@ -2096,7 +2094,7 @@ VALUES
 (202289, 'رویا', 'noun', NULL, NULL, 3, 'B1', NULL),           -- dream
 (202290, 'رویارویی', 'noun', NULL, NULL, 3, 'B2', NULL),               -- confrontation / encounter
 (202291, 'رَحمَت', 'noun', NULL, NULL, 3, 'B2', NULL),                 -- mercy / blessing
-(202292, 'رَسانه ای', 'adjective', NULL, NULL, 3, 'B2', NULL),         -- media-related
+(202292, 'رَسانه‌ای', 'adjective', NULL, NULL, 3, 'B2', NULL),         -- media-related
 (202293, 'رَفتار', 'noun', NULL, NULL, 3, 'A2', NULL),        -- behavior/manner
 (202294, 'رَوانشِناسی', 'noun', NULL, NULL, 3, 'B1', NULL),    -- psychology
 (202296, 'رُشد', 'noun', NULL, NULL, 3, 'B1', NULL),          -- growth
@@ -2158,12 +2156,12 @@ VALUES
 (202359, 'شُعبه', 'noun', NULL, NULL, 3, 'B2', NULL),          -- branch
 (202360, 'شُماره اِشتِراک', 'noun', NULL, NULL, 3, 'B2', NULL), -- subscription code
 (202361, 'شُکوه', 'noun', NULL, NULL, 3, 'B1', NULL),                  -- splendor / glory
-(202362, 'شِبهِ قاره', 'noun', NULL, NULL, 3, 'B2', NULL),            -- subcontinent
+(202362, 'شِبه‌قاره', 'noun', NULL, NULL, 3, 'B2', NULL),            -- subcontinent
 (202363, 'شِفاهی', 'adjective', NULL, NULL, 3, 'B2', NULL),     -- oral
 (202364, 'شِکایَت', 'noun', NULL, NULL, 3, 'B1', NULL),        -- complaint
 (202365, 'شِکَسته', 'adjective', NULL, NULL, 3, 'B1', NULL),     -- broken
 (202366, 'شِکَستِگی', 'noun', NULL, NULL, 3, 'B2', NULL),      -- Fracture/break
-(202367, 'شیشه گَر', 'noun', NULL, NULL, 3, 'B2', NULL),              -- glazier
+(202367, 'شیشه‌گَر', 'noun', NULL, NULL, 3, 'B2', NULL),              -- glazier
 (202368, 'شیمیایی', 'adjective', NULL, NULL, 3, 'B1', NULL),    -- chemical
 (202369, 'شیوع', 'noun', NULL, NULL, 3, 'B2', NULL),                   -- prevalence / outbreak
 (202370, 'شیوه', 'noun', NULL, NULL, 3, 'B1', NULL),           -- manner/method
@@ -2204,8 +2202,8 @@ VALUES
 (202410, 'غَوّاصی', 'noun', NULL, NULL, 3, 'B2', NULL),                -- diving / scuba diving
 (202411, 'غِیرِمُمکِن', 'adjective', NULL, NULL, 3, 'B1', NULL), -- impossible
 (202412, 'غِیره', 'abbreviation', NULL, NULL, 3, 'B2', NULL), -- etc.
-(202413, 'فارِغُ التَّحصیل', 'noun / adjective', NULL, NULL, 3, 'B2', NULL),       -- graduate
-(202414, 'فارِغُ التَّحصیلی', 'noun', NULL, NULL, 3, 'B2', NULL),      -- graduation
+(202413, 'فارِغُ‌التَّحصیل', 'noun / adjective', NULL, NULL, 3, 'B2', NULL),       -- graduate
+(202414, 'فارِغُ‌التَّحصیلی', 'noun', NULL, NULL, 3, 'B2', NULL),      -- graduation
 (202416, 'فایِده', 'noun', NULL, NULL, 3, 'B1', NULL),          -- benefit
 (202417, 'فوتوشاپ', 'noun', NULL, NULL, 3, 'C1', NULL),       -- photoshop
 (202418, 'فَوری', 'adjective', NULL, NULL, 3, 'B1', NULL),      -- instant/urgent
@@ -2317,7 +2315,6 @@ VALUES
 (202543, 'مُقَوّا', 'noun', NULL, NULL, 3, 'C1', NULL),          -- cardboard
 (202544, 'مُنتَشِرکَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),    -- to publish
 (202545, 'مُنتَظِر', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- waiting
-(202546, 'مُنتَظِرماندَن', 'verb', NULL, NULL, 3, 'B1', NULL),    -- to wait
 (202547, 'مُنتَقِل کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),        -- to transfer / to move
 (202548, 'مُنتَقِل‌شُدَن', 'verb', NULL, NULL, 3, 'B1', NULL),    -- to be transferred
 (202549, 'مُنصَرِف شُدَن', 'verb', NULL, NULL, 3, 'B2', NULL),         -- to give up / to change one's mind
@@ -2368,7 +2365,6 @@ VALUES
 (202607, 'هَم‌مَعنی', 'noun', NULL, NULL, 3, 'C1', NULL),      -- synonym
 (202610, 'هَیَجان‌زَده', 'adjective', NULL, NULL, 3, 'B2', NULL),  -- excited
 (202611, 'هُنَرمَند', 'noun', NULL, NULL, 3, 'B1', NULL),       -- artist
-(202612, 'هِنگام/دَرهِنگام', 'preposition', NULL, NULL, 3, 'B1', NULL), -- while
 (202613, 'واریز', 'noun', NULL, NULL, 3, 'B2', NULL),          -- deposit
 (202614, 'واقِعی', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- real
 (202616, 'واژگون کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),          -- to turn upside down / to overturn
@@ -2393,9 +2389,9 @@ VALUES
 (202638, 'پَسوَند', 'noun', NULL, NULL, 3, 'C1', NULL),         -- suffix
 (202639, 'پَنچَر شُدَن', 'verb', NULL, NULL, 3, 'B2', NULL),    -- To have a puncture/flat
 (202640, 'پُخته', 'adjective', NULL, NULL, 3, 'B1', NULL),      -- baked / ripe
-(202641, 'پُر اِنِرژی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- energetic
-(202643, 'پُر خَطَر', 'adjective', NULL, NULL, 3, 'B1', NULL),   -- risky
-(202644, 'پُرسِش واژه', 'noun', NULL, NULL, 3, 'B2', NULL),     -- question word
+(202641, 'پُر‌اِنِرژی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- energetic
+(202643, 'پُر‌خَطَر', 'adjective', NULL, NULL, 3, 'B1', NULL),   -- risky
+(202644, 'پُرسِش‌واژه', 'noun', NULL, NULL, 3, 'B2', NULL),     -- question word
 (202645, 'پُرسِشی', 'adjective', NULL, NULL, 3, 'C1', NULL),    -- interrogative
 (202646, 'پِزِشکی', 'adjective', NULL, NULL, 3, 'B1', NULL),    -- medical
 (202647, 'پِنهان', 'adjective', NULL, NULL, 3, 'B1', NULL),     -- hidden
@@ -2447,7 +2443,7 @@ VALUES
 (202701, 'گاهی اوقات', 'adverb', NULL, NULL, 3, 'B1', NULL),    -- sometimes
 (202702, 'گوناگون', 'adjective', NULL, NULL, 3, 'B2', NULL),     -- various
 (202703, 'گِرایِش', 'noun', NULL, NULL, 3, 'B2', NULL),                -- tendency / inclination
-(202704, 'گَرد و خاک', 'noun', NULL, NULL, 3, 'B2', NULL),      -- dust
+(202704, 'گَرد‌وخاک', 'noun', NULL, NULL, 3, 'B2', NULL),      -- dust
 (202705, 'گَردِشگَر', 'noun', NULL, NULL, 3, 'C1', NULL),       -- tourist
 (202706, 'گَشتَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to look for
 (202707, 'گَشت‌وُگُذار', 'noun', NULL, NULL, 3, 'B1', NULL),     -- sightseeing
@@ -2488,7 +2484,7 @@ VALUES
 (202746, 'اطرافیان', 'noun', NULL, NULL, 3, 'C1', NULL),   -- acquaintances / those around
 (202747, 'اطمینان داشتَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to be sure / have confidence
 (202748, 'اِظهارِنَظَر', 'noun', NULL, NULL, 3, 'C1', NULL), -- comment / expression of opinion
-(202749, 'اعتماد به نَفس', 'noun', NULL, NULL, 3, 'B2', NULL), -- self confidence
+(202749, 'اعتماد‌به‌نَفس', 'noun', NULL, NULL, 3, 'B2', NULL), -- self confidence
 (202750, 'اعتِراف', 'noun', NULL, NULL, 3, 'B2', NULL),     -- confession
 (202751, 'اعلام', 'noun', NULL, NULL, 3, 'B2', NULL),       -- declaration
 (202752, 'اِعلام کَردَن', 'verb', NULL, NULL, 3, 'B2', NULL),  -- to announce
@@ -2505,7 +2501,7 @@ VALUES
 (202763, 'اُستُوا', 'noun', NULL, NULL, 3, 'C1', NULL),     -- equator
 (202764, 'اُفتِ فِشارِ خون', 'noun', NULL, NULL, 3, 'C1', NULL), -- low blood pressure
 (202765, 'اِستِثنا', 'noun', NULL, NULL, 3, 'C1', NULL),    -- exception
-(202767, 'اِستِرِس زا', 'adjective', NULL, NULL, 3, 'C1', NULL), -- stressful
+(202767, 'اِستِرِس‌زا', 'adjective', NULL, NULL, 3, 'C1', NULL), -- stressful
 (202768, 'اِستِفراغ', 'noun', NULL, NULL, 3, 'C1', NULL),   -- vomit
 (202769, 'ایراد', 'noun', NULL, NULL, 3, 'C1', NULL),       -- drawback
 (202770, 'ایزوتوپ', 'noun', NULL, NULL, 3, 'C1', NULL),                -- isotope
@@ -2520,7 +2516,7 @@ VALUES
 (202779, 'به‌تَدریج', 'adverb', NULL, NULL, 3, 'C1', NULL),    -- gradually
 (202782, 'به‌مَحضی اینکه', 'conjunction', NULL, NULL, 3, 'C2', NULL), -- immediately
 (202783, 'بودجه', 'noun', NULL, NULL, 3, 'C1', NULL),        -- budget
-(202784, 'بَخیه‌زَدَن/کَردَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to stitch
+(202784, 'بَخیه زَدَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to stitch
 (202786, 'بَدَنه', 'noun', NULL, NULL, 3, 'C1', NULL),       -- body (structure)
 (202787, 'بَدیهی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- obvious
 (202788, 'بَرخورد', 'noun', NULL, NULL, 3, 'B2', NULL),      -- encounter
@@ -2540,7 +2536,7 @@ VALUES
 (202806, 'تأسیس', 'noun', NULL, NULL, 3, 'C1', NULL),       -- establishment
 (202807, 'تأسیس کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),  -- to establish
 (202808, 'تاریخچه', 'noun', NULL, NULL, 3, 'C1', NULL),      -- history
-(202809, 'تازه کَشف‌شُده', 'adjective', NULL, NULL, 3, 'C1', NULL), -- newly discovered
+(202809, 'تازه‌کَشف‌شُده', 'adjective', NULL, NULL, 3, 'C1', NULL), -- newly discovered
 (202810, 'تازه‌دَم', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- fresh (tea)
 (202811, 'تولیدات', 'noun', NULL, NULL, 3, 'C1', NULL),      -- products
 (202812, 'تولیدِ مِثل', 'noun', NULL, NULL, 3, 'C1', NULL),   -- reproduction
@@ -2561,7 +2557,7 @@ VALUES
 (202830, 'تَغییرات', 'noun', NULL, NULL, 3, 'C1', NULL),      -- changes
 (202831, 'تَقاضا کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),  -- to request
 (202832, 'تَقریبی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- approximate
-(202833, 'تَقسیم نَشُدَنی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- indivisible
+(202833, 'تَقسیم‌نَشُدَنی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- indivisible
 (202834, 'تَقویَت', 'noun', NULL, NULL, 3, 'C1', NULL),       -- reinforcement
 (202835, 'تَمامی', 'adjective', NULL, NULL, 3, 'B2', NULL),    -- all
 (202836, 'تَمایُل', 'noun', NULL, NULL, 3, 'C1', NULL),        -- desire
@@ -2691,7 +2687,7 @@ VALUES
 (202961, 'شایِستِگی', 'noun', NULL, NULL, 3, 'C1', NULL),      -- eligibility
 (202962, 'شورَوی', 'noun / adjective', NULL, NULL, 3, 'C1', NULL),         -- soviet union
 (202963, 'شَخصیَّت‌پردازی', 'noun', NULL, NULL, 3, 'C1', NULL), -- characterization
-(202964, 'شَر و شور', 'noun', NULL, NULL, 3, 'C1', NULL),      -- fervor/passion
+(202964, 'شَر‌وشور', 'noun', NULL, NULL, 3, 'C1', NULL),      -- fervor/passion
 (202965, 'شَرطی', 'adjective', NULL, NULL, 3, 'C1', NULL),      -- conditional
 (202966, 'شَرق‌شِناسی', 'noun', NULL, NULL, 3, 'C1', NULL),            -- orientalism
 (202967, 'شَهرنِشینی', 'noun', NULL, NULL, 3, 'C2', NULL),     -- urbanism
@@ -2855,7 +2851,7 @@ VALUES
 (203141, 'پَسَندیده', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- desirable
 (203142, 'پَس‌اَنداز', 'noun', NULL, NULL, 3, 'C2', NULL),      -- saving
 (203143, 'پَناه بُردَن', 'verb', NULL, NULL, 3, 'C1', NULL),     -- to take shelter
-(203144, 'پُر دَرآمَد', 'adjective', NULL, NULL, 3, 'C1', NULL),  -- high-paying
+(203144, 'پُر‌دَرآمَد', 'adjective', NULL, NULL, 3, 'C1', NULL),  -- high-paying
 (203145, 'پُرشوری', 'adjective', NULL, NULL, 3, 'C2', NULL),    -- passionate
 (203146, 'پُشتکار', 'noun', NULL, NULL, 3, 'C1', NULL),        -- perseverance
 (203148, 'پیدایِش', 'noun', NULL, NULL, 3, 'C1', NULL),      -- genesis/emergence
@@ -3115,7 +3111,7 @@ VALUES
 (203417, 'فَراموش', 'noun', NULL, NULL, 3, 'A2', NULL), -- forgetting (فراموش کردن = to forget)
 (203418, 'سُوال', 'noun', NULL, NULL, 3, 'A1', NULL), -- question
 (203419, 'قَبلاً', 'adverb', NULL, NULL, 3, 'A2', NULL), -- previously
-(203420, 'راجِع بِه', 'preposition', NULL, NULL, 3, 'B1', NULL), -- regarding / about
+(203420, 'راجِع‌بِه', 'preposition', NULL, NULL, 3, 'B1', NULL), -- regarding / about
 (203421, 'خَفه', 'adjective', NULL, NULL, 3, 'A2', NULL), -- mute / quiet (خفه شو! = shut up!)
 (203422, 'قَضیه', 'noun', NULL, NULL, 3, 'A2', NULL), -- matter / story
 (203423, 'کُشتَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to kill
@@ -3127,7 +3123,7 @@ VALUES
 (203430, 'قَتل', 'noun', NULL, NULL, 3, 'A2', NULL), -- murder
 (203432, 'مُلاقات', 'noun', NULL, NULL, 3, 'A2', NULL), -- meeting / visit (ملاقات کردن = to visit)
 (203433, 'کوچولو', 'adjective', NULL, NULL, 3, 'A2', NULL), -- little / tiny (affectionate)
-(203434, 'بِه نَظَر', 'adverb', NULL, NULL, 3, 'A2', NULL), -- it seems / in one's opinion
+(203434, 'بِه‌نَظَر', 'adverb', NULL, NULL, 3, 'A2', NULL), -- it seems / in one's opinion
 (203436, 'ماندَن', 'verb', NULL, NULL, 3, 'A1', NULL), -- to remain / to stay
 (203437, 'اُمیدوار', 'adjective', NULL, NULL, 3, 'A2', NULL), -- hopeful (امیدوار بودن = to hope)
 (203438, 'زِندان', 'noun', NULL, NULL, 3, 'A2', NULL), -- prison
@@ -3849,7 +3845,7 @@ VALUES
 (204166, 'شُل', 'adjective', NULL, NULL, 3, 'A2', NULL), -- loose / slack
 (204167, 'خوراک', 'noun', NULL, NULL, 3, 'A2', NULL), -- food / dish
 (204168, 'فایل', 'noun', NULL, NULL, 3, 'A2', NULL), -- file (loanword)
-(204169, 'مُنحَصِر بِه فَرد', 'adjective', NULL, NULL, 3, 'B2', NULL), -- exclusive / unique
+(204169, 'مُنحَصِر‌بِه‌فَرد', 'adjective', NULL, NULL, 3, 'B2', NULL), -- exclusive / unique
 (204170, 'عَهد', 'noun', NULL, NULL, 3, 'B1', NULL), -- era / covenant
 (204171, 'عَظیم', 'adjective', NULL, NULL, 3, 'B1', NULL), -- immense / great
 (204172, 'تُرمُز', 'noun', NULL, NULL, 3, 'A2', NULL), -- brake (loanword)
@@ -3896,7 +3892,6 @@ VALUES
 (204214, 'حَقیقی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- real / true
 (204215, 'مُچ', 'noun', NULL, NULL, 3, 'A2', NULL), -- wrist
 (204216, 'وارِث', 'noun', NULL, NULL, 3, 'B1', NULL), -- heir
-(204217, 'بَعدِازظُهر', 'noun', NULL, NULL, 3, 'A1', NULL), -- afternoon
 (204218, 'لاغَر', 'adjective', NULL, NULL, 3, 'A2', NULL), -- thin / skinny
 (204219, 'ساحِره', 'noun', NULL, NULL, 3, 'B1', NULL), -- witch (female sorceress)
 (204220, 'عِطر', 'noun', NULL, NULL, 3, 'A2', NULL), -- perfume
@@ -5479,7 +5474,7 @@ VALUES
 (205827, 'ایفا', 'noun', NULL, NULL, 3, 'B2', NULL), -- performance / fulfillment (formal; ایفا کردن = to fulfill [a role])
 (205828, 'کارناوال', 'noun', NULL, NULL, 3, 'B1', NULL), -- carnival (loanword)
 (205829, 'شامپانزه', 'noun', NULL, NULL, 3, 'B1', NULL), -- chimpanzee (loanword)
-(205830, 'عَصر بِخِیر', 'interjection', NULL, NULL, 3, 'A2', NULL), -- good afternoon
+(205830, 'عَصر‌بِخِیر', 'interjection', NULL, NULL, 3, 'A2', NULL), -- good afternoon
 (205831, 'تِراکتور', 'noun', NULL, NULL, 3, 'B1', NULL), -- tractor (loanword)
 (205832, 'باطِن', 'noun', NULL, NULL, 3, 'C1', NULL), -- inner self / essence (formal)
 (205833, 'آلزایمر', 'noun', NULL, NULL, 3, 'B2', NULL), -- Alzheimer's (loanword, medical)
@@ -8457,7 +8452,7 @@ VALUES
 (208827, 'مالِ او', 'pronoun', NULL, NULL, 3, 'A1', NULL), -- his / her / its
 (208828, 'مالِ ما', 'pronoun', NULL, NULL, 3, 'A1', NULL), -- our / ours
 (208829, 'مالِ آنها', 'pronoun', NULL, NULL, 3, 'A1', NULL), -- their / theirs
-(208830, 'هَر چیزی', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- anything
+(208830, 'هَر‌چیزی', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- anything
 (208831, 'بیشتَرین', 'adjective', NULL, NULL, 3, 'A2', NULL), -- most
 (208832, 'آن سو', 'preposition', NULL, NULL, 3, 'B2', NULL), -- across / the other side of
 (208833, 'ـِ', 'particle', NULL, NULL, 3, 'EX', NULL), -- of (possessive/linking ezafe)
@@ -8540,7 +8535,7 @@ VALUES
 (208924, 'کپی کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to copy
 (208925, 'طَرّاحی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to design
 (208926, 'هِدایَت کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to direct / to lead / to guide
-(208927, 'دو بَرابَر کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to double
+(208927, 'دو‌بَرابَر کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to double
 (208928, 'دانلود کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to download
 (208929, 'خواب دیدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to dream
 (208931, 'چَربی', 'noun', NULL, NULL, 3, 'A2', NULL), -- fat (substance)
@@ -8576,7 +8571,7 @@ VALUES
 (208968, 'بَلند کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to lift
 (208969, 'پُست کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to mail
 (208970, 'هیچکُدام', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- neither
-(208971, 'پُرسَر و صِدا', 'adjective', NULL, NULL, 3, 'B1', NULL), -- noisy
+(208971, 'پُرسَر‌وصِدا', 'adjective', NULL, NULL, 3, 'B1', NULL), -- noisy
 (208973, 'پیشنَهاد دادَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to offer
 (208974, 'سازماندِهی کَردَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to organise
 (208975, 'خودِمان', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- ourselves
@@ -8629,7 +8624,7 @@ VALUES
 (209027, 'پوشانِدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to cover
 (209028, 'شَک کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to doubt
 (209031, 'بَرنامه زَمانی', 'noun', NULL, NULL, 3, 'A2', NULL), -- schedule
-(209034, 'یِک جایی', 'adverb', NULL, NULL, 3, 'A2', NULL), -- somewhere
+(209034, 'یِک‌جایی', 'adverb', NULL, NULL, 3, 'A2', NULL), -- somewhere
 (209035, 'مُوَفَّق شُدَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to succeed
 (209036, 'کُت‌شَلوار', 'noun', NULL, NULL, 3, 'B2', NULL), -- suit
 (209037, 'فَرض کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to suppose
@@ -8654,11 +8649,11 @@ VALUES
 (209067, 'شِگِفت‌زَده', 'adjective', NULL, NULL, 3, 'C1', NULL), -- amazed
 (209068, 'بلندپَرواز', 'adjective', NULL, NULL, 3, 'C1', NULL), -- ambitious
 (209069, 'عَصَبانی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to annoy
-(209071, 'آزار دِهَنده', 'adjective', NULL, NULL, 3, 'B2', NULL), -- annoying
+(209071, 'آزار‌دِهَنده', 'adjective', NULL, NULL, 3, 'B2', NULL), -- annoying
 (209072, 'عُذرخواهی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to apologise
 (209073, 'قَدردانی کَردَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to appreciate
 (209076, 'ضَمیمه کَردَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to attach
-(209077, 'بِه عَقَب', 'adverb', NULL, NULL, 3, 'B1', NULL), -- backwards
+(209077, 'بِه‌عَقَب', 'adverb', NULL, NULL, 3, 'B1', NULL), -- backwards
 (209081, 'نَفَس کِشیدَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to breathe
 (209082, 'دَفن کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to bury
 (209083, 'پَردیس', 'noun', NULL, NULL, 3, 'C1', NULL), -- campus
@@ -8674,9 +8669,9 @@ VALUES
 (209094, 'گیج کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to confuse
 (209096, 'مُتقاعِد کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to convince
 (209097, 'لِباسِ نَمایِش', 'noun', NULL, NULL, 3, 'B1', NULL), -- costume
-(209099, 'پوشیده شُده', 'adjective', NULL, NULL, 3, 'B1', NULL), -- covered
+(209099, 'پوشیده‌شُده', 'adjective', NULL, NULL, 3, 'B1', NULL), -- covered
 (209100, 'دِسکتاپ', 'noun', NULL, NULL, 3, 'C1', NULL), -- desktop
-(209103, 'لِباس پوشیده', 'adjective', NULL, NULL, 3, 'B1', NULL), -- dressed
+(209103, 'لِباس‌پوشیده', 'adjective', NULL, NULL, 3, 'B1', NULL), -- dressed
 (209104, 'سَررَسید', 'adjective', NULL, NULL, 3, 'C1', NULL), -- due
 (209105, 'شَرقی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- eastern
 (209106, 'لَبه', 'noun', NULL, NULL, 3, 'B1', NULL), -- edge
@@ -8792,7 +8787,7 @@ VALUES
 (209279, 'خُلاصه کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to summarise
 (209281, 'زِنده ماندَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to survive
 (209284, 'عَلائِم', 'noun', NULL, NULL, 3, 'B1', NULL), -- symptom
-(209285, 'با اِستِعداد', 'adjective', NULL, NULL, 3, 'B1', NULL), -- talented
+(209285, 'با‌اِستِعداد', 'adjective', NULL, NULL, 3, 'B1', NULL), -- talented
 (209286, 'نَوار', 'noun', NULL, NULL, 3, 'B1', NULL), -- tape
 (209287, 'تَمایُل داشتَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to tend
 (209288, 'مَوضوع اَصلی', 'noun', NULL, NULL, 3, 'B1', NULL), -- theme
@@ -8806,7 +8801,7 @@ VALUES
 (209303, 'هُشدار دادَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to warn
 (209304, 'وَزن کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to weigh
 (209305, 'غَربی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- western
-(209306, 'هَر چه', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- whatever
+(209306, 'هَر‌چه', 'pronoun', NULL, NULL, 3, 'A2', NULL), -- whatever
 (209308, 'داد زَدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to yell
 (209309, 'جَذب کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to absorb
 (209310, 'قابِلِ قَبول', 'adjective', NULL, NULL, 3, 'B2', NULL), -- acceptable
@@ -8890,7 +8885,7 @@ VALUES
 (209446, 'حَواس‌پَرت کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to distract
 (209447, 'توزیع کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to distribute
 (209449, 'تَسَلُّط داشتَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to dominate
-(209450, 'بِه سَمتِ پایین', 'adverb', NULL, NULL, 3, 'B2', NULL), -- downwards
+(209450, 'بِه‌سَمتِ پایین', 'adverb', NULL, NULL, 3, 'B2', NULL), -- downwards
 (209451, 'پیش‌نَویس', 'noun', NULL, NULL, 3, 'C2', NULL), -- draft
 (209452, 'بِه‌طورِ چِشمگیر', 'adverb', NULL, NULL, 3, 'C2', NULL), -- dramatically
 (209453, 'کِسِل‌کُننده', 'adjective', NULL, NULL, 3, 'C1', NULL), -- dull
@@ -9005,7 +9000,7 @@ VALUES
 (209619, 'اِطاعَت کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to obey
 (209621, 'اِشغال کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to occupy
 (209623, 'رَنجاندَن', 'verb', NULL, NULL, 3, 'C2', NULL), -- to offend
-(209624, 'بِه بَعد', 'adverb', NULL, NULL, 3, 'B2', NULL), -- onwards
+(209624, 'بِه‌بَعد', 'adverb', NULL, NULL, 3, 'B2', NULL), -- onwards
 (209625, 'اُپِرا', 'noun', NULL, NULL, 3, 'C1', NULL), -- opera
 (209628, 'نوری', 'adjective', NULL, NULL, 3, 'C1', NULL), -- optical
 (209629, 'بیرونی', 'adjective', NULL, NULL, 3, 'C1', NULL), -- outer
@@ -9069,7 +9064,7 @@ VALUES
 (209721, 'بِه‌زودی', 'adverb', NULL, NULL, 3, 'C1', NULL), -- shortly
 (209722, 'خواهَر یا بَرادَر', 'noun', NULL, NULL, 3, 'B2', NULL), -- sibling
 (209726, 'اِصطِلاحاً', 'adjective', NULL, NULL, 3, 'C2', NULL), -- so-called
-(209727, 'یِک زَمانی', 'adverb', NULL, NULL, 3, 'B2', NULL), -- sometime
+(209727, 'یِک‌زَمانی', 'adverb', NULL, NULL, 3, 'B2', NULL), -- sometime
 (209732, 'دیدَنی', 'adjective', NULL, NULL, 3, 'C1', NULL), -- spectacular
 (209733, 'حَدس و گُمان زَدَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to speculate
 (209734, 'گُمانه‌زَنی', 'noun', NULL, NULL, 3, 'C1', NULL), -- speculation
@@ -9082,7 +9077,6 @@ VALUES
 (209746, 'تَحریک کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to stimulate
 (209747, 'مَوجودی', 'noun', NULL, NULL, 3, 'C1', NULL), -- stock
 (209748, 'کِش آمَدَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to stretch
-(209751, 'اَرائه دادَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to submit
 (209752, 'بِه‌اَندازه‌یِ کافی', 'adverb', NULL, NULL, 3, 'B2', NULL), -- sufficiently
 (209754, 'مُحاصِره کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to surround
 (209755, 'مُعَلَّق کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to suspend
@@ -9109,7 +9103,7 @@ VALUES
 (209787, 'بَرعُهده گِرِفتَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to undertake
 (209788, 'آشکار شُدَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to unfold
 (209789, 'مُتَّحِد کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to unite
-(209790, 'بِه سَمتِ بالا', 'adverb', NULL, NULL, 3, 'B2', NULL), -- upwards
+(209790, 'بِه‌سَمتِ بالا', 'adverb', NULL, NULL, 3, 'B2', NULL), -- upwards
 (209794, 'مُتَفاوَت بودَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to vary
 (209795, 'مَحَلِّ بَرگُزاری', 'noun', NULL, NULL, 3, 'C1', NULL), -- venue
 (209796, 'بِه‌طورِ داوَطَلَبانه', 'adverb', NULL, NULL, 3, 'C1', NULL), -- voluntarily
@@ -9312,7 +9306,7 @@ VALUES
 (210123, 'بَرداشتِ مَحصول', 'noun', NULL, NULL, 3, 'C1', NULL), -- harvest
 (210124, 'نَفرَت', 'noun', NULL, NULL, 3, 'C1', NULL), -- hatred
 (210125, 'تَسخیر کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL), -- to haunt
-(210127, 'اَز این‌رو', 'adverb', NULL, NULL, 3, 'C1', NULL), -- hence
+(210127, 'اَز‌این‌رو', 'adverb', NULL, NULL, 3, 'C1', NULL), -- hence
 (210128, 'تِشدید کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL), -- to heighten
 (210129, 'سِلسِله‌مَراتِب', 'noun', NULL, NULL, 3, 'C2', NULL), -- hierarchy
 (210131, 'ایدئولوژیک', 'adjective', NULL, NULL, 3, 'C2', NULL), -- ideological
@@ -9514,7 +9508,7 @@ VALUES
 (210457, 'پَس‌اَز‌آن', 'adverb', NULL, NULL, 3, 'C2', NULL), -- thereafter
 (210458, 'بِدین‌تَرتیب', 'adverb', NULL, NULL, 3, 'C2', NULL), -- thereby
 (210459, 'بِسیار هیجان‌زَده', 'adjective', NULL, NULL, 3, 'C1', NULL), -- thrilled
-(210461, 'جَزر و مَد', 'noun', NULL, NULL, 3, 'C2', NULL), -- tide
+(210461, 'جَزر‌ومَد', 'noun', NULL, NULL, 3, 'C2', NULL), -- tide
 (210462, 'سِفت کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to tighten
 (210463, 'چوبِ‌ساختِمانی', 'noun', NULL, NULL, 3, 'C2', NULL), -- timber
 (210464, 'بِه‌موقِع', 'adjective / adverb', NULL, NULL, 3, 'C2', NULL), -- timely
@@ -10475,7 +10469,7 @@ VALUES
 (211889, 'جِدّیَّت و وَقار', 'noun', NULL, NULL, 3, 'C2', NULL), -- solemnity
 (211891, 'دِلواپَسِ‌رَفاهِ‌دیگَران', 'adjective', NULL, NULL, 3, 'C2', NULL), -- solicitous
 (211892, 'تَک‌گوییِ‌نَمایِشی', 'noun', NULL, NULL, 3, 'C2', NULL), -- soliloquy
-(211893, 'اِنقِلابِ‌تابِستانی/زِمِستانی', 'noun', NULL, NULL, 3, 'C2', NULL), -- solstice
+(211893, 'اِنقِلابِ‌تابِستانی', 'noun', NULL, NULL, 3, 'C2', NULL), -- solstice
 (211894, 'غَمگین و تیره', 'adjective', NULL, NULL, 3, 'C2', NULL), -- sombre
 (211895, 'دانِشجویِ‌سالِ‌دوم', 'noun', NULL, NULL, 3, 'C2', NULL), -- sophomore
 (211897, 'حاکِمِ‌مُستَقِل', 'noun', NULL, NULL, 3, 'C2', NULL), -- sovereign
@@ -11241,7 +11235,7 @@ VALUES
 (212940, 'اِرتِجاعی', 'adjective', NULL, NULL, 3, 'C1', NULL), -- reactionary
 (212941, 'پیش‌پَرداخت', 'noun', NULL, NULL, 3, 'B1', NULL), -- advance payment
 (212943, 'عارِف', 'noun', NULL, NULL, 3, 'C1', NULL), -- mystic
-(212944, 'فیلد مارشال', 'noun', NULL, NULL, 3, 'EX', NULL), -- field marshal
+(212944, 'فیلد‌مارشال', 'noun', NULL, NULL, 3, 'EX', NULL), -- field marshal
 (212948, 'فُتوحات', 'noun', NULL, NULL, 3, 'C2', NULL), -- conquests
 (212952, 'گازِسارین', 'noun', NULL, NULL, 3, 'EX', NULL), -- sarin
 (212980, 'شِوید', 'noun', NULL, NULL, 3, 'A1', NULL),   -- dill
@@ -11250,18 +11244,18 @@ VALUES
 (212983, 'مَنظور داشتَن', 'verb', NULL, NULL, 3, 'A1', NULL),   -- to mean
 (212984, 'اَز‌این‌پَس', 'adverb', NULL, NULL, 3, 'A1', NULL),   -- following / from now on
 (212985, 'اُروپایی', 'adjective', NULL, NULL, 3, 'A2', NULL),   -- European
-(212986, 'تا زَمانی که', 'conjunction', NULL, NULL, 3, 'A1', NULL),   -- as long as / provided that
+(212986, 'تا زَمانی‌که', 'conjunction', NULL, NULL, 3, 'A1', NULL),   -- as long as / provided that
 (212987, 'مُعتَبَر بودَن', 'verb', NULL, NULL, 3, 'A2', NULL),   -- to be valid / in effect
 (212988, 'دُولَت', 'noun', NULL, NULL, 3, 'A1', NULL),   -- state / nation
 (212989, 'مَبادا', 'particle', NULL, NULL, 3, 'A2', NULL),   -- don't (negative imperative particle)
 (212990, 'اُلَمپیک', 'adjective', NULL, NULL, 3, 'A2', NULL),   -- Olympic
-(212991, 'هَر قَدَر', 'pronoun', NULL, NULL, 3, 'A1', NULL),   -- as much / as many as
+(212991, 'هَر‌قَدَر', 'pronoun', NULL, NULL, 3, 'A1', NULL),   -- as much / as many as
 (212992, 'اَز نَظَرِ سیاسی', 'adverb', NULL, NULL, 3, 'A2', NULL),   -- politically
 (212993, 'بَرایِ اینکه', 'conjunction', NULL, NULL, 3, 'A1', NULL),   -- in order that
 (212994, 'قَرار اَست', 'verb', NULL, NULL, 3, 'A1', NULL),   -- to be about to / supposed to
 (212995, 'اِمروزی', 'adjective', NULL, NULL, 3, 'A2', NULL),   -- today's / current
 (212996, 'حِمایَت کَردَن', 'verb', NULL, NULL, 3, 'A1', NULL),   -- to support
-(212997, 'به نَفع', 'preposition', NULL, NULL, 3, 'A2', NULL),   -- in favor of
+(212997, 'به‌نَفع', 'preposition', NULL, NULL, 3, 'A2', NULL),   -- in favor of
 (212998, 'هَدَر دادَن', 'verb', NULL, NULL, 3, 'A1', NULL),   -- to waste
 (212999, 'زَمینی', 'adjective', NULL, NULL, 3, 'A1', NULL),   -- terrestrial / land-
 (213000, 'رَنگ کَردَن', 'verb', NULL, NULL, 3, 'A1', NULL),   -- to color / paint
@@ -11322,7 +11316,7 @@ VALUES
 (213060, 'نُمَره‌دِهی', 'noun', NULL, NULL, 3, 'B1', NULL),   -- grading / scoring
 (213061, 'شِتاب دادَن', 'verb', NULL, NULL, 3, 'B2', NULL),   -- to hurry (someone) / hasten
 (213062, 'کِتاب‌شِناسی', 'noun', NULL, NULL, 3, 'B1', NULL),   -- bibliography
-(213064, 'به سَمتِ شُمال', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- northward
+(213064, 'به‌سَمتِ شُمال', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- northward
 (213065, 'فُحش دادَن', 'verb', NULL, NULL, 3, 'B2', NULL),   -- to curse / insult
 (213066, 'غَرق کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),   -- to sink / submerge (something)
 (213068, 'زَبانی', 'adjective', NULL, NULL, 3, 'B2', NULL),   -- linguistic
@@ -11364,7 +11358,7 @@ VALUES
 (213109, 'اَز نَظَرِ حُقوقی', 'adverb', NULL, NULL, 3, 'B2', NULL),   -- legally
 (213110, 'طَرزِ فِکر', 'noun', NULL, NULL, 3, 'B1', NULL),   -- mentality
 (213111, 'خالی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL),   -- to unload
-(213112, 'به زیبایی', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- beautifully
+(213112, 'به‌زیبایی', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- beautifully
 (213113, 'پاس', 'noun', NULL, NULL, 3, 'B1', NULL),   -- pass
 (213114, 'عید پاک', 'noun', NULL, NULL, 3, 'B2', NULL),   -- Easter
 (213115, 'شاعِرانه', 'adjective', NULL, NULL, 3, 'B2', NULL),   -- poetic
@@ -11377,7 +11371,7 @@ VALUES
 (213122, 'شَرط‌بَندی', 'noun', NULL, NULL, 3, 'B2', NULL),   -- bet / wager
 (213123, 'تَشکیل دادَن', 'verb', NULL, NULL, 3, 'B1', NULL),   -- to form / constitute
 (213124, 'به‌طورِ تَصادُفی', 'adverb', NULL, NULL, 3, 'B1', NULL),   -- randomly
-(213125, 'به لِحاظِ مادّی', 'adverb', NULL, NULL, 3, 'B2', NULL),   -- materially
+(213125, 'به‌لِحاظِ مادّی', 'adverb', NULL, NULL, 3, 'B2', NULL),   -- materially
 (213126, 'فَرض می‌شَوَد', 'verb', NULL, NULL, 3, 'B1', NULL),   -- it is supposed / assumed
 (213127, 'دارویی', 'adjective', NULL, NULL, 3, 'B1', NULL),   -- pharmaceutical
 (213128, 'دوستانه', 'adverb / adjective', NULL, NULL, 3, 'B1', NULL),   -- in a friendly way
@@ -11460,12 +11454,12 @@ VALUES
 (213217, 'اِستِعاری', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- figurative / metaphorical
 (213218, 'دَفتَرِ ثَبت', 'noun', NULL, NULL, 3, 'C1', NULL),   -- registry
 (213219, 'عایِق کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to insulate / isolate
-(213220, 'به سَمتِ جُنوب', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- southward
+(213220, 'به‌سَمتِ جُنوب', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- southward
 (213221, 'دوباره دیدَن', 'verb', NULL, NULL, 3, 'B2', NULL),   -- to see again
 (213222, 'دوباره گُفتَن', 'verb', NULL, NULL, 3, 'B2', NULL),   -- to say again
 (213223, 'طُغیان کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to break out / burst out
 (213224, 'جاده‌ای', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- road-related
-(213225, 'به اِتِّفاقِ آرا', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- unanimously
+(213225, 'به‌اِتِّفاقِ آرا', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- unanimously
 (213226, 'در سَراسَرِ جَهان', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- globally / worldwide
 (213227, 'آسیب‌شِناختی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- pathological
 (213228, 'بَد بَرداشت کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to misunderstand
@@ -11556,7 +11550,7 @@ VALUES
 (213320, 'بِه قَتل رِساندَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to murder / assassinate
 (213321, 'سِتایِش کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to glorify
 (213322, 'ماهواره‌ای', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- satellite-related
-(213324, 'به سَمتِ غَرب', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- westward
+(213324, 'به‌سَمتِ غَرب', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- westward
 (213325, 'دائرِةُ‌المَعارِف', 'noun', NULL, NULL, 3, 'C2', NULL),   -- encyclopedia
 (213326, 'سَرزَمینی', 'adjective', NULL, NULL, 3, 'C1', NULL),   -- territorial
 (213327, 'ناسیونالیستی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- nationalistic
@@ -11620,7 +11614,7 @@ VALUES
 (213390, 'به‌طورِ سُنَّتی', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- traditionally
 (213391, 'کَمی جُلوتَر', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- further on
 (213392, 'صَف‌آرایی کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to line up / deploy (troops)
-(213393, 'دَست بازی', 'noun', NULL, NULL, 3, 'C1', NULL),   -- batch / round of a game
+(213393, 'دَست‌بازی', 'noun', NULL, NULL, 3, 'C1', NULL),   -- batch / round of a game
 (213394, 'اِنضِباطی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- disciplinary
 (213395, 'به‌طورِ دَوره‌ای', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- periodically
 (213397, 'پارسالی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- last year's
@@ -11639,7 +11633,7 @@ VALUES
 (213410, 'هِرَم', 'noun', NULL, NULL, 3, 'C1', NULL),   -- pyramid
 (213411, 'اِسکِلِت', 'noun', NULL, NULL, 3, 'C1', NULL),   -- skeleton
 (213412, 'بِه صَلیب کِشیدَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to crucify
-(213413, 'تاج گُل', 'noun', NULL, NULL, 3, 'C1', NULL),   -- wreath / garland
+(213413, 'تاج‌گُل', 'noun', NULL, NULL, 3, 'C1', NULL),   -- wreath / garland
 (213414, 'تَکان‌دِهَنده', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- shocking / stunning
 (213415, 'اَوضاعِ زَمانه', 'noun', NULL, NULL, 3, 'C1', NULL),   -- conjuncture / circumstance
 (213416, 'به صَرفه بودَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to be advantageous / profitable
@@ -11673,7 +11667,7 @@ VALUES
 (213446, 'قُلّاب کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to hook
 (213447, 'خانه روستایی', 'noun', NULL, NULL, 3, 'C2', NULL),   -- farmhouse / country house
 (213449, 'خُداناباوَر', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- atheist
-(213450, 'بی‌سَر و صِدا', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- silently / noiselessly
+(213450, 'بی‌سَر‌وصِدا', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- silently / noiselessly
 (213451, 'جَمع زَدَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to sum up / add
 (213452, 'اَثیر', 'noun', NULL, NULL, 3, 'C2', NULL),   -- ether / aether
 (213453, 'غافِلگیر کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to catch by surprise
@@ -11709,7 +11703,7 @@ VALUES
 (213488, 'کَمی بالا بُردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to raise slightly
 (213489, 'بِه‌هَم زَدَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to stir / rummage through
 (213490, 'تَغییرِ کابینه', 'noun', NULL, NULL, 3, 'C2', NULL),   -- cabinet reshuffle
-(213491, 'به سَمتِ شَرق', 'adverb', NULL, NULL, 3, 'C2', NULL),   -- eastward
+(213491, 'به‌سَمتِ شَرق', 'adverb', NULL, NULL, 3, 'C2', NULL),   -- eastward
 (213492, 'رَهگیری کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to intercept / repel
 (213493, 'مُنتَشِرنشُده', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- unpublished
 (213494, 'سوخت‌گیری کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to resupply / refuel
@@ -11775,7 +11769,7 @@ VALUES
 (213559, 'بارون', 'noun', NULL, NULL, 3, 'C1', NULL),   -- baron
 (213560, 'آرایِش کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to put on makeup
 (213561, 'بِهبودیافته', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- improved
-(213562, 'پُمپ بِنزین', 'noun', NULL, NULL, 3, 'C2', NULL),   -- gas station
+(213562, 'پُمپ‌بِنزین', 'noun', NULL, NULL, 3, 'C2', NULL),   -- gas station
 (213563, 'کِتابِ‌مُقَدَّسی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- biblical
 (213564, 'پیچ کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to screw (in)
 (213565, 'صَنعَتکار', 'noun', NULL, NULL, 3, 'C2', NULL),   -- industrialist
@@ -11783,7 +11777,7 @@ VALUES
 (213567, 'ناله کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to groan / moan
 (213568, 'گاوِ اِخته', 'noun', NULL, NULL, 3, 'C2', NULL),   -- ox
 (213569, 'راحَت شُدَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to make oneself comfortable / manage
-(213570, 'به سَمتِ شُمالِ‌شَرقی', 'adverb', NULL, NULL, 3, 'C2', NULL),   -- northeastward
+(213570, 'به‌سَمتِ شُمالِ‌شَرقی', 'adverb', NULL, NULL, 3, 'C2', NULL),   -- northeastward
 (213573, 'شامگاهی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- evening-related
 (213574, 'صَخره‌ای', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- rocky
 (213575, 'بو گِرِفتَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to stink
@@ -11970,7 +11964,7 @@ VALUES
 (213769, 'تَعیین شُدَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to be determined / defined
 (213770, 'بَدرَفتاری کَردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to mistreat
 (213771, 'اَشتُباهاً', 'adverb', NULL, NULL, 3, 'C2', NULL),   -- wrongly
-(213772, 'شَب بِخِیر', 'expression', NULL, NULL, 3, 'C1', NULL),   -- good night
+(213772, 'شَب‌بِخِیر', 'expression', NULL, NULL, 3, 'C1', NULL),   -- good night
 (213773, 'خوشنویسی', 'noun', NULL, NULL, 3, 'C2', NULL),   -- calligraphy
 (213775, 'جوراب‌شَلواری', 'noun', NULL, NULL, 3, 'C2', NULL),   -- tights / pantyhose
 (213776, 'خِدمَتکارِ هُتِل', 'noun', NULL, NULL, 3, 'C2', NULL),   -- chambermaid
@@ -12104,7 +12098,7 @@ VALUES
 (213921, 'دُرُستی', 'noun', NULL, NULL, 3, 'C1', NULL),   -- correctness
 (213922, 'نِهایی کَردَن', 'verb', NULL, NULL, 3, 'C1', NULL),   -- to finalize
 (213923, 'هُجوم بُردَن', 'verb', NULL, NULL, 3, 'C2', NULL),   -- to rush / charge
-(213924, 'تا جایی که', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- as much as / while
+(213924, 'تا جایی‌که', 'adverb', NULL, NULL, 3, 'C1', NULL),   -- as much as / while
 (213925, 'اُکراینی', 'adjective', NULL, NULL, 3, 'C2', NULL),   -- Ukrainian
 (213927, 'اوف', 'expression', NULL, NULL, 3, 'C2', NULL),   -- ugh / phew
 (213928, 'چِشم‌پِزِشک', 'noun', NULL, NULL, 3, 'C2', NULL),   -- ophthalmologist
@@ -12490,4 +12484,5 @@ VALUES
 (214391, 'فَروَردین', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214392, 'خُرداد', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214393, 'شَهریوَر', 'noun', NULL, NULL, 3, 'A2', NULL),
-(214394, 'دِی', 'noun', NULL, NULL, 3, 'A2', NULL);
+(214394, 'دِی', 'noun', NULL, NULL, 3, 'A2', NULL),
+(214395, 'اِنقِلابِ‌زِمِستانی', 'noun', NULL, NULL, 3, 'C2', NULL);
