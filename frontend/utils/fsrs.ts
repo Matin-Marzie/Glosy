@@ -115,10 +115,32 @@ export const NO_REVIEW_STABILITY_DAYS = 180;
 /**
  * Whether a word is learned for good. Read from its stability, so it needs no
  * field of its own and is the same on every device. Forgetting the word lowers
- * its stability, and "I forgot this" in the word list starts it over.
+ * its stability, and so does "Forgot" in the word list, a review rated Again.
  */
 export function isLearned(entry: FsrsVocabEntry | null | undefined): boolean {
   return entry?.fsrs_state === State.Review && (entry.stability ?? 0) >= NO_REVIEW_STABILITY_DAYS;
+}
+
+// Time until the next review, as shown on the rating buttons: 10m, 4h, 3d, 2mo
+function formatInterval(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days}d`;
+  if (days < 365) return `${Math.round(days / 30)}mo`;
+  return `${(days / 365).toFixed(1)}y`;
+}
+
+/** When a rating given now would bring the word back, e.g. "3d", or "Learned" */
+export function ratingInterval(
+  entry: FsrsVocabEntry | undefined,
+  rating: Exclude<Rating, Rating.Manual>,
+  now: Date = new Date(),
+): string {
+  const result = scheduleReview(entry, rating, now);
+  return isLearned(result) ? 'Learned' : formatInterval(new Date(result.next_review_at).getTime() - now.getTime());
 }
 
 /** Whether a word should be reviewed now. A learned word never is. */

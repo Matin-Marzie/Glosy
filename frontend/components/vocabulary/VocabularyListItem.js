@@ -1,28 +1,40 @@
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useNetwork } from '@/context/NetworkContext';
 import { useProgress } from '@/context/ProgressContext';
-import React, { useState, useCallback, useMemo, useRef, memo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
+import React, { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, Image, Dimensions } from 'react-native';
 import { openInAppBrowser } from '@/utils/openInAppBrowser';
 import { wiktionaryUrl } from '@/utils/wiktionary';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
-import { isDue, isLearned, State } from '@/utils/fsrs';
+import { isDue, isLearned, ratingInterval, Rating } from '@/utils/fsrs';
+import { REVIEW_RATING_OPTIONS } from '@/components/SR/ReviewFeedbackRow';
 import { useVibration } from '@/hooks/useVibration';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS } from '@/constants/App';
 
+// Width of each button revealed by swiping right. All five (Delete and the
+// ratings) leave a strip of the row visible, to tap or drag it closed.
+const ACTION_WIDTH = Math.min(80, (Dimensions.get('window').width * 0.88) / 5);
+const DELETE = 'delete';
+
 function WordItem({ item, refreshedAt }) {
 
     const isDark = useColorScheme() === 'dark';
-    const { userVocabulary, vocabularyDispatch } = useVocabularyContext();
+    const { userVocabulary, vocabularyDispatch, reviewWord } = useVocabularyContext();
     const { isOnline } = useNetwork();
     const { userProgress } = useProgress();
     const vibrate = useVibration();
     const [isDeleting, setIsDeleting] = useState(false);
+    // { action, entry } from the press until the row has closed or gone; its
+    // button shows a spinner meanwhile. action is DELETE or a Rating, entry
+    // the word's entry before it.
+    const [pending, setPending] = useState(null);
+    // When the row was last swiped, which the ratings' intervals count from
+    const [swipedAt, setSwipedAt] = useState(null);
 
     const word = item;
     const article = item.article ?? '';
@@ -59,41 +71,18 @@ function WordItem({ item, refreshedAt }) {
         return `${totalMinutes} minutes`;
     }, [UserVocabularyEntry?.next_review_at, now]);
     
-    // Get half of screen width for swipe threshold
-    const screenWidth = Dimensions.get('window').width;
-    const swipeThreshold = screenWidth / 2;
+    // How far left to swipe before releasing opens Wiktionary
+    const lookupThreshold = Dimensions.get('window').width / 4;
 
-    // Remove word from vocabulary (swipe to delete)
+    // Remove word from vocabulary
     const handleRemoveWord = useCallback(() => {
         if (!word || isDeleting) return;
         setIsDeleting(true);
-        vibrate(20, { type: 'button' });
         vocabularyDispatch({
             type: VOCABULARY_ACTIONS.REMOVE,
             payload: { wordId: word.id },
         });
     }, [word, vocabularyDispatch, isDeleting]);
-
-    const renderLeftActions = useCallback((progress, translation) => {
-        if (!UserVocabularyEntry) return null;
-
-        return (
-            <SwipeActionReveal translation={translation}>
-                <TouchableOpacity
-                    style={styles.deleteAction}
-                    onPress={() => {
-                        handleRemoveWord();
-                        swipeableRef.current?.close();
-                    }}
-                >
-                    <SwipeActionScale translation={translation} threshold={swipeThreshold} style={{ alignItems: 'center' }}>
-                        <Ionicons name="trash-outline" size={24} color="#fff" />
-                        <Text style={styles.deleteActionText}>Delete</Text>
-                    </SwipeActionScale>
-                </TouchableOpacity>
-            </SwipeActionReveal>
-        );
-    }, [UserVocabularyEntry, handleRemoveWord, swipeThreshold]);
 
     // Add word to vocabulary
     const handleAddWord = useCallback(() => {
@@ -105,24 +94,6 @@ function WordItem({ item, refreshedAt }) {
             },
         });
     }, [word, vocabularyDispatch, current_language]);
-
-    // Starts a learned word over as a new one, due now. Not a review rated
-    // "Again": FSRS keeps months of stability for a word forgotten soon after
-    // it was seeded, so it would hardly come back.
-    const handleForgotWord = useCallback(() => {
-        if (!word) return;
-        vocabularyDispatch({
-            type: VOCABULARY_ACTIONS.UPDATE,
-            payload: {
-                wordId: word.id,
-                next_review_at: new Date(now).toISOString(),
-                stability: null,
-                difficulty: null,
-                fsrs_state: State.New,
-                learning_steps: 0,
-            },
-        });
-    }, [word, vocabularyDispatch, now]);
 
     // Opens the word's page on the native-language Wiktionary in the in-app
     // browser, e.g. en.wiktionary.org/wiki/σπίτι for an English speaker
@@ -137,6 +108,99 @@ function WordItem({ item, refreshedAt }) {
         });
     }, [learning_language_code, native_language_code, written_form]);
 
+    // Changing the vocabulary blocks the JS thread for a moment, so wait two
+    // frames for the spinner to be on screen first. It's animated natively
+    // and keeps spinning through the block.
+    const runAction = useCallback((action) => {
+        setPending({ action, entry: UserVocabularyEntry });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (action === DELETE) handleRemoveWord();
+            else reviewWord(word.id, action);
+        }));
+    }, [UserVocabularyEntry, handleRemoveWord, reviewWord, word]);
+
+    // Close the row once the review has gone through. A deleted word's row
+    // just disappears.
+    useEffect(() => {
+        if (pending && pending.entry !== UserVocabularyEntry) swipeableRef.current?.close();
+    }, [pending, UserVocabularyEntry]);
+
+    // The buttons keep showing the entry from before the press until the row
+    // has closed, so they don't change under the spinner
+    const actionsEntry = pending?.entry ?? UserVocabularyEntry;
+
+    // Learned words aren't reviewed, so they can only be forgotten
+    const ratings = useMemo(() => {
+        const options = isLearned(actionsEntry)
+            ? REVIEW_RATING_OPTIONS.filter(({ rating }) => rating === Rating.Again)
+            : REVIEW_RATING_OPTIONS;
+        // Not worked out for every row in the list, only once one is swiped
+        return options.map((option) => ({
+            ...option,
+            interval: swipedAt ? ratingInterval(actionsEntry, option.rating, new Date(swipedAt)) : '',
+        }));
+    }, [actionsEntry, swipedAt]);
+
+    // Stay open after the swipe until one is pressed
+    const renderLeftActions = useCallback((progress, translation) => {
+        if (!actionsEntry) return null;
+
+        const renderButton = (action, color, accessibilityLabel, content) => (
+            <VibrantTouchableOpacity
+                key={action}
+                style={[styles.swipeAction, { backgroundColor: color }]}
+                accessibilityRole="button"
+                accessibilityLabel={accessibilityLabel}
+                disabled={!!pending}
+                vibrationPattern={20}
+                onPress={() => runAction(action)}
+            >
+                {pending?.action === action ? (
+                    <ActivityIndicator color="#fff" />
+                ) : (
+                    <SwipeActionScale translation={translation} threshold={ACTION_WIDTH} style={{ alignItems: 'center' }}>
+                        {content}
+                    </SwipeActionScale>
+                )}
+            </VibrantTouchableOpacity>
+        );
+
+        return (
+            <SwipeActionReveal translation={translation}>
+                {renderButton(DELETE, '#6b7280', 'Delete', (
+                    <>
+                        <Ionicons name="trash-outline" size={20} color="#fff" />
+                        <Text style={styles.swipeActionText}>Delete</Text>
+                    </>
+                ))}
+                {ratings.map(({ label, rating, color, interval }) => renderButton(
+                    rating,
+                    color,
+                    interval === 'Learned' ? `${label}, learned` : `${label}, next review in ${interval}`,
+                    <>
+                        {rating === Rating.Again && <Ionicons name="refresh-outline" size={18} color="#fff" />}
+                        <Text style={styles.swipeActionText}>{label}</Text>
+                        <Text style={styles.swipeActionInterval}>{interval}</Text>
+                    </>
+                ))}
+            </SwipeActionReveal>
+        );
+    }, [actionsEntry, ratings, pending, runAction]);
+
+    const renderRightActions = useCallback((progress, translation) => {
+        if (!isOnline) return null;
+
+        return (
+            <SwipeActionReveal translation={translation} side="right">
+                <View style={[styles.lookupAction, isDark && { backgroundColor: DARK_COLORS.border }]}>
+                    <SwipeActionScale translation={translation} threshold={lookupThreshold} style={{ alignItems: 'center' }}>
+                        <Image source={require("@/assets/images/Wiktionary-logo.svg.png")} style={{ width: 50, height: 50 }} resizeMode="contain" />
+                    </SwipeActionScale>
+                </View>
+            </SwipeActionReveal>
+        );
+    }, [isOnline, isDark, lookupThreshold]);
+
     // Don't render if item is being deleted
     if (isDeleting) {
         return null;
@@ -146,15 +210,27 @@ function WordItem({ item, refreshedAt }) {
         <ReanimatedSwipeable
             ref={swipeableRef}
             renderLeftActions={renderLeftActions}
+            renderRightActions={renderRightActions}
             onSwipeableWillOpen={(direction) => {
-                // ReanimatedSwipeable reports the left actions opening as 'right'
-                if (direction === 'right') {
-                    handleRemoveWord();
+                // Called on release. ReanimatedSwipeable reports the right
+                // actions opening as 'left'
+                if (direction === 'left') {
+                    swipeableRef.current?.close();
+                    vibrate(20, { type: 'button' });
+                    handleDictionaryLookup();
                 }
             }}
-            leftThreshold={swipeThreshold}
+            onSwipeableOpenStartDrag={() => setSwipedAt(Date.now())}
+            onSwipeableClose={() => setPending(null)}
+            leftThreshold={ACTION_WIDTH}
+            rightThreshold={lookupThreshold}
             overshootLeft={false}
-            enabled={!!UserVocabularyEntry && !isDeleting}
+            overshootRight={false}
+            // The default 10px lets a slightly slanted scroll on Android get
+            // grabbed by a row.
+            dragOffsetFromLeft={30}
+            dragOffsetFromRight={-30}
+            enabled={(!!UserVocabularyEntry || isOnline) && !pending}
         >
         <View style={[styles.row, isDark && { backgroundColor: DARK_COLORS.surface, borderBottomColor: DARK_COLORS.border }]}>
             <View style={[styles.wordRow]}>
@@ -163,19 +239,6 @@ function WordItem({ item, refreshedAt }) {
                     <View style={styles.written_formTranslationRow}>
                         <Text style={[styles.written_form, isDark && { color: DARK_COLORS.text }]}>{written_form}</Text>
                         <Text style={[styles.translationText, isDark && { color: DARK_COLORS.textSecondary }]}>{translations}</Text>
-                        {isWordLearned && (
-                            <View style={styles.learnedRow}>
-                                <Text style={[styles.nextReviewText, styles.learnedText]}>Learned</Text>
-                                <VibrantTouchableOpacity onPress={handleForgotWord} hitSlop={10} accessibilityRole="button">
-                                    <Text style={[styles.nextReviewText, styles.forgotText, isDark && { color: DARK_COLORS.textSecondary }]}>I forgot this</Text>
-                                </VibrantTouchableOpacity>
-                            </View>
-                        )}
-                        {!isWordLearned && UserVocabularyEntry?.next_review_at && (
-                            <Text style={[styles.nextReviewText, isDark && { color: DARK_COLORS.textSecondary }, isNextReviewDue && styles.nextReviewDueText]}>
-                                {isNextReviewDue ? 'Due now' : `Next review: ${nextReviewLabel}`}
-                            </Text>
-                        )}
                     </View>
                 </View>
                 <View>
@@ -184,27 +247,20 @@ function WordItem({ item, refreshedAt }) {
 
                         {!UserVocabularyEntry && (
                             // Add new Vocabulary word - tracked words show no button here,
-                            // just the due-date badge above (see nextReviewLabel)
+                            // just the due-date badge below (see nextReviewLabel)
                             <VibrantTouchableOpacity style={styles.addButton} onPress={handleAddWord}>
                                 <Text style={styles.addButtonText}>+</Text>
                             </VibrantTouchableOpacity>
                         )}
-                        {/* wiktionary icon */}
-                        {isOnline && (
-                            <VibrantTouchableOpacity
-                                style={styles.dictionaryButton}
-                                onPress={handleDictionaryLookup}
-                            >
-                                <Image
-                                    source={require("@/assets/images/Wiktionary-logo.svg.png")}
-                                    style={{
-                                        width: 35,
-                                        height: 35,
-                                    }}
-                                />
-                            </VibrantTouchableOpacity>
-                        )}
                     </View>
+                    {isWordLearned && (
+                        <Text style={[styles.nextReviewText, styles.dueDateText, styles.learnedText]}>Learned</Text>
+                    )}
+                    {!isWordLearned && UserVocabularyEntry?.next_review_at && (
+                        <Text style={[styles.nextReviewText, styles.dueDateText, isDark && { color: DARK_COLORS.textSecondary }, isNextReviewDue && styles.nextReviewDueText]}>
+                            {isNextReviewDue ? 'Due now' : `Next review: ${nextReviewLabel}`}
+                        </Text>
+                    )}
                 </View>
             </View>
         </View>
@@ -219,17 +275,25 @@ const styles = StyleSheet.create({
         borderBottomColor: '#f0f0f0',
         backgroundColor: '#fff',
     },
-    deleteAction: {
-        backgroundColor: '#e74c3c',
+    swipeAction: {
         justifyContent: 'center',
         alignItems: 'center',
-        width: Dimensions.get('window').width / 2,
+        width: ACTION_WIDTH,
     },
-    deleteActionText: {
+    lookupAction: {
+        backgroundColor: '#e5e7eb',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: Dimensions.get('window').width / 3,
+    },
+    swipeActionText: {
         color: '#fff',
         fontSize: 12,
         fontWeight: '600',
-        marginTop: 4,
+    },
+    swipeActionInterval: {
+        color: '#fff',
+        fontSize: 11,
     },
     wordRow: {
         flexDirection: 'row',
@@ -257,20 +321,17 @@ const styles = StyleSheet.create({
         color: '#999',
         marginTop: 2,
     },
+    dueDateText: {
+        textAlign: 'right',
+        marginHorizontal: 10,
+    },
     nextReviewDueText: {
         color: '#e07b00',
         fontWeight: '600',
     },
-    learnedRow: {
-        flexDirection: 'row',
-        gap: 12,
-    },
     learnedText: {
         color: '#2e9e5b',
         fontWeight: '600',
-    },
-    forgotText: {
-        textDecorationLine: 'underline',
     },
     addButton: {
         width: 38,
@@ -284,14 +345,6 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 20,
         lineHeight: 20,
-    },
-
-    dictionaryButton: {
-        width: 38,
-        height: 38,
-        borderRadius: 16,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
 });
 export default memo(WordItem, (prevProps, nextProps) => {

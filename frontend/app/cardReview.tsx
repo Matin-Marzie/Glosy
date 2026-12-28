@@ -19,7 +19,7 @@ import { STORAGE_KEYS, validators } from '@/constants/defaults';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { useStreak } from '@/context/StreakContext';
 import type { LevelLanguage } from '@/utils/levelProgress';
-import { getDueWords, isLearned, scheduleReview, type FsrsVocabEntry } from '@/utils/fsrs';
+import { getDueWords, ratingInterval, type FsrsVocabEntry, type Rating } from '@/utils/fsrs';
 
 type DictionaryWord = {
   id: number | string;
@@ -28,19 +28,7 @@ type DictionaryWord = {
   part_of_speech?: string | null;
 };
 
-type Grade = Parameters<typeof scheduleReview>[1];
-
-// Time until the next review, as shown on the rating buttons: 10m, 4h, 3d, 2mo
-function formatInterval(ms: number): string {
-  const minutes = Math.max(1, Math.round(ms / 60_000));
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d`;
-  if (days < 365) return `${Math.round(days / 30)}mo`;
-  return `${(days / 365).toFixed(1)}y`;
-}
+type Grade = Exclude<Rating, Rating.Manual>;
 
 type Batch = {
   // Word ids still to rate, current one first
@@ -159,8 +147,7 @@ export default function CardReviewScreen() {
     if (!revealed) return null;
     const now = new Date();
     return REVIEW_RATING_OPTIONS.map(({ rating }) => {
-      const result = scheduleReview(entry, rating as Grade, now);
-      return isLearned(result) ? 'Learned' : formatInterval(new Date(result.next_review_at).getTime() - now.getTime());
+      return ratingInterval(entry, rating as Grade, now);
     });
   }, [revealed, entry]);
 
