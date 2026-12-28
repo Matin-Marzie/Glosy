@@ -14,7 +14,7 @@ import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { DARK_COLORS } from '@/constants/App';
 import { useColorScheme } from '@/components/useColorScheme';
 import { getMediaUrl } from '@/utils/mediaUrl';
-import { keepHigherLevels } from '@/utils/levelProgress';
+import { getFinishedLevel, keepHigherLevels } from '@/utils/levelProgress';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfilePictureOptionsSheet } from '@/components/profile/ProfilePictureOptionsSheet';
 import { ProfileStats } from '@/components/profile/ProfileStats';
@@ -152,7 +152,7 @@ export default function ProfileScreen() {
                 isDark={isDark}
                 streak={streak.current}
                 flag={languageMeta?.flag}
-                level={currentLanguage?.proficiency_level || 'A1'}
+                level={getFinishedLevel(currentLanguage?.proficiency_level)}
                 xp={currentLanguage?.experience || 0}
                 coins={userProgress?.coins || 0}
                 energy={userProgress?.energy || 0}

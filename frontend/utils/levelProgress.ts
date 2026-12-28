@@ -6,30 +6,47 @@ import { PROFICIENCY_LEVELS } from '@/constants/Vocabulary';
 // word lowers its stability, so it can stop counting until it's relearned.
 const LEARNED_STABILITY_DAYS = 21;
 
-// The last level reached by learning words. 'EX' (place names, specialist
-// terms) comes after it, but isn't a level users can pick or move up to.
-const LAST_LEVEL = 'C2';
+// The saved level (proficiency_level) is the one whose words are being learned:
+// someone who picks B2 works on the B2 words. What the app shows is the level
+// below, which is finished, on the way to it: "B1 ###--- B2".
+//
+// Two saved levels are special:
+// - N (a beginner) works on the starter words and the A1 words together, and
+//   goes on to A2. It's shown as N -> A1, the same as A1.
+// - EX comes after C2 and isn't worked on: every C2 word is learned.
+const levelIndex = (level?: string | null) => (PROFICIENCY_LEVELS as readonly string[]).indexOf(level ?? '');
 
-/** The level right after `level`, or null when there is none to move up to. */
+/** The saved level after `level`, or null when there is none to move up to. */
 export function getNextLevel(level: string): string | null {
-  const index = (PROFICIENCY_LEVELS as readonly string[]).indexOf(level);
-  if (index < 0 || index >= PROFICIENCY_LEVELS.indexOf(LAST_LEVEL)) return null;
-  return PROFICIENCY_LEVELS[index + 1];
+  if (level === 'N') return 'A2';
+  return PROFICIENCY_LEVELS[levelIndex(level) + 1] ?? null;
+}
+
+/** The level to show for a saved one: the last level the user has finished. */
+export function getFinishedLevel(level?: string | null): string {
+  return PROFICIENCY_LEVELS[Math.max(0, levelIndex(level) - 1)];
+}
+
+/** The level at the end of the bar for a saved one, or null after C2. */
+export function getTargetLevel(level: string): string | null {
+  if (level === 'EX') return null;
+  return level === 'N' ? 'A1' : level;
 }
 
 /**
- * How much of one level's words the user has learned. Goes through the whole
- * dictionary, so call it when the result is needed, not on every review.
+ * How much of a saved level's words the user has learned. Goes through the
+ * whole dictionary, so call it when the result is needed, not on every review.
  */
 export function getLevelProgress(
   words: { id: number | string; level?: string | null }[],
   userVocabulary: Record<string, { stability?: number | null }>,
   level: string,
 ): { percent: number; isComplete: boolean } {
+  if (level === 'EX') return { percent: 100, isComplete: true };
   let total = 0;
   let learned = 0;
   for (const word of words) {
-    if (word.level !== level) continue;
+    if (word.level !== level && !(level === 'N' && word.level === 'A1')) continue;
     total++;
     const entry = userVocabulary[word.id];
     if (entry && (entry.stability ?? 0) >= LEARNED_STABILITY_DAYS) learned++;
@@ -42,7 +59,7 @@ export function getLevelProgress(
 }
 
 /**
- * The level the user has reached: `level` itself, or a higher one when every
+ * The saved level the user has reached: `level` itself, or a higher one when every
  * word of it is learned. Can be several levels up, if the next ones are
  * already learned too.
  */
@@ -60,8 +77,6 @@ export function getReachedLevel(
   return reached;
 }
 
-const levelIndex = (level?: string | null) => (PROFICIENCY_LEVELS as readonly string[]).indexOf(level ?? '');
-
 export interface LevelLanguage {
   id: number | string | null;
   proficiency_level?: string;
@@ -78,11 +93,12 @@ export interface LevelLanguage {
   learning_language?: { code?: string; name?: string };
 }
 
-/** The level-up of this language still to be celebrated, if there is one. */
+/** The level-up of this language still to be celebrated, as saved levels, if there is one. */
 export function getPendingLevelUp(language?: LevelLanguage | null): { from: string; to: string } | null {
   const from = levelIndex(language?.level_up_from);
   const to = levelIndex(language?.proficiency_level);
-  return from >= 0 && to > from ? { from: PROFICIENCY_LEVELS[from], to: PROFICIENCY_LEVELS[to] } : null;
+  // N to A1 isn't one: both are shown as N
+  return from >= 0 && to > Math.max(from, 1) ? { from: PROFICIENCY_LEVELS[from], to: PROFICIENCY_LEVELS[to] } : null;
 }
 
 /**

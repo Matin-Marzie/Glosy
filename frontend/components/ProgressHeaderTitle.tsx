@@ -6,6 +6,7 @@ import { STREAK_REVIEW_WORDS } from '@/constants/App';
 import { useStreak } from '@/context/StreakContext';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { formatCompactNumber } from '@/utils/formatCompactNumber';
+import { getFinishedLevel } from '@/utils/levelProgress';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import LanguageSwitchSheet from '@/components/LanguageSwitchSheet';
 import CoinsSheet from '@/components/CoinsSheet';
@@ -40,7 +41,7 @@ export default function ProgressHeaderTitle({ opensCoins = false }: Props) {
       {/* Language Flag + Proficiency Level - opens the language switch sheet */}
       <TouchableOpacity style={styles.item} onPress={handleOpenLanguageSwitch}>
         <Text style={styles.flag}>{flag || '🏳️'}</Text>
-        <Text style={styles.text}>{currentLang?.proficiency_level || 'A1'}</Text>
+        <Text style={styles.text}>{getFinishedLevel(currentLang?.proficiency_level)}</Text>
       </TouchableOpacity>
 
       {/* Daily streak - faded until a game is finished today; opens the activity heatmap */}

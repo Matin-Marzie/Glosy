@@ -23,7 +23,7 @@ import { useLevelCheck } from '@/hooks/useLevelCheck';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
-import { getLevelProgress, getNextLevel, getPendingLevelUp, keepHigherLevels } from '@/utils/levelProgress';
+import { getFinishedLevel, getLevelProgress, getPendingLevelUp, getTargetLevel, keepHigherLevels } from '@/utils/levelProgress';
 import { getLearningLanguageChangeWait, recordLearningLanguageChange, formatLearningLanguageChangeWait } from '@/utils/learningLanguageChangeLimit';
 import { switchCurrentLanguage, addLanguage as addLanguageApi, deleteLanguage as deleteLanguageApi } from '@/api/language';
 import LanguageSelectionSlide from '@/app/onboarding/components/LanguageSelectionSlide';
@@ -32,7 +32,7 @@ import ProficiencySlide from '@/app/onboarding/components/ProficiencySlide';
 const getLanguageMeta = (languageId) =>
     Object.values(LANGUAGES_META).find((l) => l.id === Number(languageId));
 
-// Progress from a level to the next one: N ####---- A1 82%. Without a percent
+// Progress from the finished level to the one being learned: N ####---- A1 82%. Without a percent
 // (not known yet) the bar is empty and has no number.
 const LevelBar = ({ level, nextLevel, percent, isDark }) => {
     const labelStyle = [styles.levelLabel, isDark && { color: DARK_COLORS.text }];
@@ -40,7 +40,7 @@ const LevelBar = ({ level, nextLevel, percent, isDark }) => {
         <View
             style={styles.levelProgress}
             accessible
-            accessibilityLabel={percent == null ? `Level ${level}` : `${percent}% of ${level} words learned`}
+            accessibilityLabel={percent == null ? `Level ${level}` : `Level ${level}, ${percent}% of ${nextLevel ?? level} words learned`}
         >
             <Text style={labelStyle}>{level}</Text>
             <View style={[styles.levelTrack, isDark && { backgroundColor: DARK_COLORS.border }]}>
@@ -97,8 +97,8 @@ const CurrentLevelBar = ({ language, paused, isDark }) => {
 
     return (
         <LevelBar
-            level={pending?.from ?? level}
-            nextLevel={pending?.to ?? getNextLevel(level)}
+            level={getFinishedLevel(pending?.from ?? level)}
+            nextLevel={pending ? getFinishedLevel(pending.to) : getTargetLevel(level)}
             percent={pending ? 100 : percent}
             isDark={isDark}
         />
@@ -179,14 +179,14 @@ const LanguageRow = ({
                         {displayName}
                     </Text>
                     <Text style={[styles.languageSub, isDark && { color: DARK_COLORS.textSecondary }]}>
-                        from {nativeMeta?.name || language.native_language?.name} · {language.proficiency_level || 'N'} · ⭐ {formatCompactNumber(language.experience || 0)} XP
+                        from {nativeMeta?.name || language.native_language?.name} · {getFinishedLevel(language.proficiency_level)} · ⭐ {formatCompactNumber(language.experience || 0)} XP
                     </Text>
                     {isCurrent ? (
                         <CurrentLevelBar language={language} paused={anyActionInProgress} isDark={isDark} />
                     ) : (
                         <LevelBar
-                            level={language.proficiency_level || 'N'}
-                            nextLevel={getNextLevel(language.proficiency_level || 'N')}
+                            level={getFinishedLevel(language.proficiency_level)}
+                            nextLevel={getTargetLevel(language.proficiency_level || 'N')}
                             percent={language.level_percent}
                             isDark={isDark}
                         />

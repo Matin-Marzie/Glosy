@@ -223,8 +223,9 @@ const userVocabularyModel = {
         // Levels from fromProficiencyLevel up to and including proficiencyLevel:
         // someone who picks B2 knows the B2 words too. A1 is picked by people
         // who only know the letters and basic phrases, so its own words are
-        // left out.
-        const knownLevels = PROFICIENCY_LEVELS.slice(fromIndex, proficiencyLevel === 'A1' ? levelIndex : levelIndex + 1);
+        // left out. So are the EX words (place names, specialist terms): the
+        // app saves that level once every C2 word is learned.
+        const knownLevels = PROFICIENCY_LEVELS.slice(fromIndex, ['A1', 'EX'].includes(proficiencyLevel) ? levelIndex : levelIndex + 1);
 
         // [min, max) days, by distance; further below is learned
         const stabilityForDistance = (distance) => [[1, 60], [60, 120], [120, 180]][distance] ?? [365, 365];

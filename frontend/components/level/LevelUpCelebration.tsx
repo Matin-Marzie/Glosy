@@ -27,7 +27,7 @@ import { useProgress } from '@/context/ProgressContext';
 import { useStreak } from '@/context/StreakContext';
 import { useVibration } from '@/hooks/useVibration';
 import { createCelebrationSound } from '@/utils/celebrationSound';
-import { getPendingLevelUp, type LevelLanguage } from '@/utils/levelProgress';
+import { getFinishedLevel, getPendingLevelUp, type LevelLanguage } from '@/utils/levelProgress';
 
 /**
  * The "level up" celebration: under the smiling cat, a bar from the old level
@@ -64,13 +64,15 @@ const GOLD = '#FFC93C';
 const GOLD_DARK = '#E0A100';
 const CONFETTI_COLORS = [GOLD, '#FFE08A', '#FFB300', '#FFF3C4'];
 
-// The levels a user can be at: EX comes after C2, but can't be reached
+// The levels shown to users. EX is saved after C2, but shown as C2 (see levelProgress.ts)
 const LEVELS = PROFICIENCY_LEVELS.slice(0, PROFICIENCY_LEVELS.indexOf('C2') + 1) as string[];
 
 export const levelUpSound = createCelebrationSound(require('@/assets/sounds/level-up.mp3'));
 
-/** What LevelUpScreen shows for a language moving from one level to another. */
-export function describeLevelUp(language: LevelLanguage, { from, to }: { from: string; to: string }): LevelUp {
+/** What LevelUpScreen shows for a language moving from one saved level to another. */
+export function describeLevelUp(language: LevelLanguage, saved: { from: string; to: string }): LevelUp {
+  const from = getFinishedLevel(saved.from);
+  const to = getFinishedLevel(saved.to);
   const meta = Object.values(LANGUAGES_META).find((l) => l.code === language.learning_language?.code);
   return {
     languageId: language.id,
