@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,10 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { requestPasswordReset, verifyResetCode } from '../../api/auth';
+import { useResendCooldown } from '@/hooks/useResendCooldown';
 import { useColorScheme } from '@/components/useColorScheme';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
-const RESEND_COOLDOWN_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 export default function VerifyResetCodeScreen() {
@@ -36,12 +36,7 @@ export default function VerifyResetCodeScreen() {
   // Kept in sync with forgot-password.tsx's own lastSentAt: if the code was
   // actually sent some seconds ago (e.g. reused after going back), start the
   // countdown from what's actually left, not a fresh 60s.
-  const [cooldown, setCooldown] = useState(() => {
-    const sentAt = Number(params.lastSentAt);
-    if (!sentAt) return RESEND_COOLDOWN_SECONDS;
-    const elapsed = Math.floor((Date.now() - sentAt) / 1000);
-    return Math.max(0, RESEND_COOLDOWN_SECONDS - elapsed);
-  });
+  const { cooldown, restartCooldown } = useResendCooldown(Number(params.lastSentAt));
   const [errors, setErrors] = useState<{ general?: string }>({});
   // Set on a 429 (too many wrong attempts) - blocks further verify calls
   // until the user requests a fresh code, which resets attempts server-side.
@@ -49,12 +44,6 @@ export default function VerifyResetCodeScreen() {
   // Set on a plain wrong-code response - blocks re-submitting the same
   // rejected code; cleared as soon as the user edits it.
   const [codeRejected, setCodeRejected] = useState(false);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
 
   const handleVerify = async () => {
     if (maxAttemptsReached || codeRejected) return;
@@ -92,7 +81,7 @@ export default function VerifyResetCodeScreen() {
     setErrors({});
     try {
       await requestPasswordReset(email);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
+      restartCooldown();
       setSixDigitCode('');
       // A fresh code resets attempts server-side, so verifying is allowed again
       setMaxAttemptsReached(false);

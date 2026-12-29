@@ -23,6 +23,7 @@ import { useAuth } from '@/context/AuthContext';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
+import { RESEND_COOLDOWN_SECONDS } from '@/hooks/useResendCooldown';
 import { useColorScheme } from '@/components/useColorScheme';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
@@ -37,8 +38,6 @@ interface RegisterScreenProps {
 const FIRST_NAME_REGEX = /^[A-Za-z]{1,35}$/;
 // Email: basic email format
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
-// Must match the backend's resend cooldown (backend/utils/verificationRateLimit.js)
-const RESEND_COOLDOWN_SECONDS = 60;
 
 
 export default function RegisterScreen({ onRegisterSuccess }: RegisterScreenProps = {}) {

@@ -12,11 +12,11 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { requestPasswordReset } from '../../api/auth';
 import { PRIMARY_COLOR } from '@/constants/App';
+import { RESEND_COOLDOWN_SECONDS } from '@/hooks/useResendCooldown';
 import { useColorScheme } from '@/components/useColorScheme';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();

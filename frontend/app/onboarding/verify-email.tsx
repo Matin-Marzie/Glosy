@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -21,10 +21,10 @@ import { useAuth } from '../../context/AuthContext';
 import { VOCABULARY_ACTIONS, DEFAULT_VOCABULARY_CHANGES } from '@/hooks/useVocabulary';
 import { expandUserVocabulary } from '@/utils/expandVocabulary';
 import { SENTENCE_ACTIONS, DEFAULT_SENTENCE_CHANGES } from '@/hooks/useSentences';
+import { useResendCooldown } from '@/hooks/useResendCooldown';
 import { useColorScheme } from '@/components/useColorScheme';
 import TouchableOpacity from '@/components/TouchableOpacity';
 
-const RESEND_COOLDOWN_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailScreen() {
@@ -55,19 +55,8 @@ export default function VerifyEmailScreen() {
   // Kept in sync with register.tsx's own lastSentAt: if the code was actually
   // sent some seconds ago (e.g. reused after going back), start the countdown
   // from what's actually left, not a fresh 60s.
-  const [cooldown, setCooldown] = useState(() => {
-    const sentAt = Number(params.lastSentAt);
-    if (!sentAt) return RESEND_COOLDOWN_SECONDS;
-    const elapsed = Math.floor((Date.now() - sentAt) / 1000);
-    return Math.max(0, RESEND_COOLDOWN_SECONDS - elapsed);
-  });
+  const { cooldown, restartCooldown } = useResendCooldown(Number(params.lastSentAt));
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
 
   const handleVerify = async () => {
     if (sixDigitCode.length !== 6) {
@@ -129,7 +118,7 @@ export default function VerifyEmailScreen() {
     setErrors({});
     try {
       await requestVerificationCode(email);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
+      restartCooldown();
       setSixDigitCode('');
     } catch (error: any) {
       setErrors({ general: error.message });
