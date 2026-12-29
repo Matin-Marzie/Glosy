@@ -84,6 +84,7 @@ export const ReelActions = React.memo(
             name={isLiked ? 'heart' : 'heart-o'}
             size={28}
             color={isLiked ? '#ff2d55' : '#fff'}
+            style={styles.icon}
           />
         </Animated.View>
         <Text style={styles.actionText}>{formatCount(likesCount)}</Text>
@@ -91,13 +92,13 @@ export const ReelActions = React.memo(
 
       {/* Comment - disabled for now */}
       {/* <TouchableOpacity style={styles.actionButton} onPress={onComment}>
-        <FontAwesome name="comment-o" size={28} color="#fff" />
+        <FontAwesome name="comment-o" size={28} color="#fff" style={styles.icon} />
         <Text style={styles.actionText}>{formatCount(commentsCount)}</Text>
       </TouchableOpacity> */}
 
       {/* Share */}
       <TouchableOpacity style={[styles.actionButton, { paddingHorizontal: 7 }]} onPress={onShare}>
-        <FontAwesome name="paper-plane-o" size={26} color="#fff" />
+        <FontAwesome name="paper-plane-o" size={26} color="#fff" style={styles.icon} />
         <Text style={styles.actionText}>{formatCount(sharesCount)}</Text>
       </TouchableOpacity>
 
@@ -105,7 +106,7 @@ export const ReelActions = React.memo(
           yet, the parent fetches it on demand and shows a spinner in the
           bottom sheet while it loads. */}
       <TouchableOpacity style={styles.actionButton} onPress={onDialogue}>
-        <MaterialIcons name="subtitles" size={28} color="#fff" />
+        <MaterialIcons name="subtitles" size={28} color="#fff" style={styles.icon} />
       </TouchableOpacity>
 
       {/* Review - manual entry point into the same spaced-repetition
@@ -113,13 +114,13 @@ export const ReelActions = React.memo(
           shown when this reel actually carries a due word. */}
       {hasDueWordReview && (
         <TouchableOpacity style={styles.actionButton} onPress={onReview}>
-          <MaterialIcons name="school" size={28} color="#FFD60A" />
+          <MaterialIcons name="school" size={28} color="#FFD60A" style={styles.icon} />
         </TouchableOpacity>
       )}
 
       {/* More options (ellipsis) */}
       <TouchableOpacity style={[styles.actionButton, { paddingHorizontal: 9 }]} onPress={onMoreOptions}>
-        <FontAwesome name="ellipsis-h" size={28} color="#fff" />
+        <FontAwesome name="ellipsis-h" size={28} color="#fff" style={styles.icon} />
       </TouchableOpacity>
 
       {/* Comprehensibility percentage - recommendation engine stage 1 output */}
@@ -133,7 +134,16 @@ export const ReelActions = React.memo(
   }
 );
 
+// Keeps the white icons and labels visible over white/bright videos. The
+// icons are font glyphs, so a text shadow follows their shape.
+const shadow = {
+  textShadowColor: 'rgba(0, 0, 0, 0.75)',
+  textShadowOffset: { width: 1, height: 1 },
+  textShadowRadius: 3,
+};
+
 const styles = StyleSheet.create({
+  icon: shadow,
   // Pinned to the right side of the screen, above the tab bar
   actionsContainer: {
     position: 'absolute',
@@ -158,16 +168,12 @@ const styles = StyleSheet.create({
   actionText: {
     color: '#fff',
     fontSize: 12,
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    ...shadow,
   },
   comprehensibilityText: {
     color: '#fff',
     fontSize: 13,
     fontWeight: '700',
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    ...shadow,
   },
 });
