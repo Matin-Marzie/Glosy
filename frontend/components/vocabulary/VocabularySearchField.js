@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
 } from 'react-native';
@@ -10,7 +9,7 @@ import { PRIMARY_COLOR, DARK_COLORS } from '@/constants/App';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 
-export default function VocabularySearchField({ search, onSearchChange, onFilterPress, editable }) {
+export default function VocabularySearchField({ search, onSearchChange, onFilterPress, editable, isFilterActive }) {
   const isDark = useColorScheme() === 'dark';
 
   return (
@@ -21,17 +20,19 @@ export default function VocabularySearchField({ search, onSearchChange, onFilter
         placeholderTextColor={isDark ? DARK_COLORS.textMuted : undefined}
         value={search}
         onChangeText={onSearchChange}
-        editable={editable ?? true}
+        editable={editable}
       />
 
-      {/* Filters are disabled for now */}
-      {/* <TouchableOpacity
+      {/* Filter Button */}
+      <TouchableOpacity
         style={[styles.filterButton, isDark && { backgroundColor: DARK_COLORS.surface, borderBottomColor: DARK_COLORS.border }]}
         onPress={onFilterPress}
+        accessibilityRole="button"
+        accessibilityLabel={isFilterActive ? 'Sort and filter, active' : 'Sort and filter'}
       >
-        <Ionicons name="funnel" size={20} color={PRIMARY_COLOR} style={{ marginRight: 6 }} />
-        <Text style={styles.filterButtonText}>Filters</Text>
-      </TouchableOpacity> */}
+        {/* Filled in while the list isn't in its default order or is filtered */}
+        <Ionicons name={isFilterActive ? 'options' : 'options-outline'} size={26} color={PRIMARY_COLOR} />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -51,25 +52,18 @@ const styles = StyleSheet.create({
     height: 50,
     backgroundColor: '#f2f2f2',
     paddingHorizontal: 10,
-    // Fully rounded while the Filters button beside it is disabled
-    // (was left corners only)
-    borderRadius: 8,
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   filterButton: {
-    flexDirection: 'row',
+    width: 50,
     height: 50,
     justifyContent: 'center',
     alignItems: 'center',
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
-    paddingHorizontal: 4,
     backgroundColor: '#f0f0f0',
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
-  },
-  filterButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: PRIMARY_COLOR,
   },
 });

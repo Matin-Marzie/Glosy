@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
-import { Animated, RefreshControl } from 'react-native';
+import { Animated, RefreshControl, StyleSheet, Text } from 'react-native';
 import VocabularyListItem from '@/components/vocabulary/VocabularyListItem';
 
-export default function VocabularyList({ words, refreshedAt, refreshing, onRefresh }) {
+export default function VocabularyList({ words, refreshedAt, refreshing, onRefresh, emptyText }) {
   const renderWordItem = useCallback(
     ({ item }) => <VocabularyListItem item={item} refreshedAt={refreshedAt} />,
     [refreshedAt]
@@ -15,6 +15,7 @@ export default function VocabularyList({ words, refreshedAt, refreshing, onRefre
       renderItem={renderWordItem}
       keyboardShouldPersistTaps="handled"
       extraData={refreshedAt}
+      ListEmptyComponent={emptyText ? <Text style={styles.emptyText}>{emptyText}</Text> : null}
       refreshControl={
         onRefresh ? (
           <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} />
@@ -23,3 +24,12 @@ export default function VocabularyList({ words, refreshedAt, refreshing, onRefre
     />
   );
 }
+
+const styles = StyleSheet.create({
+  emptyText: {
+    marginTop: 40,
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#888',
+  },
+});

@@ -1,19 +1,22 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, startTransition } from 'react';
 import { View, StyleSheet, Keyboard, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useAuth } from '@/context/AuthContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useSentenceContext } from '@/context/SentenceContext';
 import { useDictionaryContext } from '@/context/DictionaryContext';
-// Filters are disabled for now
-// import FilterBottomSheetModal from '@/components/vocabulary/FilterBottomSheetModal';
+import { useProgress } from '@/context/ProgressContext';
+import FilterBottomSheetModal, { DEFAULT_WORD_FILTERS, isDefaultFilters, type WordFilters } from '@/components/vocabulary/FilterBottomSheetModal';
 import VocabularySearchField from '@/components/vocabulary/VocabularySearchField';
 import VocabularyList from '@/components/vocabulary/VocabularyList';
 import SentenceList from '@/components/sentences/SentenceList';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
+import { PROFICIENCY_LEVELS } from '@/constants/Vocabulary';
 import { getDueWords, type FsrsVocabEntry } from '@/utils/fsrs';
+import { sortWords } from '@/utils/sortWords';
 
 // Strips Arabic tashkeel (harakat, U+0610–U+061A and U+064B–U+065F) so that
 // bare-consonant queries match fully-vowelled text, and vice versa.
@@ -34,11 +37,18 @@ export default function HomeScreen() {
   const { userVocabulary } = useVocabularyContext();
   const { userSentences } = useSentenceContext();
   const { dictionary, dictionaryLoading } = useDictionaryContext();
+  const { userProgress } = useProgress();
+  const learningLanguageCode = (userProgress as any)?.languages?.find((lang: any) => lang.is_current_language)?.learning_language?.code;
   const [search, setSearch] = useState('');
-  // Only the debounced search result lives in state - "my words" (empty
-  // search) is derived during render, see myWords below
+  // Only the debounced search result lives in state - the list without a
+  // search is derived during render, see sourceWords below
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  // const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  // Chosen in the filter sheet. The source is only for the list without a
+  // search: a search always covers the whole dictionary.
+  const [filters, setFilters] = useState<WordFilters>(DEFAULT_WORD_FILTERS);
+  const { source, levels, sorts } = filters;
+  const isEveryLevelShown = levels.length === PROFICIENCY_LEVELS.length;
   // True only while a non-empty search query is debouncing/being computed -
   // the empty-query "my words" path is immediate, so it never sets this.
   const [isSearching, setIsSearching] = useState(false);
@@ -80,19 +90,23 @@ export default function HomeScreen() {
     return sortByCreatedAtDesc(items, (sentenceItem) => sentenceItem.entry?.created_at);
   }, [userSentences, sortByCreatedAtDesc]);
 
-  // Filters are disabled for now
-  // // Ref for filter bottom sheet modal
-  // const vocabularyFilterRef = useRef(null);
-  //
-  // // Callbacks
-  // const handleFilterOpen = useCallback(() => {
-  //   Keyboard.dismiss();
-  //   vocabularyFilterRef.current?.present();
-  // }, []);
-  //
-  // const handleFilterSheetChange = useCallback((index) => {
-  //   setIsFilterModalOpen(index >= 0);
-  // }, []);
+  // Ref for filter bottom sheet modal
+  const vocabularyFilterRef = useRef<BottomSheetModal>(null);
+
+  // Callbacks
+  const handleFilterOpen = useCallback(() => {
+    Keyboard.dismiss();
+    vocabularyFilterRef.current?.present();
+  }, []);
+
+  const handleFilterSheetChange = useCallback((index: number) => {
+    setIsFilterModalOpen(index >= 0);
+  }, []);
+
+  // A transition, so that taps in the sheet can interrupt drawing the new list
+  const handleFiltersApply = useCallback((newFilters: WordFilters) => {
+    startTransition(() => setFilters(newFilters));
+  }, []);
 
   const words = useMemo(() => dictionary?.words || [], [dictionary]);
 
@@ -145,17 +159,21 @@ export default function HomeScreen() {
   const query = normalizeQuery(search);
   const isQueryEmpty = !query;
 
-  // User's vocabulary words (shown when search is empty), sorted by
-  // created_at (newest first). Derived during render instead of copied into
-  // state by an effect, so a vocabulary/dictionary change costs one render
-  // and one pass, not two. Skipped while searching.
-  const myWords = useMemo(() => {
-    if (!isQueryEmpty || !userVocabulary) return [];
-    const vocabularyWords = Object.keys(userVocabulary)
+  // The words shown when search is empty. Derived during render instead of
+  // copied into state by an effect, so a vocabulary/dictionary change costs
+  // one render and one pass, not two. Skipped while searching.
+  const sourceWords = useMemo(() => {
+    if (!isQueryEmpty) return [];
+    if (source === 'all') return words;
+    if (source === 'new') {
+      const vocabulary = (userVocabulary ?? {}) as Record<string, unknown>;
+      return words.filter((word: any) => !vocabulary[word.id]);
+    }
+    if (!userVocabulary) return [];
+    return Object.keys(userVocabulary)
       .map((id) => wordsById.get(id))
       .filter(Boolean);
-    return sortByCreatedAtDesc(vocabularyWords, (word) => userVocabulary[word.id]?.created_at);
-  }, [isQueryEmpty, userVocabulary, wordsById, sortByCreatedAtDesc]);
+  }, [isQueryEmpty, source, userVocabulary, words, wordsById]);
 
   // Debounced search effect
   useEffect(() => {
@@ -167,7 +185,7 @@ export default function HomeScreen() {
     }
 
     // Show the spinner immediately (covers both the debounce wait and the
-    // filter/sort itself), not just while the setTimeout callback runs.
+    // search itself), not just while the setTimeout callback runs.
     setIsSearching(true);
 
     debounceTimeout.current = setTimeout(() => {
@@ -184,14 +202,19 @@ export default function HomeScreen() {
         )
         .map((entry) => entry.word);
 
-      setSearchResults(sortByCreatedAtDesc(filtered, (word) => userVocabulary?.[word.id]?.created_at));
+      setSearchResults(filtered);
       setIsSearching(false);
     }, 500);
 
     return () => clearTimeout(debounceTimeout.current ?? undefined);
-  }, [query, getSearchIndex, userVocabulary, sortByCreatedAtDesc]);
+  }, [query, getSearchIndex]);
 
-  const filteredWords = isQueryEmpty ? myWords : searchResults;
+  // The words or search results, with the filter sheet's levels and order
+  const shownWords = isQueryEmpty ? sourceWords : searchResults;
+  const filteredWords = useMemo(() => {
+    const atLevels = isEveryLevelShown ? shownWords : shownWords.filter((word: any) => levels.includes(word.level));
+    return sortWords(atLevels, sorts, (userVocabulary ?? {}) as Record<string, FsrsVocabEntry>, learningLanguageCode);
+  }, [shownWords, levels, isEveryLevelShown, sorts, userVocabulary, learningLanguageCode]);
 
   return (
     <View style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
@@ -243,9 +266,9 @@ export default function HomeScreen() {
           <VocabularySearchField
             search={search}
             onSearchChange={setSearch}
-            // Filters are disabled for now
-            // onFilterPress={handleFilterOpen}
-            // editable={!isFilterModalOpen}
+            onFilterPress={handleFilterOpen}
+            editable={!isFilterModalOpen}
+            isFilterActive={!isDefaultFilters(filters)}
           />
 
           {/* Only block on the first load - a background refresh of a stale
@@ -263,15 +286,23 @@ export default function HomeScreen() {
             </View>
           ) : (
             <VocabularyList
+              // Back to the top when a choice in the filter sheet changes
+              key={JSON.stringify(filters)}
               words={filteredWords}
               refreshedAt={refreshedAt}
               refreshing={isRefreshing}
               onRefresh={handleRefresh}
+              emptyText={isEveryLevelShown ? undefined : levels.length > 0 ? 'No words at the selected levels' : 'No levels selected'}
             />
           )}
 
-          {/* Filters are disabled for now */}
-          {/* <FilterBottomSheetModal ref={vocabularyFilterRef} onSheetChange={handleFilterSheetChange} /> */}
+          {/* Filter Bottom Sheet Modal */}
+          <FilterBottomSheetModal
+            ref={vocabularyFilterRef}
+            appliedFilters={filters}
+            onApply={handleFiltersApply}
+            onSheetChange={handleFilterSheetChange}
+          />
         </>
       ) : (
         <SentenceList sentences={sortedSentences} />
