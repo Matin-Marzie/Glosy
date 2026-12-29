@@ -1,5 +1,5 @@
 import re
-from typing import List, NamedTuple, Optional
+from typing import List, NamedTuple, Optional, Tuple
 
 # sentence_tokens.part_of_speech is VARCHAR(10) - short, consistent codes
 # regardless of which library/tagset produced them.
@@ -41,6 +41,15 @@ _CLITIC_EXPANSIONS = {
 # sides must be stripped before comparing.
 _DIACRITICS_RE = re.compile("[ً-ْٰ]")
 
+# A bare alef, alone or carrying one short vowel (zebar/zir/pish).
+_LONE_ALEF_RE = re.compile("\u0627[\u064e\u064f\u0650]?")
+
+# A token that is one of these is the letter itself (see lemmatize).
+_FARSI_LETTERS = frozenset("ءآابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی")
+
+# Spoken forms hazm gets wrong: it reads "آتیش" as "آتی" + the suffix "ش".
+_FARSI_SPOKEN_FORMS = {"آتیش": "آتش"}
+
 
 class LemmaToken(NamedTuple):
     lemma: str
@@ -50,6 +59,9 @@ class LemmaToken(NamedTuple):
     # Not used for dictionary matching (that's `lemma`) - stored as an
     # extra display-only field merged into dialogues.sentences_json.
     expanded: Optional[str] = None
+    # Farsi only - which words of the sentence, split on spaces like the app
+    # does and counted from 1, this token covers. None: same as its index.
+    positions: Optional[Tuple[int, ...]] = None
 
 
 def strip_diacritics(text: str) -> str:
@@ -235,6 +247,36 @@ def _detect_possessive_expansion(token: str, root: str) -> Optional[str]:
     return f"{root} {pronoun}" if pronoun else None
 
 
+# Everything that can differ between a sentence and hazm's tokens without
+# being a different letter: harakat, spaces, semi-spaces, tatweel, and the "_"
+# hazm joins multi-word verbs with.
+_NON_LETTERS_RE = re.compile("[\u064b-\u0652\u0670\\s\u200c\u0640_]")
+
+
+def _app_word_positions(text: str, tokens: List[str], normalizer) -> Optional[List[Tuple[int, ...]]]:
+    """For each hazm token, the app words it covers. hazm splits off
+    punctuation and sometimes joins words, so its own numbering drifts from
+    the app's; both hold the same letters in the same order, so line them up
+    by letter. Returns None if the letters differ."""
+    letters = []
+    owners = []
+    for position, word in enumerate(text.split(), start=1):
+        word_letters = _NON_LETTERS_RE.sub("", normalizer.normalize(word))
+        letters.append(word_letters)
+        owners.extend([position] * len(word_letters))
+
+    token_letters = [_NON_LETTERS_RE.sub("", tok) for tok in tokens]
+    if "".join(letters) != "".join(token_letters):
+        return None
+
+    result = []
+    start = 0
+    for tok in token_letters:
+        result.append(tuple(sorted(set(owners[start:start + len(tok)]))))
+        start += len(tok)
+    return result
+
+
 def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
     """One LemmaToken per surface token, in sentence order.
 
@@ -264,15 +306,36 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
         from hazm import word_tokenize
 
         tokens = word_tokenize(normalizer.normalize(text))
+
+        # The normalizer strips harakat, which is all that tells the vowels
+        # "اُ", "اِ" and "اَ" apart - so recover each lone alef's original
+        # spelling, in order. Skipped if the two sides don't line up.
+        alefs = [w for w in text.split() if _LONE_ALEF_RE.fullmatch(w)]
+        if len(alefs) != tokens.count("\u0627"):
+            alefs = []
+        alefs = iter(alefs)
+
         result = []
         for tok in tokens:
+            # hazm reads single letters as words ("ب" -> "به", "م" -> a form
+            # of "to be"), so never lemmatize them. "و" is the exception: it's
+            # the word "and" unless it's the whole subtitle.
+            if tok in _FARSI_LETTERS and (tok != "و" or len(tokens) == 1):
+                letter = next(alefs, tok) if tok == "\u0627" else tok
+                result.append(LemmaToken(lemma=letter, part_of_speech="letter"))
+                continue
+            if tok in _FARSI_SPOKEN_FORMS:
+                result.append(LemmaToken(lemma=_FARSI_SPOKEN_FORMS[tok], part_of_speech=None))
+                continue
             raw_lemma = _resolve_hazm_lemma(lemmatizer, informal_normalizer, tok)
             expanded = None
             if "#" in raw_lemma:
                 # hazm returns "pastRoot#presentRoot" for recognized verbs
                 # (e.g. "رفت#رو" for می‌روم) - the dictionary stores
                 # infinitives, which are simply pastRoot + "ن".
-                lemma = raw_lemma.split("#", 1)[0] + "ن"
+                # The past root is empty for forms of هست ("#هست"), whose
+                # infinitive is بودن.
+                lemma = (raw_lemma.split("#", 1)[0] or "بود") + "ن"
                 pos = "verb"
             else:
                 lemma = raw_lemma
@@ -286,6 +349,11 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
                 part_of_speech=pos,
                 expanded=expanded,
             ))
-        return result
+
+        positions = _app_word_positions(text, tokens, normalizer)
+        if positions is None:
+            print(f"  WARNING: can't line up hazm's words with the app's, links may be off: {text}")
+            return result
+        return [token._replace(positions=p) for token, p in zip(result, positions)]
 
     return None

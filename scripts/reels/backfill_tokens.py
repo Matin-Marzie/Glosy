@@ -81,6 +81,28 @@ _MATCH_WORD_SQL = f"""
     LIMIT 1
 """
 
+# Letters match on their exact spelling, harakat included. An entry can list
+# several forms separated by spaces, e.g. "اُ ُ".
+_MATCH_LETTER_SQL = """
+    SELECT id FROM words
+    WHERE language_id = %s
+      AND part_of_speech = 'letter'
+      AND %s = ANY(string_to_array(written_form, ' '))
+    ORDER BY id
+    LIMIT 1
+"""
+
+# Two-word Farsi verbs, e.g. "آتَش زَدَن". Some entries join the two parts with
+# a semi-space instead of a space ("مِسواک‌زَدَن"), so both are accepted.
+_MATCH_COMPOUND_VERB_SQL = f"""
+    SELECT id FROM words
+    WHERE language_id = %s
+      AND part_of_speech LIKE 'verb%%'
+      AND replace(regexp_replace(written_form, '{_STRIP_DIACRITICS_SQL}', '', 'g'), U&'\\200C', ' ') = %s
+    ORDER BY id
+    LIMIT 1
+"""
+
 # Ported from reel_creation_service.py's _DIALOGUE_SENTENCES_JSON_SQL - kept
 # in lockstep with it (same jsonb_build_object keys, same COALESCEs) since
 # reel_service.py parses this shape directly via model_validate.
@@ -124,6 +146,43 @@ def get_dialogue_ids_needing_work(cur):
     return [row[0] for row in cur.fetchall()]
 
 
+def match_words(cur, language_id, language_code, lemma_tokens):
+    """The matching dictionary word id (or None) for each lemma token. A
+    Farsi word followed by a verb is first looked up together with it as one
+    two-word verb; if that's in the dictionary, both tokens link to it."""
+    word_ids = []
+    for lemma_token in lemma_tokens:
+        match_sql = _MATCH_LETTER_SQL if lemma_token.part_of_speech == "letter" else _MATCH_WORD_SQL
+        cur.execute(match_sql, (language_id, lemma_token.lemma))
+        row = cur.fetchone()
+        word_ids.append(row[0] if row else None)
+
+    if language_code == "fa":
+        for i, (first, second) in enumerate(zip(lemma_tokens, lemma_tokens[1:])):
+            if second.part_of_speech != "verb" or first.part_of_speech is not None:
+                continue
+            cur.execute(_MATCH_COMPOUND_VERB_SQL, (language_id, f"{first.lemma} {second.lemma}"))
+            row = cur.fetchone()
+            if row:
+                word_ids[i] = word_ids[i + 1] = row[0]
+
+    return word_ids
+
+
+def links_by_position(lemma_tokens, word_ids):
+    """{position: (lemma_token, word_id)} for every matched token, numbered
+    the way the app numbers words. The app opens one link per word, so the
+    first match wins when one app word holds several tokens."""
+    links = {}
+    for index, (lemma_token, word_id) in enumerate(zip(lemma_tokens, word_ids), start=1):
+        if word_id is None:
+            continue
+        positions = (index,) if lemma_token.positions is None else lemma_token.positions
+        for position in positions:
+            links.setdefault(position, (lemma_token, word_id))
+    return links
+
+
 def tokenize_dialogue_sentences(cur, dialogue_id):
     """Lemmatizes+links every untokenized sentence in this one dialogue.
     Returns (tokenized_sentence_count, token_count, expansions_by_sentence)
@@ -148,12 +207,8 @@ def tokenize_dialogue_sentences(cur, dialogue_id):
             continue
 
         matched_any = False
-        for position, lemma_token in enumerate(lemma_tokens, start=1):
-            cur.execute(_MATCH_WORD_SQL, (language_id, lemma_token.lemma))
-            row = cur.fetchone()
-            if row is None:
-                continue
-            word_id = row[0]
+        word_ids = match_words(cur, language_id, language_code, lemma_tokens)
+        for position, (lemma_token, word_id) in links_by_position(lemma_tokens, word_ids).items():
             cur.execute(
                 """
                 INSERT INTO sentence_tokens (sentence_id, word_id, position, part_of_speech)
