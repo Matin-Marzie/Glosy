@@ -48,8 +48,17 @@ _LONE_ALEF_RE = re.compile("\u0627[\u064e\u064f\u0650]?")
 _FARSI_LETTERS = frozenset("ءآابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی")
 
 # Spoken forms hazm gets wrong: it reads "آتیش" as "آتی" + the suffix "ش", and
-# doesn't reduce "چایی" to the dictionary's "چای".
-_FARSI_SPOKEN_FORMS = {"آتیش": "آتش", "چایی": "چای"}
+# doesn't reduce "چایی" to the dictionary's "چای". "انشالله" is in the
+# dictionary as "ایشالا". Written with a semi-space, "دوست‌دارم" (I love) looks
+# like "دوستدار" (fan).
+_FARSI_SPOKEN_FORMS = {"آتیش": "آتش", "چایی": "چای", "انشالله": "ایشالا", "دوست‌دارم": "دوست داشتن"}
+
+# Commands hazm gets wrong even in the formal plural: it doesn't know "بیایید",
+# and takes "بروید" for a form of "رستن" (to grow).
+_FARSI_IRREGULAR_COMMANDS = {
+    "بیا": "آمدن", "بیاین": "آمدن", "بیایین": "آمدن", "بیایید": "آمدن",
+    "برو": "رفتن", "برین": "رفتن", "بروید": "رفتن", "نرو": "رفتن", "نرین": "رفتن",
+}
 
 
 class LemmaToken(NamedTuple):
@@ -63,6 +72,9 @@ class LemmaToken(NamedTuple):
     # Farsi only - which words of the sentence, split on spaces like the app
     # does and counted from 1, this token covers. None: same as its index.
     positions: Optional[Tuple[int, ...]] = None
+    # Farsi only - the infinitive, if this looks like a command hazm didn't
+    # recognise. For when `lemma` isn't in the dictionary.
+    command_verb: Optional[str] = None
 
 
 def strip_diacritics(text: str) -> str:
@@ -248,6 +260,29 @@ def _detect_possessive_expansion(token: str, root: str) -> Optional[str]:
     return f"{root} {pronoun}" if pronoun else None
 
 
+def _command_infinitive(lemmatizer, informal_normalizer, tok: str) -> Optional[str]:
+    """The infinitive of a command like "بخور", "نرو" or "بگین". hazm only
+    knows the formal plural ("بخورید"), so build that and look it up. The root
+    it finds must be the one in `tok`: "بارید" is a verb form too, but that
+    doesn't make "بار" (load) a command."""
+    if len(tok) < 3 or tok[0] not in "بن":
+        return None
+
+    # Spoken plural "بخورین" / "بگین" -> "بخور" / "بگ"
+    stem = tok[1:-2] if tok.endswith("ین") and len(tok) >= 4 else tok[1:]
+    formal_forms = [f"{tok[0]}{stem}ید", f"{tok[0]}{stem}یید"]
+    formal_forms += [c[0] for word in informal_normalizer.normalize(tok) for c in word if c and c[0] != tok]
+    for formal in formal_forms:
+        past_root, separator, present_root = lemmatizer.lemmatize(formal).partition("#")
+        # The present root of "بگو" is "گوی", and spoken "بگین" drops the "و" too
+        roots = [present_root]
+        if present_root.endswith("وی"):
+            roots += [present_root[:-1], present_root[:-2]]
+        if separator and past_root and stem and stem in roots:
+            return past_root + "ن"
+    return None
+
+
 # Everything that can differ between a sentence and hazm's tokens without
 # being a different letter: harakat, spaces, semi-spaces, tatweel, and the "_"
 # hazm joins multi-word verbs with.
@@ -328,6 +363,9 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
             if tok in _FARSI_SPOKEN_FORMS:
                 result.append(LemmaToken(lemma=_FARSI_SPOKEN_FORMS[tok], part_of_speech=None))
                 continue
+            if tok in _FARSI_IRREGULAR_COMMANDS:
+                result.append(LemmaToken(lemma=_FARSI_IRREGULAR_COMMANDS[tok], part_of_speech="verb"))
+                continue
             raw_lemma = _resolve_hazm_lemma(lemmatizer, informal_normalizer, tok)
             expanded = None
             if "#" in raw_lemma:
@@ -349,6 +387,7 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
                 lemma=strip_diacritics(lemma).lower(),
                 part_of_speech=pos,
                 expanded=expanded,
+                command_verb=None if pos == "verb" else _command_infinitive(lemmatizer, informal_normalizer, tok),
             ))
 
         positions = _app_word_positions(text, tokens, normalizer)

@@ -81,6 +81,19 @@ _MATCH_WORD_SQL = f"""
     LIMIT 1
 """
 
+# Same, but ignoring semi-spaces: hazm writes "یک‌شنبه", the dictionary "یکشنبه".
+_MATCH_WORD_IGNORING_SEMI_SPACES_SQL = f"""
+    SELECT id FROM words
+    WHERE language_id = %s
+      AND replace(lower(regexp_replace(written_form, '{_STRIP_DIACRITICS_SQL}', '', 'g')), U&'\\200C', '')
+          = replace(%s, U&'\\200C', '')
+    ORDER BY id
+    LIMIT 1
+"""
+
+# hazm leaves "دو شنبه" and "چهار شنبه" as two words, unlike the other weekdays.
+_FARSI_WEEKDAY_NUMBERS = {"یک", "دو", "سه", "چهار", "پنج"}
+
 # Letters match on their exact spelling, harakat included. An entry can list
 # several forms separated by spaces, e.g. "اُ ُ".
 _MATCH_LETTER_SQL = """
@@ -147,26 +160,40 @@ def get_dialogue_ids_needing_work(cur):
 
 
 def match_words(cur, language_id, language_code, lemma_tokens):
-    """The matching dictionary word id (or None) for each lemma token. A
-    Farsi word followed by a verb is first looked up together with it as one
-    two-word verb; if that's in the dictionary, both tokens link to it."""
+    """Returns (lemma_tokens, word_ids): the matching dictionary word id, or
+    None, for each lemma token. A token that isn't in the dictionary but looks
+    like a command ("بخور") is replaced by its verb. Two-word verbs and
+    weekdays ("دو شنبه") are looked up as a pair; if the pair is in the
+    dictionary, both tokens link to it."""
+    lemma_tokens = list(lemma_tokens)
     word_ids = []
-    for lemma_token in lemma_tokens:
+    for i, lemma_token in enumerate(lemma_tokens):
         match_sql = _MATCH_LETTER_SQL if lemma_token.part_of_speech == "letter" else _MATCH_WORD_SQL
         cur.execute(match_sql, (language_id, lemma_token.lemma))
         row = cur.fetchone()
+        if row is None and language_code == "fa" and lemma_token.part_of_speech != "letter":
+            cur.execute(_MATCH_WORD_IGNORING_SEMI_SPACES_SQL, (language_id, lemma_token.lemma))
+            row = cur.fetchone()
+        if row is None and lemma_token.command_verb:
+            lemma_tokens[i] = lemma_token._replace(
+                lemma=lemma_token.command_verb, part_of_speech="verb", expanded=None)
+            cur.execute(_MATCH_WORD_SQL, (language_id, lemma_token.command_verb))
+            row = cur.fetchone()
         word_ids.append(row[0] if row else None)
 
     if language_code == "fa":
         for i, (first, second) in enumerate(zip(lemma_tokens, lemma_tokens[1:])):
-            if second.part_of_speech != "verb" or first.part_of_speech is not None:
+            if second.lemma == "شنبه" and first.lemma in _FARSI_WEEKDAY_NUMBERS:
+                cur.execute(_MATCH_WORD_IGNORING_SEMI_SPACES_SQL, (language_id, first.lemma + second.lemma))
+            elif second.part_of_speech == "verb" and first.part_of_speech is None:
+                cur.execute(_MATCH_COMPOUND_VERB_SQL, (language_id, f"{first.lemma} {second.lemma}"))
+            else:
                 continue
-            cur.execute(_MATCH_COMPOUND_VERB_SQL, (language_id, f"{first.lemma} {second.lemma}"))
             row = cur.fetchone()
             if row:
                 word_ids[i] = word_ids[i + 1] = row[0]
 
-    return word_ids
+    return lemma_tokens, word_ids
 
 
 def links_by_position(lemma_tokens, word_ids):
@@ -207,7 +234,7 @@ def tokenize_dialogue_sentences(cur, dialogue_id):
             continue
 
         matched_any = False
-        word_ids = match_words(cur, language_id, language_code, lemma_tokens)
+        lemma_tokens, word_ids = match_words(cur, language_id, language_code, lemma_tokens)
         for position, (lemma_token, word_id) in links_by_position(lemma_tokens, word_ids).items():
             cur.execute(
                 """
