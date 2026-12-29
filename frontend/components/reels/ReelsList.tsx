@@ -9,7 +9,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import { useIsFocused } from 'expo-router';
+import { useFocusEffect, useIsFocused } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useReelsContext } from '@/context/ReelsContext';
@@ -47,6 +47,22 @@ interface ReelsListProps {
 // Handles viewability tracking, infinite scroll, and tab-focus awareness.
 export function ReelsList({ onRetry }: ReelsListProps) {
   const isFocused = useIsFocused();
+
+  // For popups that follow a request: the user may have left the reels screen
+  // (or the list may be gone) by the time it answers, and then nothing shows.
+  const isOnScreenRef = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      isOnScreenRef.current = true;
+      return () => {
+        isOnScreenRef.current = false;
+      };
+    }, [])
+  );
+  const showAlert = useCallback((title: string, message: string) => {
+    if (isOnScreenRef.current) Alert.alert(title, message);
+  }, []);
+
   const { isAuthenticated } = useAuth();
   const { userVocabulary, reviewWord } = useVocabularyContext();
   const { reels, isLoading, isFetchingMore, fetchReels } = useReelsContext();
@@ -230,17 +246,24 @@ export function ReelsList({ onRetry }: ReelsListProps) {
   const handleSelectReportReason = useCallback(async (reel: Reel, reason: string) => {
     try {
       await reportReelRequest(reel.id, reason);
-      Alert.alert('Reel reported', 'Thanks for letting us know. Our team will review it.');
+      showAlert('Reel reported', 'Thanks for letting us know. Our team will review it.');
     } catch (error: any) {
-      Alert.alert('Report failed', error?.message || 'Could not report this reel. Please try again.');
+      showAlert('Report failed', error?.message || 'Could not report this reel. Please try again.');
     }
-  }, []);
+  }, [showAlert]);
 
   const isOptionsReelSaved = !!optionsReel && (
     savedOverrides.has(optionsReel.id.toString())
       ? savedOverrides.get(optionsReel.id.toString())!
       : !!optionsReel.user_interaction?.is_saved
   );
+
+  // The parent's full-screen error only shows when the list is empty, so a
+  // failed refresh or "load more" is told in a popup instead.
+  const fetchOrAlert = useCallback(async (refresh: boolean) => {
+    const message = await fetchReels(refresh);
+    if (message) showAlert('Error', message);
+  }, [fetchReels, showAlert]);
 
   // Fetch the next page when the user approaches the end of the list.
   // Debounced by time (not by a persistent `error` flag) so a failed
@@ -255,13 +278,13 @@ export function ReelsList({ onRetry }: ReelsListProps) {
     const now = Date.now();
     if (now - lastEndReachedAttemptRef.current < END_REACHED_RETRY_COOLDOWN_MS) return;
     lastEndReachedAttemptRef.current = now;
-    fetchReels(false);
-  }, [fetchReels, isFetchingMore]);
+    fetchOrAlert(false);
+  }, [fetchOrAlert, isFetchingMore]);
 
   // Pull-to-refresh (top of the list)
   const handleRefresh = useCallback(() => {
-    fetchReels(true);
-  }, [fetchReels]);
+    fetchOrAlert(true);
+  }, [fetchOrAlert]);
 
   // Memoised render keeps ReelItem from re-rendering unless activeIndex or focus changes
   const renderItem = useCallback(
@@ -377,7 +400,7 @@ export function ReelsList({ onRetry }: ReelsListProps) {
       />
 
       {/* A level-up found after it is shown by LevelUpCelebration, over the tabs */}
-      <StreakModal visible={!!streakExtension} onClose={handleStreakClose}>
+      <StreakModal visible={!!streakExtension && isFocused} onClose={handleStreakClose}>
         <StreakExtended extension={streakExtension} onContinue={handleStreakClose} />
       </StreakModal>
     </View>

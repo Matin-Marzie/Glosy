@@ -1,5 +1,4 @@
 import { createContext, useState, useContext, useCallback, useMemo, useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
 import { fetchReels as fetchReelsApi } from '../api/reels';
 import { useProgress } from './ProgressContext';
 import { useAuth } from './AuthContext';
@@ -31,7 +30,7 @@ import { getDueWords } from '../utils/fsrs';
  * @property {boolean} isLoading
  * @property {boolean} isFetchingMore
  * @property {string|null} error
- * @property {(refresh?: boolean) => Promise<void>} fetchReels
+ * @property {(refresh?: boolean) => Promise<string|null>} fetchReels - resolves to the error message, or null
  * @property {() => void} resetReels
  * @property {(reel: Reel) => void} prependReel
  */
@@ -68,10 +67,13 @@ export const ReelsProvider = ({ children }) => {
    * Fetch reels - handles both initial load and fetching more
    * Backend returns random reels each time
    * @param {boolean} refresh - If true, replaces existing reels
+   * @returns {Promise<string|null>} The error message, or null. This provider
+   *   wraps the whole app, so it never shows a popup itself: that's up to the
+   *   reels screen, the only place it belongs.
    */
   const fetchReels = useCallback(async (refresh = false) => {
     // Prevent duplicate requests
-    if (isLoading || isFetchingMore) return;
+    if (isLoading || isFetchingMore) return null;
 
     const isInitialLoad = reels.length === 0 || refresh;
 
@@ -115,16 +117,11 @@ export const ReelsProvider = ({ children }) => {
         });
       }
 
+      return null;
     } catch (err) {
       const message = err?.userMessage || err?.message || 'Failed to fetch reels';
       setError(message);
-      // ReelsScreen's full-screen error state only shows when the list is
-      // empty - with reels already on screen, surface the failure (a
-      // failed refresh or "load more") as an Alert instead, so it doesn't
-      // get silently swallowed.
-      if (reels.length > 0) {
-        Alert.alert('Error', message);
-      }
+      return message;
     } finally {
       setIsLoading(false);
       setIsFetchingMore(false);

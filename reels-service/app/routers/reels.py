@@ -27,6 +27,12 @@ def _parse_csv_int_list(raw: Optional[str], field_name: str) -> Optional[list]:
         )
 
 
+async def _no_reels_detail(service: ReelService, language_code: str) -> str:
+    """Shown to the user as is, so it names the language instead of its code."""
+    language = await service.get_language_by_code(language_code)
+    return f"No reels found for {language.name if language else language_code}"
+
+
 @router.get(
     "",
     response_model=None,
@@ -157,14 +163,14 @@ async def get_reels(
         elif reason == ReelService.NO_REELS_REASON_COMPREHENSION_FILTER:
             detail = "You've already watched all the reels in the database that match your current vocabulary. Keep learning new words to unlock more!"
         else:
-            detail = f"No reels found for language '{learning_language_code}'"
+            detail = await _no_reels_detail(service, learning_language_code)
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
 
     if total == 0:
         if reason == ReelService.NO_REELS_REASON_EMPTY_DATABASE:
             detail = "There are no videos in the database"
         else:
-            detail = f"No reels found for language '{learning_language_code}'"
+            detail = await _no_reels_detail(service, learning_language_code)
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
     
     return ReelsListResponse(
