@@ -450,7 +450,7 @@ VALUES
 (200489, 'بالا', 'preposition / adjective', NULL, NULL, 3, 'A1', NULL),    -- up / above
 (200491, 'باهوش', 'adjective', NULL, NULL, 3, 'A1', NULL),       -- smart
 (200492, 'به‌خِیر', 'phrase', NULL, NULL, 3, 'A1', NULL),        -- good... / farewell
-(200493, 'بِه دُنیا آمَدَن', 'verb', NULL, NULL, 3, 'A1', NULL),  -- to be born
+(200493, 'به دُنیا آمَدَن', 'verb', NULL, NULL, 3, 'A1', NULL),  -- to be born
 (200494, 'به‌سَمت', 'preposition', NULL, NULL, 3, 'A1', NULL),  -- towards
 (200495, 'به پیکنیک رَفتَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to go on a picnic
 (200496, 'به کوه رَفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),    -- to go mountain climbing
@@ -472,7 +472,7 @@ VALUES
 (200515, 'بَعد اَز', 'preposition', NULL, NULL, 3, 'A1', NULL),  -- after
 (200516, 'بَعد‌اَز‌ظُهر', 'noun', NULL, NULL, 3, 'A1', NULL),      -- afternoon
 (200517, 'بَعداً', 'adverb', NULL, NULL, 3, 'A1', NULL),               -- later
-(200518, 'بَعدَش', 'adverb', NULL, NULL, 3, 'A1', NULL),               -- after that
+(200518, 'بَعدِش', 'adverb', NULL, NULL, 3, 'A1', NULL),               -- after that
 (200519, 'بَعدی', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- next
 (200520, 'بَعضی', 'adjective', NULL, NULL, 3, 'A1', NULL),       -- some
 (200521, 'بَعضی‌وَقت‌ها', 'adverb', NULL, NULL, 3, 'A2', NULL),   -- sometimes
@@ -482,7 +482,7 @@ VALUES
 (200525, 'بَلَد بودَن', 'verb', NULL, NULL, 3, 'A1', NULL),            -- to know how to
 (200526, 'بَندِ کَفش', 'noun', NULL, NULL, 3, 'A1', NULL),             -- shoelace
 (200527, 'بَنَفش', 'adjective', NULL, NULL, 3, 'A2', NULL),      -- purple
-(200528, 'بَین', 'preposition', NULL, NULL, 3, 'A1', NULL),     -- between
+(200528, 'بِین', 'preposition', NULL, NULL, 3, 'A1', NULL),     -- between
 (200529, 'بُزُرگ', 'adjective', NULL, NULL, 3, 'A1', NULL),      -- big
 (200530, 'بُزُرگ شُدَن', 'verb', NULL, NULL, 3, 'A1', NULL),           -- to grow up
 (200531, 'بُطری', 'noun', NULL, NULL, 3, 'A1', NULL),            -- bottle
@@ -505,12 +505,11 @@ VALUES
 (200552, 'بیمارِستان', 'noun', NULL, NULL, 3, 'A1', NULL),       -- hospital
 (200553, 'بی‌زَحمَت', 'phrase', NULL, NULL, 3, 'A2', NULL),      -- please
 (200554, 'تا', 'preposition', NULL, NULL, 3, 'A1', NULL),              -- until / to
-(200555, 'تا حالا', 'adverb', NULL, NULL, 3, 'A1', NULL),              -- until now
+(200555, 'تاحالا', 'adverb', NULL, NULL, 3, 'A1', NULL),              -- until now
 (200556, 'تابِستان', 'noun', NULL, NULL, 3, 'A1', NULL),      -- summer
 (200557, 'تاجیکِستان', 'noun', NULL, NULL, 3, 'A2', NULL),             -- Tajikistan
 (200558, 'تاریخ', 'noun', NULL, NULL, 3, 'A1', NULL),                  -- history / date
 (200559, 'تازه', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- new / fresh
-(200560, 'تایِخ', 'noun', NULL, NULL, 3, 'A2', NULL),                  -- date / history
 (200561, 'تایپ کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),            -- to type
 (200562, 'تِرافیک', 'noun', NULL, NULL, 3, 'A1', NULL),                 -- traffic
 (200563, 'تو', 'preposition / pronoun', NULL, NULL, 3, 'A1', NULL),            -- inside / in
@@ -537,7 +536,7 @@ VALUES
 (200586, 'تِلِفُنِ هَمراه', 'noun', NULL, NULL, 3, 'A1', NULL),        -- mobile phone
 (200587, 'تِلِویزیون', 'noun', NULL, NULL, 3, 'A1', NULL),             -- television
 (200588, 'تِکِّه', 'noun', NULL, NULL, 3, 'A1', NULL),                  -- piece / bit
-(200589, 'ثَبت‌نام کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),        -- to register
+(200589, 'ثَبتِ‌نام کَردَن', 'verb', NULL, NULL, 3, 'A2', NULL),        -- to register
 (200590, 'جا', 'noun', NULL, NULL, 3, 'A1', NULL),                     -- place / room
 (200591, 'جالِب', 'adjective', NULL, NULL, 3, 'A1', NULL),             -- interesting
 (200592, 'جان', 'noun', NULL, NULL, 3, 'A1', NULL),                    -- life / soul
@@ -790,7 +789,7 @@ VALUES
 (200869, 'مِهرَبان', 'adjective', NULL, NULL, 3, 'A2', NULL),     -- kind
 (200871, 'مِهمان', 'noun', NULL, NULL, 3, 'A1', NULL),           -- guest
 (200872, 'مِهمانی', 'noun', NULL, NULL, 3, 'A1', NULL),          -- party
-(200873, 'میدان', 'noun', NULL, NULL, 3, 'A1', NULL),            -- square
+(200873, 'مِیدان', 'noun', NULL, NULL, 3, 'A1', NULL),            -- square
 (200874, 'میزِ تَحریر', 'noun', NULL, NULL, 3, 'A2', NULL),      -- desk
 (200875, 'میلیون', 'number', NULL, NULL, 3, 'A1', NULL),         -- million
 (200877, 'میوه خُشک', 'noun', NULL, NULL, 3, 'A2', NULL),             -- dried fruit
@@ -12493,4 +12492,11 @@ VALUES
 (214400, 'گود', 'adjective', NULL, NULL, 3, 'B1', NULL), -- deep
 (214401, 'جَنب', 'preposition', NULL, NULL, 3, 'B1', NULL), -- next to
 (214402, 'کَندو', 'noun', NULL, NULL, 3, 'B2', NULL), -- beehive
-(214403, 'تَخته‌نَرد', 'noun', NULL, NULL, 3, 'EX', NULL); -- backgammon
+(214403, 'تَخته‌نَرد', 'noun', NULL, NULL, 3, 'EX', NULL), -- backgammon
+(214404, 'بَرپا', 'interjection', NULL, NULL, 3, 'B1', NULL), -- on your feet!
+(214405, 'اِسپرِسو', 'noun', NULL, NULL, 3, 'EX', NULL), -- espresso
+(214406, 'یِکی', 'pronoun', NULL, NULL, 3, 'A1', NULL), -- one / someone
+(214407, 'هَمِگی', 'pronoun', NULL, NULL, 3, 'B1', NULL), -- everyone
+(214408, 'ماشالله', 'interjection', NULL, NULL, 3, 'A2', NULL), -- Mashallah
+(214411, 'سَلام‌عَلَیکُم', 'interjection', NULL, NULL, 3, 'A2', NULL), -- peace be upon you
+(214412, 'خوردَنی', 'adjective', NULL, NULL, 3, 'B1', NULL); -- edible
