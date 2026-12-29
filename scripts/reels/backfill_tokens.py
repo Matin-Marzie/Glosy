@@ -162,7 +162,8 @@ def get_dialogue_ids_needing_work(cur):
 def match_words(cur, language_id, language_code, lemma_tokens):
     """Returns (lemma_tokens, word_ids): the matching dictionary word id, or
     None, for each lemma token. A token that isn't in the dictionary but looks
-    like a command ("بخور") is replaced by its verb. Two-word verbs and
+    like a command ("بخور") is replaced by its verb, and one that is still not found is tried
+    without its spoken ending ("مردا" -> "مرد"). Two-word verbs and
     weekdays ("دو شنبه") are looked up as a pair; if the pair is in the
     dictionary, both tokens link to it."""
     lemma_tokens = list(lemma_tokens)
@@ -179,6 +180,11 @@ def match_words(cur, language_id, language_code, lemma_tokens):
                 lemma=lemma_token.command_verb, part_of_speech="verb", expanded=None)
             cur.execute(_MATCH_WORD_SQL, (language_id, lemma_token.command_verb))
             row = cur.fetchone()
+        if row is None and lemma_token.without_ending:
+            cur.execute(_MATCH_WORD_SQL, (language_id, lemma_token.without_ending))
+            row = cur.fetchone()
+            if row:
+                lemma_tokens[i] = lemma_token._replace(lemma=lemma_token.without_ending, expanded=None)
         word_ids.append(row[0] if row else None)
 
     if language_code == "fa":

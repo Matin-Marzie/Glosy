@@ -75,6 +75,9 @@ class LemmaToken(NamedTuple):
     # Farsi only - the infinitive, if this looks like a command hazm didn't
     # recognise. For when `lemma` isn't in the dictionary.
     command_verb: Optional[str] = None
+    # Farsi only - the word without a spoken ending ("مرد" for "مردا"). For
+    # when nothing else is in the dictionary.
+    without_ending: Optional[str] = None
 
 
 def strip_diacritics(text: str) -> str:
@@ -260,6 +263,24 @@ def _detect_possessive_expansion(token: str, root: str) -> Optional[str]:
     return f"{root} {pronoun}" if pronoun else None
 
 
+# Words that only look like they have a spoken ending: "I" (humble), a name, and
+# a form of رسیدن. Without it they would open "بند", "زهر" and "برس".
+_FARSI_NO_SPOKEN_ENDING = {"بنده", "زهرا", "برسه"}
+
+
+def _without_spoken_ending(tok: str) -> Optional[str]:
+    """`tok` without a plural "ها" / "ا" ("مردا" -> "مرد") or the "ه" that is
+    short for "است" ("تلخه" -> "تلخ"). hazm has many of these in its own word
+    list, so it leaves them as they are. Only a guess: "قهوه" ends in "ه" too."""
+    if tok in _FARSI_NO_SPOKEN_ENDING:
+        return None
+    for ending in ("ها", "ا", "ه"):
+        if tok.endswith(ending):
+            word = tok[:-len(ending)].rstrip("\u200c")
+            return word if len(word) >= 2 else None
+    return None
+
+
 def _command_infinitive(lemmatizer, informal_normalizer, tok: str) -> Optional[str]:
     """The infinitive of a command like "بخور", "نرو" or "بگین". hazm only
     knows the formal plural ("بخورید"), so build that and look it up. The root
@@ -388,6 +409,7 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
                 part_of_speech=pos,
                 expanded=expanded,
                 command_verb=None if pos == "verb" else _command_infinitive(lemmatizer, informal_normalizer, tok),
+                without_ending=None if pos == "verb" else _without_spoken_ending(tok),
             ))
 
         positions = _app_word_positions(text, tokens, normalizer)
