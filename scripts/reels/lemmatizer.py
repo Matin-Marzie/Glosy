@@ -195,6 +195,19 @@ def _get_hazm():
     return _hazm_normalizer, _hazm_lemmatizer
 
 
+_hazm_tokenizer = None
+
+
+def _get_hazm_tokenizer():
+    # Not hazm's word_tokenize(): that reads its word lists from disk again on
+    # every call.
+    global _hazm_tokenizer
+    if _hazm_tokenizer is None:
+        from hazm import WordTokenizer
+        _hazm_tokenizer = WordTokenizer()
+    return _hazm_tokenizer
+
+
 _hazm_informal_normalizer = None
 
 
@@ -360,9 +373,8 @@ def lemmatize(text: str, language_code: str) -> Optional[List[LemmaToken]]:
     if language_code == "fa":
         normalizer, lemmatizer = _get_hazm()
         informal_normalizer = _get_hazm_informal()
-        from hazm import word_tokenize
 
-        tokens = word_tokenize(normalizer.normalize(text))
+        tokens = _get_hazm_tokenizer().tokenize(normalizer.normalize(text))
 
         # The normalizer strips harakat, which is all that tells the vowels
         # "اُ", "اِ" and "اَ" apart - so recover each lone alef's original

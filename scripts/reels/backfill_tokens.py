@@ -18,6 +18,11 @@ has no sentence_tokens rows yet, this:
      reel-creation scripts, which never populate it at all) - reels-service reads only this cached column, never the raw
      tables, so nothing shows up in the API until it's refreshed here.
 
+Only dialogues with something new are written: a sentence where no word is in
+the dictionary is tried again on every run, since the word may have been added
+since, but as long as nothing matches its dialogue isn't touched. Sentences
+without letters ("...", "-") are skipped.
+
 Work is committed one dialogue (reel) at a time: each dialogue gets its own
 transaction covering both its sentence_tokens inserts and its
 sentences_json refresh, committed before moving to the next dialogue. This
@@ -50,27 +55,16 @@ from db_config import load_config
 # stored with harakat).
 _STRIP_DIACRITICS_SQL = r"[ً-ْٰ]"
 
-# Every dialogue (reel) with at least one untokenized candidate sentence,
-# plus every dialogue whose sentences_json cache has never been populated.
-_DIALOGUES_NEEDING_WORK_SQL = """
-    SELECT DISTINCT ds.dialogue_id
+# Every untokenized sentence, once for each dialogue (reel) that uses it.
+_CANDIDATE_SENTENCES_SQL = """
+    SELECT ds.dialogue_id, s.id, s.language_id, l.code, s.text
     FROM dialogue_sentences ds
     JOIN sentences s ON s.id = ds.sentence_id
     JOIN languages l ON l.id = s.language_id
     WHERE l.code IN ('en', 'el', 'fa')
       AND NOT EXISTS (SELECT 1 FROM sentence_tokens st WHERE st.sentence_id = s.id)
-    UNION
-    SELECT id FROM dialogues WHERE sentences_json IS NULL
-"""
-
-_CANDIDATE_SENTENCES_FOR_DIALOGUE_SQL = """
-    SELECT DISTINCT s.id, s.language_id, l.code, s.text
-    FROM sentences s
-    JOIN languages l ON l.id = s.language_id
-    JOIN dialogue_sentences ds ON ds.sentence_id = s.id
-    WHERE ds.dialogue_id = %s
-      AND l.code IN ('en', 'el', 'fa')
-      AND NOT EXISTS (SELECT 1 FROM sentence_tokens st WHERE st.sentence_id = s.id)
+    GROUP BY ds.dialogue_id, s.id, s.language_id, l.code, s.text
+    ORDER BY ds.dialogue_id, min(ds.position)
 """
 
 _MATCH_WORD_SQL = f"""
@@ -154,9 +148,19 @@ _DIALOGUE_SENTENCES_JSON_SQL = """
 """
 
 
-def get_dialogue_ids_needing_work(cur):
-    cur.execute(_DIALOGUES_NEEDING_WORK_SQL)
-    return [row[0] for row in cur.fetchall()]
+def get_work(cur):
+    """Returns ({dialogue_id: [candidate sentence, ...]}, uncached dialogue
+    ids). A dialogue whose sentences_json was never filled in is included even
+    if it has no candidates."""
+    cur.execute("SELECT id FROM dialogues WHERE sentences_json IS NULL ORDER BY id")
+    uncached = {row[0] for row in cur.fetchall()}
+    work = {dialogue_id: [] for dialogue_id in uncached}
+
+    cur.execute(_CANDIDATE_SENTENCES_SQL)
+    for dialogue_id, *sentence in cur.fetchall():
+        if any(char.isalpha() for char in sentence[-1]):
+            work.setdefault(dialogue_id, []).append(tuple(sentence))
+    return work, uncached
 
 
 def match_words(cur, language_id, language_code, lemma_tokens):
@@ -216,62 +220,37 @@ def links_by_position(lemma_tokens, word_ids):
     return links
 
 
-def tokenize_dialogue_sentences(cur, dialogue_id):
-    """Lemmatizes+links every untokenized sentence in this one dialogue.
-    Returns (tokenized_sentence_count, token_count, expansions_by_sentence)
-    - expansions_by_sentence is {sentence_id: {position: expanded_text}}
-    for positions where hazm safely expanded a possessive-suffixed Farsi
-    word (e.g. "کتابم" -> "کتاب من", see lemmatizer.py's
-    _detect_possessive_expansion) AND the root matched a dictionary word -
-    this is display-only, merged directly into dialogues.sentences_json by
-    refresh_dialogue_sentences_json below, never stored as its own column
-    (there's nowhere to attach it if the root didn't match, since
-    sentence_tokens only ever has rows for matched positions)."""
-    cur.execute(_CANDIDATE_SENTENCES_FOR_DIALOGUE_SQL, (dialogue_id,))
-    candidates = cur.fetchall()
-
-    tokenized_sentence_count = 0
-    token_count = 0
-    expansions_by_sentence = {}
-    for sentence_id, language_id, language_code, sentence_text in candidates:
-        print(f"  Tokenizing sentence {sentence_id} ({language_code}): {sentence_text}")
-        lemma_tokens = lemmatize(sentence_text, language_code)
-        if not lemma_tokens:
-            continue
-
-        matched_any = False
-        lemma_tokens, word_ids = match_words(cur, language_id, language_code, lemma_tokens)
-        for position, (lemma_token, word_id) in links_by_position(lemma_tokens, word_ids).items():
-            cur.execute(
-                """
-                INSERT INTO sentence_tokens (sentence_id, word_id, position, part_of_speech)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (sentence_id, word_id, position, lemma_token.part_of_speech),
-            )
-            token_count += 1
-            matched_any = True
-            if lemma_token.expanded:
-                expansions_by_sentence.setdefault(sentence_id, {})[position] = lemma_token.expanded
-
-        if matched_any:
-            tokenized_sentence_count += 1
-
-    return tokenized_sentence_count, token_count, expansions_by_sentence
+def find_links(cur, sentence):
+    """The links_by_position of one candidate sentence."""
+    _, language_id, language_code, text = sentence
+    lemma_tokens = lemmatize(text, language_code)
+    if not lemma_tokens:
+        return {}
+    return links_by_position(*match_words(cur, language_id, language_code, lemma_tokens))
 
 
 def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
+    """Rebuilds the dialogue's cache. expansions_by_sentence is
+    {sentence_id: {position: "کتاب من"}} for newly linked possessives (see
+    lemmatizer.py's _detect_possessive_expansion). They are display-only and
+    stored nowhere but in this cache, so those of the other sentences are
+    carried over from the old one."""
+    cur.execute("SELECT sentences_json FROM dialogues WHERE id = %s", (dialogue_id,))
+    old_expansions = {
+        token["id"]: token["expanded"]
+        for sentence in cur.fetchone()[0] or []
+        for token in sentence["tokens"]
+        if token.get("expanded")
+    }
+
     cur.execute(_DIALOGUE_SENTENCES_JSON_SQL, (dialogue_id,))
     sentences_json = cur.fetchone()[0]
-
-    for sentence_obj in sentences_json:
-        position_expansions = expansions_by_sentence.get(sentence_obj["id"])
-        if not position_expansions:
-            continue
-        for token_obj in sentence_obj["tokens"]:
-            expanded = position_expansions.get(token_obj["position"])
+    for sentence in sentences_json:
+        new_expansions = expansions_by_sentence.get(sentence["id"], {})
+        for token in sentence["tokens"]:
+            expanded = new_expansions.get(token["position"]) or old_expansions.get(token["id"])
             if expanded:
-                token_obj["expanded"] = expanded
+                token["expanded"] = expanded
 
     cur.execute(
         "UPDATE dialogues SET sentences_json = %s WHERE id = %s",
@@ -279,15 +258,83 @@ def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
     )
 
 
-def process_dialogue(conn, dialogue_id):
-    """Tokenizes and refreshes a single dialogue (reel) inside its own
-    transaction, committing on success and rolling back on failure so one
-    bad sentence can't take down the rest of the run."""
+def process_dialogue(conn, dialogue_id, sentences, is_uncached, links_by_sentence, saved):
+    """Links the sentences of one dialogue (reel) and refreshes its cache, in
+    its own transaction. Returns the number of links added, or None if there
+    was nothing to write.
+
+    links_by_sentence and saved are shared by the whole run, because reels can
+    share a sentence: it is lemmatized and inserted once, but every reel that
+    uses it is refreshed."""
     with conn.cursor() as cur:
-        tokenized_count, token_count, expansions_by_sentence = tokenize_dialogue_sentences(cur, dialogue_id)
-        refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence)
+        for sentence in sentences:
+            if sentence[0] not in links_by_sentence:
+                links_by_sentence[sentence[0]] = find_links(cur, sentence)
+
+        linked_ids = [sentence[0] for sentence in sentences if links_by_sentence[sentence[0]]]
+        if not linked_ids and not is_uncached:
+            return None
+
+        rows = [
+            (sentence_id, word_id, position, lemma_token.part_of_speech)
+            for sentence_id in linked_ids if sentence_id not in saved
+            for position, (lemma_token, word_id) in links_by_sentence[sentence_id].items()
+        ]
+        cur.executemany(
+            """
+            INSERT INTO sentence_tokens (sentence_id, word_id, position, part_of_speech)
+            VALUES (%s, %s, %s, %s)
+            """,
+            rows,
+        )
+        refresh_dialogue_sentences_json(cur, dialogue_id, {
+            sentence_id: {
+                position: lemma_token.expanded
+                for position, (lemma_token, _) in links_by_sentence[sentence_id].items()
+                if lemma_token.expanded
+            }
+            for sentence_id in linked_ids
+        })
     conn.commit()
-    return tokenized_count, token_count
+    saved.update(linked_ids)
+    return len(rows)
+
+
+def run(conn):
+    with conn.cursor() as cur:
+        work, uncached = get_work(cur)
+    conn.rollback()
+
+    links_by_sentence = {}
+    saved = set()
+    updated = 0
+    failed = 0
+    for dialogue_id, sentences in work.items():
+        try:
+            link_count = process_dialogue(
+                conn, dialogue_id, sentences, dialogue_id in uncached, links_by_sentence, saved)
+        except Exception:
+            conn.rollback()
+            failed += 1
+            print(f"Dialogue {dialogue_id} FAILED, nothing saved for it:")
+            traceback.print_exc()
+            continue
+        if link_count is None:
+            continue
+        updated += 1
+        print(f"Dialogue {dialogue_id} updated, {link_count} link(s) added")
+        for sentence_id, _, _, text in sentences:
+            if links_by_sentence[sentence_id]:
+                print(f"  {text}")
+
+    without_links = {
+        sentence[0]: sentence[-1]
+        for sentences in work.values() for sentence in sentences
+        if links_by_sentence.get(sentence[0]) == {}
+    }
+    if without_links:
+        print(f"{len(without_links)} sentence(s) have no word in the dictionary: " + " | ".join(without_links.values()))
+    print(f"Done: {updated} dialogue(s) updated, {failed} failed")
 
 
 def main():
@@ -298,36 +345,9 @@ def main():
         user=config["DB_USER"], password=config["DB_PASSWORD"],
     )
     try:
-        with conn.cursor() as cur:
-            dialogue_ids = get_dialogue_ids_needing_work(cur)
-        conn.rollback()
-        print(f"Found {len(dialogue_ids)} dialogue(s) (reel(s)) needing work")
-
-        succeeded = 0
-        failed = 0
-        total_sentences = 0
-        total_tokens = 0
-        for i, dialogue_id in enumerate(dialogue_ids, start=1):
-            print(f"[{i}/{len(dialogue_ids)}] dialogue {dialogue_id}")
-            try:
-                tokenized_count, token_count = process_dialogue(conn, dialogue_id)
-            except Exception:
-                conn.rollback()
-                failed += 1
-                print(f"  FAILED, rolled back this dialogue's transaction:")
-                traceback.print_exc()
-                continue
-            succeeded += 1
-            total_sentences += tokenized_count
-            total_tokens += token_count
-            print(f"  Committed: {tokenized_count} sentence(s) tokenized, {token_count} token(s) inserted")
+        run(conn)
     finally:
         conn.close()
-
-    print(
-        f"Done: {succeeded} dialogue(s) committed ({total_sentences} sentence(s), "
-        f"{total_tokens} token(s)), {failed} dialogue(s) failed"
-    )
 
 
 if __name__ == "__main__":
