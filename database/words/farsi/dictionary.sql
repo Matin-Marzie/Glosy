@@ -11010,7 +11010,7 @@ VALUES
 (212577, 'سازمانِ‌تِجارَتِ‌جَهانی', 'noun', NULL, NULL, 3, 'EX', NULL), -- World Trade Organization
 (212578, 'فیفا', 'noun', NULL, NULL, 3, 'EX', NULL), -- FIFA
 (212579, 'کُمیته‌یِ‌بِین‌الْمَلَلیِ‌المپیک', 'noun', NULL, NULL, 3, 'EX', NULL), -- International Olympic Committee
-(212580, 'یِن', 'noun', NULL, NULL, 3, 'B1', NULL), -- yen
+(212580, 'یِن', 'noun', NULL, NULL, 3, 'EX', NULL), -- yen
 (212581, 'یوآن', 'noun', NULL, NULL, 3, 'B1', NULL), -- yuan
 (212582, 'روپیه', 'noun', NULL, NULL, 3, 'B1', NULL), -- rupee
 (212583, 'فرانک', 'noun', NULL, NULL, 3, 'B1', NULL), -- franc
@@ -12486,4 +12486,11 @@ VALUES
 (214393, 'شَهریوَر', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214394, 'دِی', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214395, 'اِنقِلابِ‌زِمِستانی', 'noun', NULL, NULL, 3, 'C2', NULL),
-(214396, 'بَه‌بَه', 'interjection', NULL, NULL, 3, 'A2', NULL); -- yum! / how lovely!
+(214396, 'بَه‌بَه', 'interjection', NULL, NULL, 3, 'A2', NULL), -- yum! / how lovely!
+(214397, 'جوب', 'noun', NULL, NULL, 3, 'B1', NULL), -- gutter
+(214398, 'شُنود', 'noun', NULL, NULL, 3, 'C1', NULL), -- eavesdropping / wiretapping
+(214399, 'جیش', 'noun', NULL, NULL, 3, 'B1', NULL), -- pee
+(214400, 'گود', 'adjective', NULL, NULL, 3, 'B1', NULL), -- deep
+(214401, 'جَنب', 'preposition', NULL, NULL, 3, 'B1', NULL), -- next to
+(214402, 'کَندو', 'noun', NULL, NULL, 3, 'B2', NULL), -- beehive
+(214403, 'تَخته‌نَرد', 'noun', NULL, NULL, 3, 'EX', NULL); -- backgammon
