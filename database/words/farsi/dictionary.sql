@@ -12485,4 +12485,5 @@ VALUES
 (214392, 'خُرداد', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214393, 'شَهریوَر', 'noun', NULL, NULL, 3, 'A2', NULL),
 (214394, 'دِی', 'noun', NULL, NULL, 3, 'A2', NULL),
-(214395, 'اِنقِلابِ‌زِمِستانی', 'noun', NULL, NULL, 3, 'C2', NULL);
+(214395, 'اِنقِلابِ‌زِمِستانی', 'noun', NULL, NULL, 3, 'C2', NULL),
+(214396, 'بَه‌بَه', 'interjection', NULL, NULL, 3, 'A2', NULL); -- yum! / how lovely!

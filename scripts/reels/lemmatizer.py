@@ -47,8 +47,9 @@ _LONE_ALEF_RE = re.compile("\u0627[\u064e\u064f\u0650]?")
 # A token that is one of these is the letter itself (see lemmatize).
 _FARSI_LETTERS = frozenset("ءآابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی")
 
-# Spoken forms hazm gets wrong: it reads "آتیش" as "آتی" + the suffix "ش".
-_FARSI_SPOKEN_FORMS = {"آتیش": "آتش"}
+# Spoken forms hazm gets wrong: it reads "آتیش" as "آتی" + the suffix "ش", and
+# doesn't reduce "چایی" to the dictionary's "چای".
+_FARSI_SPOKEN_FORMS = {"آتیش": "آتش", "چایی": "چای"}
 
 
 class LemmaToken(NamedTuple):
