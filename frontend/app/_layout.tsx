@@ -326,6 +326,8 @@ function RootLayoutNav() {
           options={{
             headerShown: true,
             title: 'Edit Subtitles',
+            // Only the arrow: iOS adds the previous screen's name to it
+            headerBackButtonDisplayMode: 'minimal',
             headerStyle: {
               backgroundColor: PRIMARY_COLOR,
             },

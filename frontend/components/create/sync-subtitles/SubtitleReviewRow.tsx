@@ -10,8 +10,11 @@ import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import type { DraftSubtitleLine } from '@/types/createReel';
 import { formatMs } from './formatMs';
 
-// Swiping a line right past this point deletes it, left past it opens its words
+// Swiping a line right past this point deletes it
 const SWIPE_THRESHOLD = Dimensions.get('window').width / 2;
+// Swiping it left past this point opens its words. Shorter, since nothing is
+// lost if it happens by accident.
+const WORDS_SWIPE_THRESHOLD = Dimensions.get('window').width / 4;
 
 interface LanguageOption {
   id: number;
@@ -76,7 +79,7 @@ export function SubtitleReviewRow({
     (_progress: SharedValue<number>, translation: SharedValue<number>) => (
       <SwipeActionReveal translation={translation} side="right">
         <View style={styles.wordsAction}>
-          <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
+          <SwipeActionScale translation={translation} threshold={WORDS_SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
             <FontAwesome name="link" size={22} color="#fff" />
             <Text style={styles.actionText}>Words</Text>
           </SwipeActionScale>
@@ -102,7 +105,7 @@ export function SubtitleReviewRow({
       leftThreshold={SWIPE_THRESHOLD}
       overshootLeft={false}
       renderRightActions={renderRightActions}
-      rightThreshold={SWIPE_THRESHOLD}
+      rightThreshold={WORDS_SWIPE_THRESHOLD}
       overshootRight={false}
       containerStyle={styles.swipeContainer}
     >
@@ -228,7 +231,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   wordsAction: {
-    width: SWIPE_THRESHOLD,
+    width: WORDS_SWIPE_THRESHOLD,
     backgroundColor: PRIMARY_COLOR,
     justifyContent: 'center',
     alignItems: 'center',
