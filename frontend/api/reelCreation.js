@@ -65,6 +65,9 @@ const toLinePayload = (line, index) => ({
   tokens: getLineTokens(line)
     .filter((token) => token.isEdited)
     .map((token) => ({ position: token.position, word_id: token.word?.id ?? null })),
+  suggested_tokens: getLineTokens(line)
+    .filter((token) => token.isSuggested && token.word)
+    .map((token) => ({ position: token.position, word_id: token.word.id })),
 });
 
 /**

@@ -8,7 +8,8 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS } from '@/constants/App';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { useLineRecorder } from '@/hooks/useLineRecorder';
-import { setTokenInLines } from '@/utils/draftTokens';
+import { useReelDictionary } from '@/hooks/useReelDictionary';
+import { addSuggestions, setTokenInLines } from '@/utils/draftTokens';
 import { insertLine } from '@/utils/insertLine';
 import type { DraftSubtitleLine, DraftToken } from '@/types/createReel';
 import { LineWordsBottomSheetModal } from './LineWordsBottomSheetModal';
@@ -29,8 +30,8 @@ interface SubtitleEditorProps {
   isSubmitting: boolean;
   // The upload's progress (0-1); without it, only a spinner is shown
   progress?: number;
-  // Called once the lines are valid
-  onSubmit: () => void;
+  // Called once the lines are valid, with the suggested word links added
+  onSubmit: (lines: DraftSubtitleLine[]) => void;
 }
 
 // The subtitles of a reel, over its video: a panel to record new lines and one
@@ -154,6 +155,10 @@ export function SubtitleEditor({
   );
 
   const reelLanguage = LANGUAGE_OPTIONS.find((l) => l.id === reelLanguageId) ?? null;
+  // Loaded with the screen, not with the words sheet: the suggestions are saved
+  // even if the sheet is never opened
+  const dictionary = useReelDictionary(reelLanguage?.code ?? null);
+  const { findWords } = dictionary;
   const wordsSheetRef = useRef<BottomSheetModal>(null);
   const [wordsLineId, setWordsLineId] = useState<string | null>(null);
   const handleOpenWords = useCallback(
@@ -201,8 +206,8 @@ export function SubtitleEditor({
       );
       return;
     }
-    onSubmit();
-  }, [lines, onSubmit]);
+    onSubmit(lines.map((line) => addSuggestions(line, findWords)));
+  }, [lines, findWords, onSubmit]);
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}>
@@ -241,6 +246,7 @@ export function SubtitleEditor({
         lineId={wordsLineId}
         onChangeLine={setWordsLineId}
         languageCode={reelLanguage?.code ?? null}
+        dictionary={dictionary}
         languageName={reelLanguage?.name ?? ''}
         isRightToLeft={!!reelLanguage?.rightToLeft}
         isDark={isDark}

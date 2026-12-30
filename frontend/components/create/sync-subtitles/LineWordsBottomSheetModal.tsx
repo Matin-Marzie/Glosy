@@ -13,8 +13,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
-import { useReelDictionary, type DictionaryWord } from '@/hooks/useReelDictionary';
-import { getLineTokens, splitWords } from '@/utils/draftTokens';
+import type { ReelDictionary } from '@/hooks/useReelDictionary';
+import { addSuggestions, splitWords, stripPunctuation, type DictionaryWord } from '@/utils/draftTokens';
 import { normalizeWord } from '@/utils/wordNormalizer';
 import type { DraftSubtitleLine, DraftToken } from '@/types/createReel';
 
@@ -24,10 +24,6 @@ const MAX_RESULTS = 50;
 const SWIPE_DISTANCE = 60;
 const SWIPE_VELOCITY = 600;
 
-// Punctuation around a subtitle word, left out of the search it starts with.
-// Listed instead of \p{P}, which Hermes doesn't support.
-const EDGE_PUNCTUATION = /^[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+|[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+$/g;
-
 interface LineWordsBottomSheetModalProps {
   lines: DraftSubtitleLine[];
   // The line whose words are shown
@@ -35,6 +31,7 @@ interface LineWordsBottomSheetModalProps {
   onChangeLine: (localId: string) => void;
   // The reel's language, whose dictionary is searched
   languageCode: string | null;
+  dictionary: ReelDictionary;
   languageName: string;
   isRightToLeft: boolean;
   isDark: boolean;
@@ -45,14 +42,14 @@ interface LineWordsBottomSheetModalProps {
 // a word opens a dictionary search in the same sheet, to link it to another.
 // Swiping left or right goes to the next or previous line.
 export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsBottomSheetModalProps>(
-  ({ lines, lineId, onChangeLine, languageCode, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
+  ({ lines, lineId, onChangeLine, languageCode, dictionary, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
     const insets = useSafeAreaInsets();
     const snapPoints = useMemo(() => ['75%'], []);
     const [isOpen, setIsOpen] = useState(false);
     // The word being linked, or null while the line's words are listed
     const [position, setPosition] = useState<number | null>(null);
     const [search, setSearch] = useState('');
-    const { words, translationCode, isLoading, error, retry } = useReelDictionary(isOpen ? languageCode : null);
+    const { words, translationCode, findWords, isLoading, error, retry } = dictionary;
 
     const textColor = isDark ? { color: DARK_COLORS.text } : undefined;
     const mutedColor = isDark ? { color: DARK_COLORS.textSecondary } : undefined;
@@ -93,8 +90,8 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
 
     const lineWords = useMemo(() => (line ? splitWords(line.text) : []), [line]);
     const tokensByPosition = useMemo(
-      () => new Map((line ? getLineTokens(line) : []).map((token) => [token.position, token.word])),
-      [line]
+      () => new Map((line && isOpen ? addSuggestions(line, findWords).tokens ?? [] : []).map((t) => [t.position, t])),
+      [line, isOpen, findWords]
     );
     const wordsById = useMemo(() => new Map(words.map((word) => [Number(word.id), word])), [words]);
 
@@ -148,7 +145,7 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     }, [searchIndex, deferredSearch, languageCode, translationCode]);
 
     const handleOpenSearch = (nextPosition: number) => {
-      setSearch(lineWords[nextPosition - 1].replace(EDGE_PUNCTUATION, ''));
+      setSearch(stripPunctuation(lineWords[nextPosition - 1]));
       setPosition(nextPosition);
       // Coming back from the search isn't a move to another line
       setSlideFrom(null);
@@ -167,7 +164,7 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     );
 
     const listPadding = { paddingBottom: insets.bottom + 16 };
-    const linkedWord = position !== null ? tokensByPosition.get(position) : null;
+    const linkedWord = position !== null ? tokensByPosition.get(position)?.word : null;
 
     const renderDictionaryState = () => {
       if (isLoading) return <ActivityIndicator style={styles.state} color={PRIMARY_COLOR} />;
@@ -242,20 +239,23 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
                     <Text style={[styles.state, styles.stateText, mutedColor]}>This line has no words yet</Text>
                   }
                   renderItem={({ item, index }: { item: string; index: number }) => {
-                    const linked = tokensByPosition.get(index + 1);
+                    const token = tokensByPosition.get(index + 1);
+                    const linked = token?.word;
+                    const isSuggested = !!linked && !!token?.isSuggested;
                     const translations = linked ? wordsById.get(linked.id)?.translations?.join(', ') : null;
                     return (
                       <TouchableOpacity
                         style={[styles.row, divider, direction]}
                         onPress={() => handleOpenSearch(index + 1)}
                         accessibilityRole="button"
-                        accessibilityLabel={linked ? `${item}, linked to ${linked.written_form}` : `${item}, not linked`}
+                        accessibilityLabel={linked ? `${item}, ${isSuggested ? 'suggested' : 'linked to'} ${linked.written_form}` : `${item}, not linked`}
                       >
                         <Text style={[styles.lineWord, textColor]}>{item}</Text>
                         <View style={[styles.linked, isRightToLeft && styles.linkedRtl]}>
-                          <Text style={linked ? styles.linkedWord : [styles.notLinked, mutedColor]}>
+                          <Text style={linked ? [styles.linkedWord, isSuggested && styles.suggested] : [styles.notLinked, mutedColor]}>
                             {linked ? linked.written_form : 'Not linked'}
                           </Text>
+                          {isSuggested && <Text style={[styles.meaning, mutedColor]}>Suggested</Text>}
                           {!!translations && (
                             <Text style={[styles.meaning, mutedColor]} numberOfLines={1}>{translations}</Text>
                           )}
@@ -367,6 +367,7 @@ const styles = StyleSheet.create({
   linked: { flex: 1, alignItems: 'flex-end' },
   linkedRtl: { alignItems: 'flex-start' },
   linkedWord: { fontSize: 16, color: PRIMARY_COLOR, fontWeight: '600' },
+  suggested: { opacity: 0.6 },
   notLinked: { fontSize: 14, color: '#999' },
   meaning: { fontSize: 13, color: '#666' },
   result: { flex: 1, alignItems: 'flex-start' },

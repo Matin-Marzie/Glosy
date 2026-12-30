@@ -1,5 +1,21 @@
 import type { DraftSubtitleLine, DraftToken } from '@/types/createReel';
 
+/** A word of the dictionary, as the API sends it. */
+export interface DictionaryWord {
+  // A string: node-postgres returns bigint columns that way
+  id: string | number;
+  written_form: string;
+  part_of_speech: string | null;
+  level: string | null;
+  translations?: string[] | null;
+}
+
+// Punctuation around a subtitle word. Listed instead of \p{P}, which Hermes
+// doesn't support.
+const EDGE_PUNCTUATION = /^[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+|[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+$/g;
+
+export const stripPunctuation = (word: string): string => word.replace(EDGE_PUNCTUATION, '');
+
 /** A line's words, numbered from 1 by their place here - the same split
  * SentenceRow shows and the server counts token positions with. */
 export const splitWords = (text: string): string[] => {
@@ -42,7 +58,7 @@ export const getLineTokens = (line: DraftSubtitleLine): DraftToken[] => {
   const positions = matchPositions(splitWords(oldText), splitWords(line.text));
   return tokens.flatMap((token) => {
     const position = positions.get(token.position);
-    return position ? [{ ...token, position, isEdited: true }] : [];
+    return position ? [{ ...token, position, isEdited: !token.isSuggested }] : [];
   });
 };
 
@@ -69,3 +85,44 @@ export const setTokenInLines = (
   word: DraftToken['word']
 ): DraftSubtitleLine[] =>
   lines.map((l) => (l.text.trim() === line.text.trim() ? { ...l, ...setLineToken(l, position, word) } : l));
+
+// The dictionary word to suggest among the ones spelled like `text`. A single
+// letter is the letter only if it's the whole line ("و" is mostly "and").
+// Then the same accents and vowel marks count, then the oldest word, like in
+// backfill_tokens.py.
+const pickSuggestion = (candidates: DictionaryWord[], text: string, isWholeLine: boolean) => {
+  const rank = (word: DictionaryWord) => [
+    (word.part_of_speech === 'letter') === isWholeLine ? 0 : 1,
+    word.written_form.toLowerCase() === text.toLowerCase() ? 0 : 1,
+    Number(word.id),
+  ];
+  return [...candidates].sort((a, b) => {
+    const [rankA, rankB] = [rank(a), rank(b)];
+    const i = rankA.findIndex((value, index) => value !== rankB[index]);
+    return i === -1 ? 0 : rankA[i] - rankB[i];
+  })[0];
+};
+
+/**
+ * The line with a suggested link for every word that has none and is in the
+ * dictionary exactly as it's written. Words whose link was removed stay
+ * without one. `findWords` returns the dictionary words with a spelling.
+ */
+export const addSuggestions = (
+  line: DraftSubtitleLine,
+  findWords: (writtenForm: string) => DictionaryWord[]
+): DraftSubtitleLine => {
+  const tokens = getLineTokens(line);
+  const taken = new Set(tokens.map((token) => token.position));
+  const lineWords = splitWords(line.text);
+  const suggestions = lineWords.flatMap((lineWord, index): DraftToken[] => {
+    const position = index + 1;
+    const text = stripPunctuation(lineWord);
+    if (taken.has(position) || !text) return [];
+    const word = pickSuggestion(findWords(text), text, lineWords.length === 1);
+    return word
+      ? [{ position, word: { id: Number(word.id), written_form: word.written_form }, isEdited: false, isSuggested: true }]
+      : [];
+  });
+  return { ...line, tokens: [...tokens, ...suggestions], tokensText: line.text };
+};

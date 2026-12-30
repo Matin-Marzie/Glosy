@@ -34,6 +34,11 @@ _DIALOGUE_SENTENCES_JSON_SQL = text("""
           JOIN languages tl ON tl.id = st.language_id
           WHERE str.sentence_id = s.id
         ), '[]'::jsonb),
+        'unlinked_positions', COALESCE((
+          SELECT jsonb_agg(dt.position ORDER BY dt.position)
+          FROM dialogue_tokens dt
+          WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.word_id IS NULL
+        ), '[]'::jsonb),
         'tokens', COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id', tok.id, 'position', tok.position, 'part_of_speech', tok.part_of_speech,
@@ -111,7 +116,8 @@ class ReelCreationService:
     ) -> Reel:
         try:
             links: Dict[Tuple[int, int], Optional[int]] = {}
-            dialogue = Dialogue(language_id=language_id)
+            suggestions: Dict[Tuple[int, int], int] = {}
+            dialogue = Dialogue(language_id=language_id, sentences_json=[])
             self.db.add(dialogue)
             await self.db.flush()
 
@@ -134,6 +140,8 @@ class ReelCreationService:
 
                 for token in line.tokens:
                     links[(sentence_id, token.position)] = token.word_id
+                for token in line.suggested_tokens:
+                    suggestions[(sentence_id, token.position)] = token.word_id
 
                 # Tokenizing (lemmatize + link sentence_tokens) doesn't happen
                 # here - spaCy/Stanza/hazm are too heavy for this service's
@@ -151,10 +159,7 @@ class ReelCreationService:
             # session has autoflush disabled).
             await self.db.flush()
             await self._save_links(dialogue.id, {sentence_id for sentence_id, _ in links}, links)
-            sentences_json_result = await self.db.execute(
-                _DIALOGUE_SENTENCES_JSON_SQL, {"dialogue_id": dialogue.id}
-            )
-            dialogue.sentences_json = sentences_json_result.scalar() or []
+            await self._refresh_sentences_json(dialogue, suggestions)
 
             reel = Reel(
                 language_id=language_id,
@@ -206,10 +211,16 @@ class ReelCreationService:
             )
         )
 
-    async def _refresh_sentences_json(self, dialogue: Dialogue) -> None:
+    async def _refresh_sentences_json(
+        self, dialogue: Dialogue, suggestions: Dict[Tuple[int, int], int]
+    ) -> None:
         """Rebuilds the dialogue's cache. The possessives ("expanded") that
         scripts/reels/backfill_tokens.py adds are stored nowhere else, so
-        they're carried over for the words that still have the same link."""
+        they're carried over for the words that still have the same link.
+
+        `suggestions` ({(sentence id, position): word id}) are added for the
+        words that have no link. They go nowhere but in this cache, so that
+        backfill_tokens.py still sees the sentence as not linked yet."""
         expansions = {
             (sentence["id"], token["position"], token["word"]["id"]): token["expanded"]
             for sentence in dialogue.sentences_json or []
@@ -223,6 +234,21 @@ class ReelCreationService:
                 expanded = expansions.get((sentence["id"], token["position"], token["word"]["id"]))
                 if expanded:
                     token["expanded"] = expanded
+
+        result = await self.db.execute(
+            select(Word.id, Word.written_form, Word.part_of_speech, Word.article, Word.audio_url, Word.image_url)
+            .where(Word.id.in_(set(suggestions.values())), Word.language_id == dialogue.language_id)
+        )
+        words = {row.id: dict(row._mapping) for row in result}
+        for sentence in sentences:
+            taken = {token["position"] for token in sentence["tokens"]} | set(sentence["unlinked_positions"])
+            for position in range(1, len(sentence["text"].split()) + 1):
+                word = words.get(suggestions.get((sentence["id"], position)))
+                if word and position not in taken:
+                    sentence["tokens"].append(
+                        {"id": 0, "position": position, "part_of_speech": None, "word": word, "suggested": True}
+                    )
+            sentence["tokens"].sort(key=lambda token: token["position"])
         dialogue.sentences_json = sentences
 
     async def replace_dialogue_lines(
@@ -242,6 +268,7 @@ class ReelCreationService:
             # {(sentence id, position): word id}: a repeated line shares a
             # single sentence, so its links are the same everywhere in the reel
             links: Dict[Tuple[int, int], Optional[int]] = {}
+            suggestions: Dict[Tuple[int, int], int] = {}
             sentence_ids: Set[int] = set()
 
             await self.db.execute(
@@ -264,6 +291,8 @@ class ReelCreationService:
                 sentence_ids.add(sentence_id)
                 for token in line.tokens:
                     links[(sentence_id, token.position)] = token.word_id
+                for token in line.suggested_tokens:
+                    suggestions[(sentence_id, token.position)] = token.word_id
 
                 for translation in line.translations:
                     translation_sentence_id = await self._find_or_create_sentence(
@@ -273,7 +302,7 @@ class ReelCreationService:
 
             await self.db.flush()
             await self._save_links(dialogue.id, sentence_ids, links)
-            await self._refresh_sentences_json(dialogue)
+            await self._refresh_sentences_json(dialogue, suggestions)
 
             await self.db.commit()
         except Exception:

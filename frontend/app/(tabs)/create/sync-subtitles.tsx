@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useCreateReelWizard } from '@/context/CreateReelWizardContext';
 import { useUserReels } from '@/context/UserReelsContext';
 import { createReel } from '@/api/reelCreation';
+import type { DraftSubtitleLine } from '@/types/createReel';
 import { SubtitleEditor } from '@/components/create/sync-subtitles/SubtitleEditor';
 
 export default function SyncSubtitlesScreen() {
@@ -19,7 +20,7 @@ export default function SyncSubtitlesScreen() {
     }
   }, [videoAsset, router]);
 
-  const handlePublish = useCallback(async () => {
+  const handlePublish = useCallback(async (linesToSave: DraftSubtitleLine[]) => {
     if (!videoAsset || !languageId) return;
 
     setIsPublishing(true);
@@ -32,7 +33,7 @@ export default function SyncSubtitlesScreen() {
           thumbnail: thumbnailAsset,
           title: title.trim() || null,
           languageId,
-          lines,
+          lines: linesToSave,
         },
         (event: any) => {
           if (event?.total) {
@@ -53,7 +54,7 @@ export default function SyncSubtitlesScreen() {
     } finally {
       setIsPublishing(false);
     }
-  }, [videoAsset, thumbnailAsset, languageId, title, lines, prependUserReel, reset, router]);
+  }, [videoAsset, thumbnailAsset, languageId, title, prependUserReel, reset, router]);
 
   if (!videoAsset) return null;
 

@@ -1,17 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDictionaryByCodes } from '@/api/dictionary';
 import { expandDictionaryPayload, useDictionaryContext } from '@/context/DictionaryContext';
 import { useProgress } from '@/context/ProgressContext';
+import type { DictionaryWord } from '@/utils/draftTokens';
+import { normalizeWord } from '@/utils/wordNormalizer';
 import { getNativeLanguageCode } from '@/utils/resolveReelTranslations';
-
-export interface DictionaryWord {
-  // A string: node-postgres returns bigint columns that way
-  id: string | number;
-  written_form: string;
-  part_of_speech: string | null;
-  level: string | null;
-  translations?: string[] | null;
-}
 
 const NO_WORDS: DictionaryWord[] = [];
 
@@ -21,7 +14,10 @@ const NO_WORDS: DictionaryWord[] = [];
  * Nothing is loaded while languageCode is null.
  */
 export const useReelDictionary = (languageCode: string | null) => {
-  const { dictionary } = useDictionaryContext() as { dictionary: any };
+  const { dictionary, getWordsByWrittenForm } = useDictionaryContext() as unknown as {
+    dictionary: any;
+    getWordsByWrittenForm: (writtenForm: string) => DictionaryWord[];
+  };
   const { userProgress } = useProgress();
   const nativeLanguageCode: string = getNativeLanguageCode(userProgress);
   const languages: any[] = (userProgress as any)?.languages ?? [];
@@ -60,11 +56,36 @@ export const useReelDictionary = (languageCode: string | null) => {
     ? dictionary.words
     : downloaded?.key === key ? downloaded.words : NO_WORDS;
 
+  // The loaded dictionary is already indexed by its context
+  const downloadedByForm = useMemo(() => {
+    const map = new Map<string, DictionaryWord[]>();
+    if (isCurrent || !languageCode) return map;
+    for (const word of words) {
+      const form = normalizeWord(word.written_form, languageCode);
+      const sameForm = map.get(form);
+      if (sameForm) sameForm.push(word);
+      else map.set(form, [word]);
+    }
+    return map;
+  }, [isCurrent, words, languageCode]);
+
+  /** The words with this spelling, ignoring case, accents and vowel marks. */
+  const findWords = useCallback(
+    (writtenForm: string): DictionaryWord[] =>
+      isCurrent
+        ? getWordsByWrittenForm(writtenForm)
+        : downloadedByForm.get(normalizeWord(writtenForm, languageCode ?? '')) ?? NO_WORDS,
+    [isCurrent, getWordsByWrittenForm, downloadedByForm, languageCode]
+  );
+
   return {
     words,
+    findWords,
     translationCode,
     isLoading: needsDownload && !error,
     error: needsDownload && error,
     retry: () => setAttempt((n) => n + 1),
   };
 };
+
+export type ReelDictionary = ReturnType<typeof useReelDictionary>;

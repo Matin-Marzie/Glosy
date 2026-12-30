@@ -131,6 +131,11 @@ _DIALOGUE_SENTENCES_JSON_SQL = """
           JOIN languages tl ON tl.id = st.language_id
           WHERE str.sentence_id = s.id
         ), '[]'::jsonb),
+        'unlinked_positions', COALESCE((
+          SELECT jsonb_agg(dt.position ORDER BY dt.position)
+          FROM dialogue_tokens dt
+          WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.word_id IS NULL
+        ), '[]'::jsonb),
         'tokens', COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id', tok.id, 'position', tok.position, 'part_of_speech', tok.part_of_speech,
@@ -246,13 +251,19 @@ def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
     {sentence_id: {position: (word_id, "کتاب من")}} for newly linked possessives (see
     lemmatizer.py's _detect_possessive_expansion). They are display-only and
     stored nowhere but in this cache, so those of the other sentences are
-    carried over from the old one."""
+    carried over from the old one. So are the app's suggestions (words matched
+    by their spelling), for the words that still have no link."""
     cur.execute("SELECT sentences_json FROM dialogues WHERE id = %s", (dialogue_id,))
+    old_sentences = cur.fetchone()[0] or []
     old_expansions = {
         (sentence["id"], token["position"], token["word"]["id"]): token["expanded"]
-        for sentence in cur.fetchone()[0] or []
+        for sentence in old_sentences
         for token in sentence["tokens"]
         if token.get("expanded")
+    }
+    old_suggestions = {
+        sentence["id"]: [token for token in sentence["tokens"] if token.get("suggested")]
+        for sentence in old_sentences
     }
 
     cur.execute(_DIALOGUE_SENTENCES_JSON_SQL, (dialogue_id,))
@@ -267,6 +278,10 @@ def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
                 expanded = old_expansions.get((sentence["id"], token["position"], word_id))
             if expanded:
                 token["expanded"] = expanded
+
+        taken = {token["position"] for token in sentence["tokens"]} | set(sentence["unlinked_positions"])
+        sentence["tokens"] += [t for t in old_suggestions.get(sentence["id"], []) if t["position"] not in taken]
+        sentence["tokens"].sort(key=lambda token: token["position"])
 
     cur.execute(
         "UPDATE dialogues SET sentences_json = %s WHERE id = %s",

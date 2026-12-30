@@ -27,6 +27,9 @@ export interface DraftToken {
   word: { id: number; written_form: string } | null;
   // Changed in the editor, so it has to be saved
   isEdited: boolean;
+  // Found in the dictionary by its spelling, not chosen by anyone. Saved apart
+  // from the edited ones, so that a better link can replace it later.
+  isSuggested?: boolean;
 }
 
 export interface DraftSubtitleLine {

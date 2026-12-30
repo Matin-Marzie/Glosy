@@ -27,6 +27,8 @@ class SentenceResponse(BaseModel):
     normalized_text: Optional[str] = None
     translations: List[SentenceTranslationResponse] = []
     tokens: List[TokenResponse] = []
+    # Words whose link the creator removed, so the editor doesn't suggest one
+    unlinked_positions: List[int] = []
 
     class Config:
         from_attributes = True

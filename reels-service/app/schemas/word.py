@@ -30,6 +30,10 @@ class TokenResponse(BaseModel):
     # does this service's tokenization offline (see
     # ReelCreationService.create_with_dialogue's comment).
     expanded: Optional[str] = None
+    # A dictionary word with the same spelling, matched by the app when the
+    # subtitles were saved. Kept only in dialogues.sentences_json, until
+    # backfill_tokens.py or the creator links the word.
+    suggested: bool = False
 
     class Config:
         from_attributes = True

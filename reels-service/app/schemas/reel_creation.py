@@ -59,6 +59,15 @@ class TokenIn(BaseModel):
     word_id: Optional[int] = None
 
 
+class SuggestedTokenIn(BaseModel):
+    """A word of a line that the app found in the dictionary by its spelling.
+    Unlike TokenIn, nobody chose it, so a bad one is left out instead of
+    failing the request."""
+
+    position: int
+    word_id: int
+
+
 class SubtitleLineIn(BaseModel):
     """Mirrors the DB's dialogue_sentences "valid_time" CHECK constraint
     (end_time_ms > start_time_ms) - this flow always supplies both."""
@@ -68,6 +77,7 @@ class SubtitleLineIn(BaseModel):
     translations: List[TranslationIn] = Field(default_factory=list)
     # Only the links that were changed; the line's other words keep theirs.
     tokens: List[TokenIn] = Field(default_factory=list)
+    suggested_tokens: List[SuggestedTokenIn] = Field(default_factory=list)
     start_time_ms: int = Field(ge=0)
     end_time_ms: int = Field(ge=0)
 

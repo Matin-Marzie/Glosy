@@ -38,11 +38,15 @@ const linesFromReel = (reel: Reel): DraftSubtitleLine[] => {
           return languageId ? { localId: makeTranslationLocalId(), text: t.text, languageId } : null;
         })
         .filter((t): t is DraftTranslation => t !== null),
-      tokens: (sentence.tokens || []).map((token) => ({
-        position: token.position,
-        word: { id: token.word.id, written_form: token.word.written_form },
-        isEdited: false,
-      })),
+      tokens: [
+        ...(sentence.tokens || []).map((token) => ({
+          position: token.position,
+          word: { id: token.word.id, written_form: token.word.written_form },
+          isEdited: false,
+          isSuggested: !!token.suggested,
+        })),
+        ...(sentence.unlinked_positions || []).map((position) => ({ position, word: null, isEdited: false })),
+      ],
       tokensText: sentence.text,
     }));
 };
@@ -63,11 +67,11 @@ export default function EditSubtitlesScreen() {
   const [lines, setLines] = useState<DraftSubtitleLine[]>(() => (reel ? linesFromReel(reel) : []));
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(async (linesToSave: DraftSubtitleLine[]) => {
     if (!reel) return;
     setIsSaving(true);
     try {
-      const response = await updateReelDialogue(reel.id, lines);
+      const response = await updateReelDialogue(reel.id, linesToSave);
       updateUserReel(response.reel);
       router.back();
     } catch (error: any) {
@@ -75,7 +79,7 @@ export default function EditSubtitlesScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [reel, lines, updateUserReel, router]);
+  }, [reel, updateUserReel, router]);
 
   if (!reel) {
     return (

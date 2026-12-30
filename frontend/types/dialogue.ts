@@ -17,6 +17,8 @@ export interface Token {
   // reached by stripping a possessive suffix off the original text. Null
   // otherwise (nothing to show).
   expanded: string | null;
+  // Matched by its spelling only - see utils/draftTokens' addSuggestions
+  suggested?: boolean;
 }
 
 export interface SentenceTranslation {
@@ -37,6 +39,8 @@ export interface Sentence {
   // language, from `translations` - null if none exists for that language.
   translation: string | null;
   tokens: Token[];
+  // Words whose link the creator removed
+  unlinked_positions?: number[];
 }
 
 export interface Dialogue {
