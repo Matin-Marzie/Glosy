@@ -502,6 +502,15 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
                 return;
             }
 
+            // Download the dictionary before adding, same as switching: if it
+            // fails, the user would be on the new language with the old one's
+            // dictionary. DictionaryContext shows it once the language changes.
+            const dictionaryOk = await prefetchDictionary(addTarget.code, addNative.code);
+            if (!dictionaryOk) {
+                setAddError('Could not load the dictionary. Please try again.');
+                return;
+            }
+
             const response = await addLanguageApi({
                 native_language_id: addNative.id,
                 learning_language_id: addTarget.id,
@@ -529,7 +538,7 @@ const LanguageSwitchSheet = forwardRef<BottomSheetModal>((_props, ref) => {
         } finally {
             setIsAddingLanguage(false);
         }
-    }, [addNative, addTarget, addLevel, isAddingLanguage, forceSync, setUserProgress, vocabularyDispatch, setVocabularyChanges, sentenceDispatch, setSentenceChanges, ref]);
+    }, [addNative, addTarget, addLevel, isAddingLanguage, forceSync, prefetchDictionary, setUserProgress, vocabularyDispatch, setVocabularyChanges, sentenceDispatch, setSentenceChanges, ref]);
 
     const handleDismiss = useCallback(() => {
         runPendingSwitch('onDismiss');
