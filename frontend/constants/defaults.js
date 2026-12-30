@@ -108,7 +108,8 @@ export const STORAGE_KEYS = {
   // enough to extend the streak ({ date, wordIds })
   REVIEWED_TODAY: 'reviewed_today',
   // Cards already rated in an unfinished flashcard batch, and the language
-  // they're in ({ language, done }), so closing the review keeps the count
+  // they're in ({ language, done }), so closing the review, or running out of
+  // due words, keeps the count
   FLASHCARD_BATCH: 'flashcard_batch',
   // The unfinished Word of Wonders level of each language, to continue it
   // ({ [language]: saved level }, see WordOfWonders/savedGame.js)

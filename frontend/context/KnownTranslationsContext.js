@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect } from 'react';
 import { getKnownTranslations } from '../api/user';
 import { STORAGE_KEYS, validators } from '../constants/defaults';
+import { LANGUAGES_META } from '../constants/SupportedLanguages';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { localDate } from '../utils/streak';
 import { useAuth } from './AuthContext';
@@ -72,4 +73,14 @@ export const KnownTranslationsProvider = ({ children }) => {
   );
 };
 
-export const useKnownTranslations = () => useContext(KnownTranslationsContext);
+/**
+ * The translations of one word that the user knows, one entry per language
+ * @param {string|number|null|undefined} wordId
+ * @returns {{ code: string, name: string, text: string }[]}
+ */
+export const useKnownTranslations = (wordId) => {
+  const translations = useContext(KnownTranslationsContext);
+  return Object.values(LANGUAGES_META)
+    .map(({ code, name }) => ({ code, name, text: translations[code]?.[wordId] }))
+    .filter(({ text }) => text);
+};

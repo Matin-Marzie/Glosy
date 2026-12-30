@@ -13,6 +13,7 @@ import { REVIEW_RATING_OPTIONS } from '@/components/SR/ReviewFeedbackRow';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, FLASHCARD_BATCH_SIZE, FLASHCARD_CARD_REWARD, PRIMARY_COLOR } from '@/constants/App';
 import { useDictionaryContext } from '@/context/DictionaryContext';
+import { useKnownTranslations } from '@/context/KnownTranslationsContext';
 import { useProgress } from '@/context/ProgressContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { STORAGE_KEYS, validators } from '@/constants/defaults';
@@ -25,7 +26,6 @@ type DictionaryWord = {
   id: number | string;
   written_form: string;
   translations?: string[] | null;
-  part_of_speech?: string | null;
 };
 
 type Grade = Exclude<Rating, Rating.Manual>;
@@ -33,7 +33,8 @@ type Grade = Exclude<Rating, Rating.Manual>;
 type Batch = {
   // Word ids still to rate, current one first
   cards: string[];
-  // All its cards, rated ones included; 0 when nothing was due
+  // All its cards, rated ones included; 0 when nothing was due. Below
+  // FLASHCARD_BATCH_SIZE when too few words were due to fill it.
   size: number;
 };
 
@@ -45,9 +46,9 @@ const startBatch = (due: string[], done = 0): Batch => {
 
 /**
  * Flashcards for every word due for review: recall it, flip, rate it. They
- * come in batches, each card rated once; finishing one pays coins and XP,
- * shown with an animation after a full batch only. A word due again within
- * minutes (e.g. forgotten) is in a later batch.
+ * come in batches, each card rated once; a full one pays coins and XP. When
+ * the due words run out first, the batch goes on with the next words that are
+ * due. A word due again within minutes (e.g. forgotten) can fill it too.
  */
 export default function CardReviewScreen() {
   const isDark = useColorScheme() === 'dark';
@@ -84,6 +85,8 @@ export default function CardReviewScreen() {
     setValue: (value: { language: string; done: number }) => void;
     isLoaded: boolean;
   };
+
+  const savedDone = saved?.language === language ? saved.done : 0;
 
   // Taken once per batch, so rating a word doesn't reshuffle its cards
   const [batch, setBatch] = useState<Batch | null>(null);
@@ -128,7 +131,7 @@ export default function CardReviewScreen() {
 
   useEffect(() => {
     if (batch || !isVocabularyLoaded || !isSavedLoaded || wordsById.size === 0) return;
-    setBatch(startBatch(findDue(), saved?.language === language ? saved.done : 0));
+    setBatch(startBatch(findDue(), savedDone));
     // findDue is new each render; it reads these
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [batch, isVocabularyLoaded, isSavedLoaded, wordsById, userVocabulary]);
@@ -140,6 +143,8 @@ export default function CardReviewScreen() {
 
   const wordId = batch?.cards[0];
   const word = wordId ? wordsById.get(wordId) : undefined;
+  // Translations the user knows from their other languages
+  const knownTranslations = useKnownTranslations(wordId);
   const entry = wordId ? userVocabulary[wordId] : undefined;
 
   // When each rating would bring the word back, if it does
@@ -158,13 +163,15 @@ export default function CardReviewScreen() {
     if (extension) setReviewStreak(extension);
     const cards = batch.cards.slice(1);
     setBatch({ ...batch, cards });
-    setSaved({ language, done: cards.length > 0 ? batch.size - cards.length : 0 });
+    const done = batch.size - cards.length;
+    const isFull = done === FLASHCARD_BATCH_SIZE;
+    setSaved({ language, done: isFull ? 0 : done });
     setRevealed(false);
 
     // Paid with the last card and not on Continue, so leaving from the reward
     // screen doesn't lose it
-    if (cards.length === 0) {
-      const reward = batch.size * FLASHCARD_CARD_REWARD;
+    if (isFull) {
+      const reward = FLASHCARD_BATCH_SIZE * FLASHCARD_CARD_REWARD;
       setUserProgress((prev) => ({
         ...prev,
         coins: (prev.coins || 0) + reward,
@@ -182,14 +189,15 @@ export default function CardReviewScreen() {
     ? `${dueLeft} due ${dueLeft === 1 ? 'word' : 'words'} left`
     : 'No more words are due right now.';
 
-  // The button after a batch: the next one, or leave when nothing is due
+  // The button after a batch: the next one (or the rest of this one, if it
+  // isn't full), or leave when nothing is due
   const finishBatch = () => {
     if (!batch?.size || dueLeft === 0) {
       router.back();
       return;
     }
     setIsRewardDone(false);
-    setBatch(startBatch(findDue()));
+    setBatch(startBatch(findDue(), savedDone));
   };
 
   let content;
@@ -203,7 +211,8 @@ export default function CardReviewScreen() {
       </View>
     );
   } else if (!word && batch.size < FLASHCARD_BATCH_SIZE) {
-    // Nothing was due, or fewer cards than a full batch: no reward animation
+    // Nothing was due, or not enough to fill the batch: no reward yet
+    const cardsToReward = FLASHCARD_BATCH_SIZE - savedDone;
     let title = 'Nothing to review';
     let message = 'None of your words are due right now.';
     if (batch.size > 0) {
@@ -216,6 +225,11 @@ export default function CardReviewScreen() {
           <FontAwesome name="check-circle" size={64} color={PRIMARY_COLOR} />
           <Text style={[styles.doneTitle, textColor]}>{title}</Text>
           <Text style={[styles.message, secondaryColor]}>{message}</Text>
+          {savedDone > 0 && (
+            <Text style={[styles.message, secondaryColor]}>
+              {savedDone}/{FLASHCARD_BATCH_SIZE} cards. Review {cardsToReward} more to get your reward.
+            </Text>
+          )}
         </View>
         <TouchableOpacity style={styles.primaryButton} onPress={finishBatch} accessibilityRole="button">
           <Text style={styles.primaryButtonText}>{batch.size > 0 && dueLeft > 0 ? 'Continue' : 'Done'}</Text>
@@ -256,7 +270,7 @@ export default function CardReviewScreen() {
     content = (
       <>
         <View style={styles.progressRow}>
-          <Text style={[styles.progressText, secondaryColor]}>{batch.size - batch.cards.length + 1}/{batch.size}</Text>
+          <Text style={[styles.progressText, secondaryColor]}>{batch.size - batch.cards.length + 1}/{FLASHCARD_BATCH_SIZE}</Text>
           <Text style={[styles.progressText, secondaryColor]}>{dueLeft} due {dueLeft === 1 ? 'word' : 'words'} left</Text>
         </View>
         <TouchableOpacity
@@ -269,8 +283,12 @@ export default function CardReviewScreen() {
           {revealed && (
             <>
               <View style={[styles.divider, isDark && { backgroundColor: DARK_COLORS.border }]} />
-              <Text style={[styles.translation, textColor]}>{word.translations?.join(', ') || 'No translation available'}</Text>
-              {!!word.part_of_speech && <Text style={[styles.partOfSpeech, secondaryColor]}>{word.part_of_speech}</Text>}
+              {(!!word.translations?.length || knownTranslations.length === 0) && (
+                <Text style={[styles.translation, textColor]}>{word.translations?.join(', ') || 'No translation available'}</Text>
+              )}
+              {knownTranslations.map(({ code, name, text }) => (
+                <Text key={code} style={[styles.knownTranslation, textColor]} accessibilityLabel={`${name}: ${text}`}>{text}</Text>
+              ))}
             </>
           )}
         </TouchableOpacity>
@@ -359,10 +377,11 @@ const styles = StyleSheet.create({
     color: '#333',
     textAlign: 'center',
   },
-  partOfSpeech: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#666',
+  knownTranslation: {
+    marginTop: 6,
+    fontSize: 18,
+    color: '#333',
+    textAlign: 'center',
   },
   ratingRow: {
     flexDirection: 'row',
