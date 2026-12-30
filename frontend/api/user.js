@@ -31,7 +31,7 @@ export const getKnownTranslations = async () => {
 
 /**
  * Get another user's public profile (id, username, first_name, last_name,
- * profile_picture, joined_date - no private fields). Works for guests too.
+ * profile_picture, joined_date, total experience, streak - no private fields). Works for guests too.
  * @param {number|string} userId
  * @returns {Promise<Object>} - { success, data: { user } }
  */

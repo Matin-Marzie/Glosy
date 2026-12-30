@@ -6,7 +6,7 @@ import { formatCompactNumber } from '@/utils/formatCompactNumber';
 interface ProfileStatsProps {
   isDark: boolean;
   // Each tile shows only when its value is given, so another user's public
-  // profile can show just their streak.
+  // profile can show just their streak and XP.
   streak?: number;
   flag?: string;
   level?: string;

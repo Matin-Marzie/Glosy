@@ -111,6 +111,9 @@ router.get('/known-translations', verifyJWT, userController.getKnownTranslations
  *                         - $ref: '#/components/schemas/User'
  *                         - type: object
  *                           properties:
+ *                             experience:
+ *                               type: integer
+ *                               description: Their total XP, of all their languages
  *                             streak:
  *                               type: object
  *                               description: Their daily streak; current is 0 once they missed a whole day in their own timezone

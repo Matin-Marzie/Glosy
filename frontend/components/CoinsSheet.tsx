@@ -14,7 +14,7 @@ import { useProgress } from '@/context/ProgressContext';
 import { useRewardedAd } from '@/hooks/useRewardedAd';
 import { useVibration } from '@/hooks/useVibration';
 
-/** The user's coins, and an ad to watch for more. Opened from the 🪙 in the home header. */
+/** The user's coins, and an ad to watch for more. Opened from the 🪙 in the header. */
 const CoinsSheet = forwardRef<BottomSheetModal>((_props, ref) => {
   const isDark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();

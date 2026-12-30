@@ -18,6 +18,8 @@ interface CreatorProfile {
   last_name: string | null;
   profile_picture: string | null;
   joined_date: string | null;
+  // Total XP of all their languages; missing from an older backend
+  experience?: number;
   // Missing from a backend older than the streak feature
   streak?: { current: number; longest: number };
 }
@@ -104,7 +106,7 @@ export default function CreatorProfileScreen() {
               showSettingsLink={false}
             />
 
-            {profile.streak && <ProfileStats isDark={isDark} streak={profile.streak.current} />}
+            {profile.streak && <ProfileStats isDark={isDark} streak={profile.streak.current} xp={profile.experience} />}
 
             <ProfileReels
               isDark={isDark}

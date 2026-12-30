@@ -69,16 +69,18 @@ const usersModel = {
   // Public profile fields only, for viewing ANOTHER user's profile - unlike
   // get(), never includes email/energy/coins/google_id/etc. bigint id is
   // normalized to a number to match reelModel's convention (pg returns
-  // bigint columns as strings otherwise).
+  // bigint columns as strings otherwise), and so is the sum. experience is
+  // the total XP of all their languages.
   async getPublicProfile(id) {
     const query = `
-      SELECT id, username, first_name, last_name, profile_picture, joined_date
+      SELECT id, username, first_name, last_name, profile_picture, joined_date,
+        (SELECT COALESCE(SUM(experience), 0) FROM user_languages WHERE user_id = users.id) AS experience
       FROM users
       WHERE id = $1
     `;
     const result = await pool.query(query, [id]);
     const row = result.rows[0];
-    return row ? { ...row, id: Number(row.id) } : undefined;
+    return row ? { ...row, id: Number(row.id), experience: Number(row.experience) } : undefined;
   },
 
 

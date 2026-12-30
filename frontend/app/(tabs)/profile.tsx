@@ -115,6 +115,8 @@ export default function ProfileScreen() {
   }, [isAuthenticated, isOnline, forceSync, updateUserProfile, setUserProgress, refreshUserReels]);
 
   const currentLanguage = userProgress?.languages?.find((l) => l.is_current_language) || userProgress?.languages?.[0];
+  // Of every language, not only the current one
+  const totalXp = (userProgress?.languages ?? []).reduce((sum, l) => sum + (l.experience || 0), 0);
   const languageMeta = Object.values(LANGUAGES_META).find((l) => l.id === Number(currentLanguage?.learning_language?.id));
 
   return (
@@ -153,9 +155,10 @@ export default function ProfileScreen() {
                 streak={streak.current}
                 flag={languageMeta?.flag}
                 level={getFinishedLevel(currentLanguage?.proficiency_level)}
-                xp={currentLanguage?.experience || 0}
+                xp={totalXp}
                 coins={userProgress?.coins || 0}
-                energy={userProgress?.energy || 0}
+                // Hidden until energy is implemented
+                // energy={userProgress?.energy || 0}
               />
 
               <ProfileReels isDark={isDark} reels={userReels} isLoading={isFetchingUserReels} />
