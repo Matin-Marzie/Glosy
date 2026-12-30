@@ -12470,5 +12470,5 @@ VALUES
 (13645, 'brag', 'v', NULL, NULL, 1, 'C1', NULL),
 (13646, 'dockworker', 'n', NULL, NULL, 1, 'C1', NULL),
 (13647, 'granularity', 'n', NULL, NULL, 1, 'C2', NULL),
-(13648, 'to sack', 'v', NULL, NULL, 1, 'B2', NULL),
+(13648, 'sack', 'v', NULL, NULL, 1, 'B2', NULL),
 (13649, 'decapitation', 'n', NULL, NULL, 1, 'C2', NULL);
