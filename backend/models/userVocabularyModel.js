@@ -44,6 +44,54 @@ const userVocabularyModel = {
         }, {});
     },
 
+    /**
+     * Translations of the current language's words that the user has in their
+     * vocabulary for another language they learn, e.g. the Greek for Farsi
+     * words. Every word in the vocabulary counts, whatever its FSRS state. The
+     * native language is left out: the dictionary already has those.
+     *
+     * @returns {Object} { languageCode: { wordId: 'translation, translation' } }
+     */
+    async getKnownTranslations(userId, userLanguagesId) {
+        // The known words are found first, on their own (MATERIALIZED). As one
+        // plain join, Postgres searched all translations once per known word,
+        // which took 5 seconds instead of 25 ms.
+        const query = `
+        WITH pair AS MATERIALIZED (
+            SELECT learning_language_id, native_language_id
+            FROM user_languages
+            WHERE id = $2 AND user_id = $1
+        ),
+        known AS MATERIALIZED (
+            SELECT id, written_form, language_id
+            FROM words
+            WHERE id IN (SELECT word_id FROM user_vocabulary WHERE user_id = $1)
+              AND language_id NOT IN (
+                SELECT learning_language_id FROM pair
+                UNION ALL
+                SELECT native_language_id FROM pair
+              )
+        )
+        SELECT
+            t.word_id,
+            l.code,
+            STRING_AGG(DISTINCT k.written_form, ', ') AS translations
+        FROM known k
+        JOIN word_translations t ON t.translation_word_id = k.id
+        JOIN words w
+            ON w.id = t.word_id
+            AND w.language_id = (SELECT learning_language_id FROM pair)
+        JOIN languages l ON l.id = k.language_id
+        GROUP BY t.word_id, l.code
+        `;
+
+        const result = await pool.query(query, [userId, userLanguagesId]);
+        return result.rows.reduce((acc, row) => {
+            (acc[row.code] ??= {})[row.word_id] = row.translations;
+            return acc;
+        }, {});
+    },
+
     // Add vocabulary words for user and return only current language words
     async add(userId, userVocabulary, currentUserLanguagesId) {
         const values = [];

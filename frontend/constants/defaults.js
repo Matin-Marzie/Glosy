@@ -81,6 +81,8 @@ export const STORAGE_KEYS = {
   // The language (its user_languages id) and day the vocabulary was last read
   // from the server, as 'id:YYYY-MM-DD'; see useVocabularyRefresh
   VOCABULARY_FETCHED_ON: 'vocabulary_fetched_on',
+  // Translations known from the user's other languages; see KnownTranslationsContext
+  KNOWN_TRANSLATIONS: 'known_translations',
   USER_SENTENCES: 'user_sentences',
   USER_SENTENCE_CHANGES: 'user_sentence_changes',
   USER_REELS: 'user_reels',
@@ -127,6 +129,12 @@ export const validators = {
 
   userVocabulary: (data) =>
     data && typeof data === 'object',
+
+  knownTranslations: (data) =>
+    data && typeof data === 'object' &&
+    typeof data.languagesKey === 'string' &&
+    typeof data.fetchedOn === 'string' &&
+    data.translations && typeof data.translations === 'object',
 
   userReels: (data) =>
     Array.isArray(data),

@@ -48,6 +48,38 @@ router.get('/me', verifyJWT, userController.getUserProfileProgress);
 
 /**
  * @swagger
+ * /user/known-translations:
+ *   get:
+ *     summary: Get translations the user knows from their other languages
+ *     description: For the words of the current learning language, the translations that are in the user's vocabulary for another language they learn. The native language is not included.
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Known translations, by language code and word id
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user_languages_id:
+ *                   type: string
+ *                 known_translations:
+ *                   type: object
+ *                   example: { "el": { "200000": "νερό" } }
+ *       401:
+ *         description: Unauthorized - Missing or invalid token
+ *       404:
+ *         description: The user has no current language
+ *       500:
+ *         description: Internal server error
+ */
+// Before '/:id', which would otherwise take 'known-translations' as a user id
+router.get('/known-translations', verifyJWT, userController.getKnownTranslations);
+
+/**
+ * @swagger
  * /user/{id}:
  *   get:
  *     summary: Get user profile by ID

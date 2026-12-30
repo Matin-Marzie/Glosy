@@ -1,6 +1,7 @@
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { useNetwork } from '@/context/NetworkContext';
 import { useProgress } from '@/context/ProgressContext';
+import { useKnownTranslations } from '@/context/KnownTranslationsContext';
 import React, { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Image, Dimensions } from 'react-native';
 import { openInAppBrowser } from '@/utils/openInAppBrowser';
@@ -15,6 +16,7 @@ import { useVibration } from '@/hooks/useVibration';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS } from '@/constants/App';
+import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 
 // Width of each button revealed by swiping right. All five (Delete and the
 // ratings) leave a strip of the row visible, to tap or drag it closed.
@@ -27,6 +29,7 @@ function WordItem({ item, refreshedAt }) {
     const { userVocabulary, vocabularyDispatch, reviewWord } = useVocabularyContext();
     const { isOnline } = useNetwork();
     const { userProgress } = useProgress();
+    const knownTranslations = useKnownTranslations();
     const vibrate = useVibration();
     const [isDeleting, setIsDeleting] = useState(false);
     // { action, entry } from the press until the row has closed or gone; its
@@ -239,6 +242,19 @@ function WordItem({ item, refreshedAt }) {
                     <View style={styles.written_formTranslationRow}>
                         <Text style={[styles.written_form, isDark && { color: DARK_COLORS.text }]}>{written_form}</Text>
                         <Text style={[styles.translationText, isDark && { color: DARK_COLORS.textSecondary }]}>{translations}</Text>
+                        {/* Translations the user knows from their other languages */}
+                        {Object.values(LANGUAGES_META).map(({ code, name }) => {
+                            const known = knownTranslations[code]?.[item.id];
+                            return known ? (
+                                <Text
+                                    key={code}
+                                    style={[styles.translationText, isDark && { color: DARK_COLORS.textSecondary }]}
+                                    accessibilityLabel={`${name}: ${known}`}
+                                >
+                                    {known}
+                                </Text>
+                            ) : null;
+                        })}
                     </View>
                 </View>
                 <View>

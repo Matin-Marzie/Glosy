@@ -15,6 +15,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { AppProviders } from '../context/AppProviders';
 import { useAuth } from '../context/AuthContext';
 import { DictionaryProvider } from '../context/DictionaryContext';
+import { KnownTranslationsProvider } from '../context/KnownTranslationsContext';
 import { ReelsProvider } from '../context/ReelsContext';
 import { PRIMARY_COLOR } from '@/constants/App';
 import ServerErrorBanner from '@/components/ServerErrorBanner';
@@ -63,11 +64,13 @@ export default function RootLayout() {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <AppProviders>
         <DictionaryProvider>
-          <ReelsProvider>
-            <BottomSheetModalProvider>
-              <RootLayoutNav />
-            </BottomSheetModalProvider>
-          </ReelsProvider>
+          <KnownTranslationsProvider>
+            <ReelsProvider>
+              <BottomSheetModalProvider>
+                <RootLayoutNav />
+              </BottomSheetModalProvider>
+            </ReelsProvider>
+          </KnownTranslationsProvider>
         </DictionaryProvider>
       </AppProviders>
       </SafeAreaProvider>

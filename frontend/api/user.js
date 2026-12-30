@@ -19,6 +19,17 @@ export const getCurrentUser = async ({ silent = false } = {}) => {
 
 
 /**
+ * Get the translations of the current language's words that the user knows
+ * from the other languages they learn
+ * @returns {Promise<{ user_languages_id: string, known_translations: Object }>} - known_translations is { languageCode: { wordId: 'translation, translation' } }
+ */
+export const getKnownTranslations = async () => {
+  const response = await apiClient.get('/user/known-translations', { silent: true });
+  return response.data;
+};
+
+
+/**
  * Get another user's public profile (id, username, first_name, last_name,
  * profile_picture, joined_date - no private fields). Works for guests too.
  * @param {number|string} userId

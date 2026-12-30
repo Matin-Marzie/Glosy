@@ -75,6 +75,36 @@ const userController = {
 
 
 
+  // Translations of the current language's words that the user knows from the
+  // other languages they learn
+  async getKnownTranslations(req, res) {
+    try {
+      const userId = req.user.id;
+
+      const userLanguages = await userLanguagesModel.get(userId);
+      const current_language = userLanguages.find(lang => lang.is_current_language);
+
+      if (!current_language) {
+        return res.status(404).json({
+          message: 'Current language not found',
+        });
+      }
+
+      const known_translations = await userVocabularyModel.getKnownTranslations(userId, current_language.id);
+
+      res.status(200).json({
+        // Lets the app drop an answer about a language it has switched from
+        user_languages_id: current_language.id,
+        known_translations,
+      });
+    } catch (error) {
+      console.error('Get known translations error:', error);
+      res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  },
+
   // Permanently delete current user's account and all associated data
   async deleteAccount(req, res) {
     try {
