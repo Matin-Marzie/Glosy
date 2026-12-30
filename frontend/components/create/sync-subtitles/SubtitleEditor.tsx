@@ -237,7 +237,9 @@ export function SubtitleEditor({
 
       <LineWordsBottomSheetModal
         ref={wordsSheetRef}
-        line={lines.find((l) => l.localId === wordsLineId) ?? null}
+        lines={lines}
+        lineId={wordsLineId}
+        onChangeLine={setWordsLineId}
         languageCode={reelLanguage?.code ?? null}
         languageName={reelLanguage?.name ?? ''}
         isRightToLeft={!!reelLanguage?.rightToLeft}

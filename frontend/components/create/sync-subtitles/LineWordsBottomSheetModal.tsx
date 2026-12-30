@@ -7,6 +7,8 @@ import {
   BottomSheetModal,
   BottomSheetTextInput,
 } from '@gorhom/bottom-sheet';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TouchableOpacity from '@/components/TouchableOpacity';
@@ -18,12 +20,19 @@ import type { DraftSubtitleLine, DraftToken } from '@/types/createReel';
 
 const MAX_RESULTS = 50;
 
+// How far, or how fast, a swipe goes to the previous or next line
+const SWIPE_DISTANCE = 60;
+const SWIPE_VELOCITY = 600;
+
 // Punctuation around a subtitle word, left out of the search it starts with.
 // Listed instead of \p{P}, which Hermes doesn't support.
 const EDGE_PUNCTUATION = /^[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+|[.,!?;:"'“”‘’«»…()[\]؟،؛·\-–—]+$/g;
 
 interface LineWordsBottomSheetModalProps {
-  line: DraftSubtitleLine | null;
+  lines: DraftSubtitleLine[];
+  // The line whose words are shown
+  lineId: string | null;
+  onChangeLine: (localId: string) => void;
   // The reel's language, whose dictionary is searched
   languageCode: string | null;
   languageName: string;
@@ -34,8 +43,9 @@ interface LineWordsBottomSheetModalProps {
 
 // The words of one subtitle line and the dictionary word each links to. Tapping
 // a word opens a dictionary search in the same sheet, to link it to another.
+// Swiping left or right goes to the next or previous line.
 export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsBottomSheetModalProps>(
-  ({ line, languageCode, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
+  ({ lines, lineId, onChangeLine, languageCode, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
     const insets = useSafeAreaInsets();
     const snapPoints = useMemo(() => ['75%'], []);
     const [isOpen, setIsOpen] = useState(false);
@@ -48,6 +58,38 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     const mutedColor = isDark ? { color: DARK_COLORS.textSecondary } : undefined;
     const divider = isDark ? { borderBottomColor: DARK_COLORS.border } : undefined;
     const direction = isRightToLeft ? styles.rtl : undefined;
+
+    const lineIndex = lines.findIndex((l) => l.localId === lineId);
+    const line = lines[lineIndex] ?? null;
+    const hasPrevious = lineIndex > 0;
+    const hasNext = lineIndex !== -1 && lineIndex < lines.length - 1;
+
+    // The side the shown line came from; none for the one the sheet opened on
+    const [slideFrom, setSlideFrom] = useState<'left' | 'right' | null>(null);
+    const slideIn = slideFrom
+      ? (slideFrom === 'right' ? SlideInRight : SlideInLeft).duration(200)
+      : undefined;
+
+    const showPrevious = () => {
+      if (!hasPrevious) return;
+      setSlideFrom('left');
+      onChangeLine(lines[lineIndex - 1].localId);
+    };
+    const showNext = () => {
+      if (!hasNext) return;
+      setSlideFrom('right');
+      onChangeLine(lines[lineIndex + 1].localId);
+    };
+
+    // Sideways only: moving up or down scrolls the words or drags the sheet
+    const swipe = Gesture.Pan()
+      .runOnJS(true)
+      .activeOffsetX([-20, 20])
+      .failOffsetY([-15, 15])
+      .onEnd(({ translationX, velocityX }) => {
+        if (translationX < -SWIPE_DISTANCE || (translationX < 0 && velocityX < -SWIPE_VELOCITY)) showNext();
+        else if (translationX > SWIPE_DISTANCE || (translationX > 0 && velocityX > SWIPE_VELOCITY)) showPrevious();
+      });
 
     const lineWords = useMemo(() => (line ? splitWords(line.text) : []), [line]);
     const tokensByPosition = useMemo(
@@ -62,7 +104,10 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
 
     const handleSheetChange = useCallback((index: number) => {
       setIsOpen(index >= 0);
-      if (index < 0) setPosition(null);
+      if (index < 0) {
+        setPosition(null);
+        setSlideFrom(null);
+      }
     }, []);
 
     // The Android back button goes back to the words, then closes the sheet
@@ -105,6 +150,8 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     const handleOpenSearch = (nextPosition: number) => {
       setSearch(lineWords[nextPosition - 1].replace(EDGE_PUNCTUATION, ''));
       setPosition(nextPosition);
+      // Coming back from the search isn't a move to another line
+      setSlideFrom(null);
     };
 
     const handleSelect = (word: DraftToken['word']) => {
@@ -148,50 +195,79 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
         keyboardBehavior={Platform.OS === 'ios' ? 'extend' : 'interactive'}
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
+        // Leaves sideways swipes to the lines
+        activeOffsetY={[-10, 10]}
+        failOffsetX={[-15, 15]}
         onChange={handleSheetChange}
         backdropComponent={renderBackdrop}
         backgroundStyle={isDark ? { backgroundColor: DARK_COLORS.surface } : undefined}
         handleIndicatorStyle={isDark ? { backgroundColor: DARK_COLORS.border } : undefined}
       >
         {position === null ? (
-          <BottomSheetFlatList
-            key="words"
-            data={lineWords}
-            keyExtractor={(_: string, index: number) => `word-${index}`}
-            contentContainerStyle={listPadding}
-            ListHeaderComponent={
-              <View style={styles.header}>
-                <Text style={[styles.title, textColor]}>Words</Text>
-                <Text style={[styles.subtitle, mutedColor]}>Tap a word to change its dictionary word</Text>
-              </View>
-            }
-            ListEmptyComponent={
-              <Text style={[styles.state, styles.stateText, mutedColor]}>This line has no words yet</Text>
-            }
-            renderItem={({ item, index }: { item: string; index: number }) => {
-              const linked = tokensByPosition.get(index + 1);
-              const translations = linked ? wordsById.get(linked.id)?.translations?.join(', ') : null;
-              return (
-                <TouchableOpacity
-                  style={[styles.row, divider, direction]}
-                  onPress={() => handleOpenSearch(index + 1)}
-                  accessibilityRole="button"
-                  accessibilityLabel={linked ? `${item}, linked to ${linked.written_form}` : `${item}, not linked`}
-                >
-                  <Text style={[styles.lineWord, textColor]}>{item}</Text>
-                  <View style={[styles.linked, isRightToLeft && styles.linkedRtl]}>
-                    <Text style={linked ? styles.linkedWord : [styles.notLinked, mutedColor]}>
-                      {linked ? linked.written_form : 'Not linked'}
-                    </Text>
-                    {!!translations && (
-                      <Text style={[styles.meaning, mutedColor]} numberOfLines={1}>{translations}</Text>
-                    )}
-                  </View>
-                  <Ionicons name={linked ? 'pencil' : 'add'} size={18} color={PRIMARY_COLOR} />
-                </TouchableOpacity>
-              );
-            }}
-          />
+          <GestureDetector gesture={swipe}>
+            <View style={styles.fill} collapsable={false}>
+              <Animated.View key={line?.localId} entering={slideIn} style={styles.fill}>
+                <BottomSheetFlatList
+                  key="words"
+                  data={lineWords}
+                  keyExtractor={(_: string, index: number) => `word-${index}`}
+                  contentContainerStyle={listPadding}
+                  ListHeaderComponent={
+                    <View style={styles.header}>
+                      <View style={styles.lineNavigation}>
+                        <TouchableOpacity
+                          onPress={showPrevious}
+                          disabled={!hasPrevious}
+                          style={!hasPrevious && styles.disabled}
+                          accessibilityLabel="Previous line"
+                          hitSlop={10}
+                        >
+                          <Ionicons name="chevron-back" size={22} color={PRIMARY_COLOR} />
+                        </TouchableOpacity>
+                        <Text style={[styles.title, textColor]}>Line {lineIndex + 1} of {lines.length}</Text>
+                        <TouchableOpacity
+                          onPress={showNext}
+                          disabled={!hasNext}
+                          style={!hasNext && styles.disabled}
+                          accessibilityLabel="Next line"
+                          hitSlop={10}
+                        >
+                          <Ionicons name="chevron-forward" size={22} color={PRIMARY_COLOR} />
+                        </TouchableOpacity>
+                      </View>
+                      <Text style={[styles.subtitle, styles.centered, mutedColor]}>Tap a word to change its dictionary word</Text>
+                    </View>
+                  }
+                  ListEmptyComponent={
+                    <Text style={[styles.state, styles.stateText, mutedColor]}>This line has no words yet</Text>
+                  }
+                  renderItem={({ item, index }: { item: string; index: number }) => {
+                    const linked = tokensByPosition.get(index + 1);
+                    const translations = linked ? wordsById.get(linked.id)?.translations?.join(', ') : null;
+                    return (
+                      <TouchableOpacity
+                        style={[styles.row, divider, direction]}
+                        onPress={() => handleOpenSearch(index + 1)}
+                        accessibilityRole="button"
+                        accessibilityLabel={linked ? `${item}, linked to ${linked.written_form}` : `${item}, not linked`}
+                      >
+                        <Text style={[styles.lineWord, textColor]}>{item}</Text>
+                        <View style={[styles.linked, isRightToLeft && styles.linkedRtl]}>
+                          <Text style={linked ? styles.linkedWord : [styles.notLinked, mutedColor]}>
+                            {linked ? linked.written_form : 'Not linked'}
+                          </Text>
+                          {!!translations && (
+                            <Text style={[styles.meaning, mutedColor]} numberOfLines={1}>{translations}</Text>
+                          )}
+                        </View>
+                        <Ionicons name={linked ? 'pencil' : 'add'} size={18} color={PRIMARY_COLOR} />
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+              </Animated.View>
+            </View>
+          </GestureDetector>
         ) : (
           <>
             <View style={styles.header}>
@@ -259,6 +335,10 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
 LineWordsBottomSheetModal.displayName = 'LineWordsBottomSheetModal';
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  lineNavigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  disabled: { opacity: 0.3 },
+  centered: { textAlign: 'center' },
   header: { paddingHorizontal: 16, paddingBottom: 12, gap: 4 },
   title: { fontSize: 18, fontWeight: '700', color: '#333' },
   subtitle: { fontSize: 13, color: '#666' },
