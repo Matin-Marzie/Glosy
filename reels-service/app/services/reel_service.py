@@ -5,7 +5,7 @@ import numpy as np
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.metrics.pairwise import cosine_similarity
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -14,7 +14,8 @@ from typing import Dict, List, Optional, Set, Tuple
 from app.core.config import settings
 from app.models.reel import Reel, ReelInteraction
 from app.models.language import Language
-from app.models.dialogue import Dialogue
+from app.models.sentence import Sentence, SentenceTranslation
+from app.models.dialogue import Dialogue, DialogueSentence
 from app.models.user_language import UserLanguage
 from app.models.user_vocabulary import UserVocabulary
 from app.schemas.reel import (
@@ -58,6 +59,30 @@ class ReelService:
             select(Language).where(Language.code == code)
         )
         return result.scalar_one_or_none()
+
+    @staticmethod
+    def _available_to(native_language_id: int, learning_language_id: int):
+        """Condition for the reels a user can be recommended: in the
+        language they learn, and with subtitles translated to their native
+        language. A reel with no translations at all is for everyone. One
+        translated line is enough for a language to count.
+
+        Reads the translation tables and not dialogues.sentences_json, which
+        is empty until backfill_tokens.py has run on an imported reel."""
+        any_translation = (
+            select(SentenceTranslation.id)
+            .join(DialogueSentence, DialogueSentence.sentence_id == SentenceTranslation.sentence_id)
+            .where(DialogueSentence.dialogue_id == Reel.dialogue_id)
+            .correlate(Reel)
+        )
+        native_translation = any_translation.join(
+            Sentence, Sentence.id == SentenceTranslation.translation_sentence_id
+        ).where(Sentence.language_id == native_language_id)
+
+        return and_(
+            Reel.language_id == learning_language_id,
+            or_(~any_translation.exists(), native_translation.exists()),
+        )
 
     async def get_reel_stats(self, reel_id: int) -> ReelStatsResponse:
         """Calculate reel statistics from interactions."""
@@ -326,11 +351,13 @@ class ReelService:
         if not native_language or not learning_language:
             return [], 0, None
 
+        available = self._available_to(native_language.id, learning_language.id)
+
         # Get total count (unfiltered by exclusions) - reported to the
-        # caller as the catalog size, and used to tell "no reels in this
-        # language" apart from "no reels in the whole database" below.
+        # caller as the catalog size, and used to tell "no reels for this
+        # language pair" apart from "no reels in the whole database" below.
         count_result = await self.db.execute(
-            select(func.count(Reel.id)).where(Reel.language_id == learning_language.id)
+            select(func.count(Reel.id)).where(available)
         )
         total = count_result.scalar() or 0
 
@@ -353,7 +380,7 @@ class ReelService:
             # or a guest-supplied exclude_reel_ids that might already cover
             # the whole language.
             language_reel_ids_result = await self.db.execute(
-                select(Reel.id).where(Reel.language_id == learning_language.id)
+                select(Reel.id).where(available)
             )
             language_reel_ids = set(language_reel_ids_result.scalars().all())
             if user_id:
@@ -363,8 +390,8 @@ class ReelService:
             if language_reel_ids and language_reel_ids <= excluded_ids:
                 return [], total, self.NO_REELS_REASON_ALL_RECENTLY_VIEWED
 
-        # Query for reels in the learning language
-        conditions = [Reel.language_id == learning_language.id]
+        # Query for the reels available to this language pair
+        conditions = [available]
         if excluded_ids:
             conditions.append(Reel.id.notin_(excluded_ids))
 
@@ -789,7 +816,7 @@ class ReelService:
 
         known_word_ids = await self.get_known_word_ids(user_languages_id)
 
-        # Candidate pool: every reel in the learning language. The catalog
+        # Candidate pool: every reel available to this language pair. The catalog
         # is tiny for now, so scoring the whole thing in Python is fine;
         # this should move to a SQL-side computation once it grows.
         candidates_result = await self.db.execute(
@@ -799,7 +826,7 @@ class ReelService:
                 joinedload(Reel.creator),
                 joinedload(Reel.dialogue),
             )
-            .where(Reel.language_id == learning_language.id)
+            .where(self._available_to(native_language.id, learning_language.id))
         )
         candidates = candidates_result.unique().scalars().all()
         total = len(candidates)
