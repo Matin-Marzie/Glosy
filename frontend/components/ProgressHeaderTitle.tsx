@@ -1,5 +1,5 @@
-import React, { useCallback, useRef } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useRef, type RefObject } from 'react';
+import { Keyboard, View, Text, StyleSheet } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useProgress } from '@/context/ProgressContext';
 import { STREAK_REVIEW_WORDS } from '@/constants/App';
@@ -11,6 +11,13 @@ import TouchableOpacity from '@/components/TouchableOpacity';
 import LanguageSwitchSheet from '@/components/LanguageSwitchSheet';
 import CoinsSheet from '@/components/CoinsSheet';
 import StreakActivitySheet from '@/components/streak/StreakActivitySheet';
+
+// Closes the keyboard first (the home search may have it open), so it doesn't
+// cover the sheet
+const openSheet = (sheet: RefObject<BottomSheetModal | null>) => {
+  Keyboard.dismiss();
+  sheet.current?.present();
+};
 
 export default function ProgressHeaderTitle() {
   const { userProgress } = useProgress();
@@ -27,14 +34,10 @@ export default function ProgressHeaderTitle() {
 
   const flag = languageMeta?.flag;
 
-  const handleOpenLanguageSwitch = useCallback(() => {
-    languageSwitchRef.current?.present();
-  }, []);
-
   return (
     <View style={styles.container}>
       {/* Language Flag + Proficiency Level - opens the language switch sheet */}
-      <TouchableOpacity style={styles.item} onPress={handleOpenLanguageSwitch}>
+      <TouchableOpacity style={styles.item} onPress={() => openSheet(languageSwitchRef)}>
         <Text style={styles.flag}>{flag || '🏳️'}</Text>
         <Text style={styles.text}>{getFinishedLevel(currentLang?.proficiency_level)}</Text>
       </TouchableOpacity>
@@ -42,7 +45,7 @@ export default function ProgressHeaderTitle() {
       {/* Daily streak - faded until a game is finished today; opens the activity heatmap */}
       <TouchableOpacity
         style={[styles.item, !streak.extendedToday && styles.pending]}
-        onPress={() => activityRef.current?.present()}
+        onPress={() => openSheet(activityRef)}
         accessibilityRole="button"
         accessibilityLabel={`${streak.current} day streak${streak.extendedToday ? '' : `, finish a game or review ${STREAK_REVIEW_WORDS} words today to extend it`}. Shows your activity`}
       >
@@ -53,7 +56,7 @@ export default function ProgressHeaderTitle() {
       {/* Coins - opens the sheet to earn more */}
       <TouchableOpacity
         style={styles.item}
-        onPress={() => coinsRef.current?.present()}
+        onPress={() => openSheet(coinsRef)}
         accessibilityRole="button"
         accessibilityLabel={`${userProgress?.coins || 0} coins. Get more coins`}
       >
