@@ -1,12 +1,13 @@
-from typing import List, Optional
+from typing import Dict, List, Optional, Set, Tuple
 
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.dialogue import Dialogue, DialogueSentence
+from app.models.dialogue import Dialogue, DialogueSentence, DialogueToken
 from app.models.reel import Reel
 from app.models.sentence import Sentence, SentenceTranslation
+from app.models.word import Word
 from app.schemas.reel_creation import SubtitleLineIn
 
 # Builds the entire sentence list for a dialogue - text, every available
@@ -41,8 +42,18 @@ _DIALOGUE_SENTENCES_JSON_SQL = text("""
               'article', w.article, 'audio_url', w.audio_url, 'image_url', w.image_url
             )
           ) ORDER BY tok.position)
-          FROM sentence_tokens tok JOIN words w ON w.id = tok.word_id
-          WHERE tok.sentence_id = s.id
+          FROM (
+            SELECT st.id, st.position, st.part_of_speech, st.word_id
+            FROM sentence_tokens st
+            WHERE st.sentence_id = s.id AND NOT EXISTS (
+              SELECT 1 FROM dialogue_tokens dt
+              WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.position = st.position
+            )
+            UNION ALL
+            SELECT dt.id, dt.position, NULL, dt.word_id
+            FROM dialogue_tokens dt
+            WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
+          ) tok JOIN words w ON w.id = tok.word_id
         ), '[]'::jsonb)
       ) ORDER BY ds.position
     ), '[]'::jsonb) AS sentences_json
@@ -99,6 +110,7 @@ class ReelCreationService:
         lines: List[SubtitleLineIn],
     ) -> Reel:
         try:
+            links: Dict[Tuple[int, int], Optional[int]] = {}
             dialogue = Dialogue(language_id=language_id)
             self.db.add(dialogue)
             await self.db.flush()
@@ -120,6 +132,9 @@ class ReelCreationService:
                     )
                 )
 
+                for token in line.tokens:
+                    links[(sentence_id, token.position)] = token.word_id
+
                 # Tokenizing (lemmatize + link sentence_tokens) doesn't happen
                 # here - spaCy/Stanza/hazm are too heavy for this service's
                 # 512MB host. scripts/reels/backfill_tokens.py does it
@@ -135,6 +150,7 @@ class ReelCreationService:
             # added above are visible to the raw SQL aggregation below (this
             # session has autoflush disabled).
             await self.db.flush()
+            await self._save_links(dialogue.id, {sentence_id for sentence_id, _ in links}, links)
             sentences_json_result = await self.db.execute(
                 _DIALOGUE_SENTENCES_JSON_SQL, {"dialogue_id": dialogue.id}
             )
@@ -158,6 +174,57 @@ class ReelCreationService:
         await self.db.refresh(reel)
         return reel
 
+    async def words_exist(self, language_id: int, word_ids: Set[int]) -> bool:
+        """Whether all these words are in the dictionary of this language."""
+        if not word_ids:
+            return True
+        result = await self.db.execute(
+            select(func.count(Word.id)).where(Word.id.in_(word_ids), Word.language_id == language_id)
+        )
+        return result.scalar() == len(word_ids)
+
+    async def _save_links(
+        self, dialogue_id: int, sentence_ids: Set[int], links: Dict[Tuple[int, int], Optional[int]]
+    ) -> None:
+        """Saves the links changed by hand, and drops the ones of lines that
+        are no longer in the dialogue."""
+        await self.db.execute(
+            delete(DialogueToken).where(
+                DialogueToken.dialogue_id == dialogue_id, DialogueToken.sentence_id.not_in(sentence_ids)
+            )
+        )
+        if not links:
+            return
+        stmt = pg_insert(DialogueToken).values([
+            {"dialogue_id": dialogue_id, "sentence_id": sentence_id, "position": position, "word_id": word_id}
+            for (sentence_id, position), word_id in links.items()
+        ])
+        await self.db.execute(
+            stmt.on_conflict_do_update(
+                index_elements=["dialogue_id", "sentence_id", "position"],
+                set_={"word_id": stmt.excluded.word_id},
+            )
+        )
+
+    async def _refresh_sentences_json(self, dialogue: Dialogue) -> None:
+        """Rebuilds the dialogue's cache. The possessives ("expanded") that
+        scripts/reels/backfill_tokens.py adds are stored nowhere else, so
+        they're carried over for the words that still have the same link."""
+        expansions = {
+            (sentence["id"], token["position"], token["word"]["id"]): token["expanded"]
+            for sentence in dialogue.sentences_json or []
+            for token in sentence["tokens"]
+            if token.get("expanded")
+        }
+        result = await self.db.execute(_DIALOGUE_SENTENCES_JSON_SQL, {"dialogue_id": dialogue.id})
+        sentences = result.scalar() or []
+        for sentence in sentences:
+            for token in sentence["tokens"]:
+                expanded = expansions.get((sentence["id"], token["position"], token["word"]["id"]))
+                if expanded:
+                    token["expanded"] = expanded
+        dialogue.sentences_json = sentences
+
     async def replace_dialogue_lines(
         self,
         dialogue: Dialogue,
@@ -172,6 +239,11 @@ class ReelCreationService:
         still be reused elsewhere via _find_or_create_sentence) - only this
         dialogue's links to them are replaced."""
         try:
+            # {(sentence id, position): word id}: a repeated line shares a
+            # single sentence, so its links are the same everywhere in the reel
+            links: Dict[Tuple[int, int], Optional[int]] = {}
+            sentence_ids: Set[int] = set()
+
             await self.db.execute(
                 delete(DialogueSentence).where(DialogueSentence.dialogue_id == dialogue.id)
             )
@@ -189,6 +261,10 @@ class ReelCreationService:
                     )
                 )
 
+                sentence_ids.add(sentence_id)
+                for token in line.tokens:
+                    links[(sentence_id, token.position)] = token.word_id
+
                 for translation in line.translations:
                     translation_sentence_id = await self._find_or_create_sentence(
                         translation.translation_language_id, translation.text
@@ -196,10 +272,8 @@ class ReelCreationService:
                     await self._link_translation(sentence_id, translation_sentence_id)
 
             await self.db.flush()
-            sentences_json_result = await self.db.execute(
-                _DIALOGUE_SENTENCES_JSON_SQL, {"dialogue_id": dialogue.id}
-            )
-            dialogue.sentences_json = sentences_json_result.scalar() or []
+            await self._save_links(dialogue.id, sentence_ids, links)
+            await self._refresh_sentences_json(dialogue)
 
             await self.db.commit()
         except Exception:

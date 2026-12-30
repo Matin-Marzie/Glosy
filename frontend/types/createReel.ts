@@ -20,12 +20,25 @@ export interface DraftTranslation {
   languageId: number | null;
 }
 
+// The dictionary word that one word of a line links to, or null if its link was
+// removed. `position` counts the line's words from 1.
+export interface DraftToken {
+  position: number;
+  word: { id: number; written_form: string } | null;
+  // Changed in the editor, so it has to be saved
+  isEdited: boolean;
+}
+
 export interface DraftSubtitleLine {
   localId: string;
   text: string;
   translations: DraftTranslation[];
   start_time_ms: number;
   end_time_ms: number;
+  // The word links, and the text their positions are for: read them with
+  // getLineTokens (utils/draftTokens), which follows later edits of `text`.
+  tokens?: DraftToken[];
+  tokensText?: string;
 }
 
 export interface CreateReelTranslationPayload {

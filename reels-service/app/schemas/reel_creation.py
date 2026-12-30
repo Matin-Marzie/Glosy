@@ -50,6 +50,15 @@ class TranslationIn(BaseModel):
         return value
 
 
+class TokenIn(BaseModel):
+    """The dictionary word one word of a line was linked to by hand, or None
+    if its link was removed. `position` counts the line's space-separated
+    words from 1, like sentence_tokens.position."""
+
+    position: int = Field(ge=1)
+    word_id: Optional[int] = None
+
+
 class SubtitleLineIn(BaseModel):
     """Mirrors the DB's dialogue_sentences "valid_time" CHECK constraint
     (end_time_ms > start_time_ms) - this flow always supplies both."""
@@ -57,6 +66,8 @@ class SubtitleLineIn(BaseModel):
     position: int = Field(ge=1)
     text: str = Field(min_length=1, max_length=MAX_LINE_TEXT_LENGTH)
     translations: List[TranslationIn] = Field(default_factory=list)
+    # Only the links that were changed; the line's other words keep theirs.
+    tokens: List[TokenIn] = Field(default_factory=list)
     start_time_ms: int = Field(ge=0)
     end_time_ms: int = Field(ge=0)
 
@@ -76,6 +87,12 @@ class SubtitleLineIn(BaseModel):
         translation_language_ids = [t.translation_language_id for t in self.translations]
         if len(set(translation_language_ids)) != len(translation_language_ids):
             raise ValueError(f"line {self.position}: a line cannot have two translations in the same language")
+
+        positions = [t.position for t in self.tokens]
+        if len(set(positions)) != len(positions):
+            raise ValueError(f"line {self.position}: a word cannot be linked twice")
+        if positions and max(positions) > len(self.text.split()):
+            raise ValueError(f"line {self.position}: a link points past the last word")
 
         return self
 

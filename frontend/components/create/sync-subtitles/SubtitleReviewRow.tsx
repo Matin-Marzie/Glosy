@@ -1,6 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, TextInput, Platform, Dimensions } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { SharedValue } from 'react-native-reanimated';
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Picker } from '@react-native-picker/picker';
@@ -9,7 +10,7 @@ import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import type { DraftSubtitleLine } from '@/types/createReel';
 import { formatMs } from './formatMs';
 
-// Swiping a line right past this point deletes it
+// Swiping a line right past this point deletes it, left past it opens its words
 const SWIPE_THRESHOLD = Dimensions.get('window').width / 2;
 
 interface LanguageOption {
@@ -32,6 +33,7 @@ interface SubtitleReviewRowProps {
   languageOptions: LanguageOption[];
   onNudge: (line: DraftSubtitleLine, field: 'start_time_ms' | 'end_time_ms', deltaMs: number) => void;
   onRemove: (localId: string) => void;
+  onOpenWords: (localId: string) => void;
 }
 
 export function SubtitleReviewRow({
@@ -48,6 +50,7 @@ export function SubtitleReviewRow({
   languageOptions,
   onNudge,
   onRemove,
+  onOpenWords,
 }: SubtitleReviewRowProps) {
   const usedLanguageIds = line.translations.map((t) => t.languageId);
   const canAddTranslation = languageOptions.some(
@@ -60,7 +63,22 @@ export function SubtitleReviewRow({
         <View style={styles.deleteAction}>
           <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
             <FontAwesome name="trash-o" size={22} color="#fff" />
-            <Text style={styles.deleteActionText}>Delete</Text>
+            <Text style={styles.actionText}>Delete</Text>
+          </SwipeActionScale>
+        </View>
+      </SwipeActionReveal>
+    ),
+    []
+  );
+
+  const swipeableRef = useRef<SwipeableMethods>(null);
+  const renderRightActions = useCallback(
+    (_progress: SharedValue<number>, translation: SharedValue<number>) => (
+      <SwipeActionReveal translation={translation} side="right">
+        <View style={styles.wordsAction}>
+          <SwipeActionScale translation={translation} threshold={SWIPE_THRESHOLD} style={{ alignItems: 'center' }}>
+            <FontAwesome name="link" size={22} color="#fff" />
+            <Text style={styles.actionText}>Words</Text>
           </SwipeActionScale>
         </View>
       </SwipeActionReveal>
@@ -70,13 +88,22 @@ export function SubtitleReviewRow({
 
   return (
     <ReanimatedSwipeable
+      ref={swipeableRef}
       renderLeftActions={renderLeftActions}
       onSwipeableWillOpen={(direction) => {
         // ReanimatedSwipeable reports the left actions opening as 'right'
-        if (direction === 'right') onRemove(line.localId);
+        if (direction === 'right') {
+          onRemove(line.localId);
+        } else {
+          onOpenWords(line.localId);
+          swipeableRef.current?.close();
+        }
       }}
       leftThreshold={SWIPE_THRESHOLD}
       overshootLeft={false}
+      renderRightActions={renderRightActions}
+      rightThreshold={SWIPE_THRESHOLD}
+      overshootRight={false}
       containerStyle={styles.swipeContainer}
     >
     <Pressable
@@ -200,7 +227,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  deleteActionText: {
+  wordsAction: {
+    width: SWIPE_THRESHOLD,
+    backgroundColor: PRIMARY_COLOR,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionText: {
     color: '#fff',
     fontSize: 12,
     fontWeight: '600',

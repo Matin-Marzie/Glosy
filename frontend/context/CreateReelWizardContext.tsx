@@ -4,8 +4,6 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { useAuth } from './AuthContext';
 import type { DraftSubtitleLine, WizardImageAsset, WizardVideoAsset } from '../types/createReel';
 
-const makeLocalId = () => `line-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
 // The wizard's state is saved as a draft so a crash, a killed app or a failed
 // publish doesn't lose the user's subtitles and translations. The text lives
 // in AsyncStorage; the video and a picked thumbnail are copied into
@@ -122,9 +120,7 @@ interface CreateReelWizardContextType {
   thumbnailAsset: WizardImageAsset | null;
   setThumbnailAsset: (asset: WizardImageAsset | null) => void;
   lines: DraftSubtitleLine[];
-  addLine: (line: Omit<DraftSubtitleLine, 'localId'>) => void;
-  updateLine: (localId: string, updates: Partial<Omit<DraftSubtitleLine, 'localId'>>) => void;
-  removeLine: (localId: string) => void;
+  setLines: React.Dispatch<React.SetStateAction<DraftSubtitleLine[]>>;
   languageId: number | null;
   setLanguageId: (id: number | null) => void;
   title: string;
@@ -208,17 +204,12 @@ export const CreateReelWizardProvider = ({ children }: { children: React.ReactNo
     return () => clearTimeout(timeout);
   }, [isDraftLoaded, videoAsset, videoCopyUri, thumbnailAsset, thumbnailCopyUri, lines, languageId, title]);
 
-  const addLine = useCallback((line: Omit<DraftSubtitleLine, 'localId'>) => {
-    setLines((prev) => [...prev, { ...line, localId: makeLocalId() }]);
-  }, []);
-
-  const updateLine = useCallback((localId: string, updates: Partial<Omit<DraftSubtitleLine, 'localId'>>) => {
-    setLines((prev) => prev.map((line) => (line.localId === localId ? { ...line, ...updates } : line)));
-  }, []);
-
-  const removeLine = useCallback((localId: string) => {
-    setLines((prev) => prev.filter((line) => line.localId !== localId));
-  }, []);
+  // The word links point to the dictionary of the reel's language
+  const changeLanguageId = useCallback((id: number | null) => {
+    if (id === languageId) return;
+    setLanguageId(id);
+    setLines((prev) => prev.map((line) => ({ ...line, tokens: undefined, tokensText: undefined })));
+  }, [languageId]);
 
   const reset = useCallback(() => {
     setVideoAsset(null);
@@ -245,17 +236,15 @@ export const CreateReelWizardProvider = ({ children }: { children: React.ReactNo
       thumbnailAsset,
       setThumbnailAsset,
       lines,
-      addLine,
-      updateLine,
-      removeLine,
+      setLines,
       languageId,
-      setLanguageId,
+      setLanguageId: changeLanguageId,
       title,
       setTitle,
       reset,
       isDraftLoaded,
     }),
-    [videoAsset, thumbnailAsset, lines, addLine, updateLine, removeLine, languageId, title, reset, isDraftLoaded]
+    [videoAsset, thumbnailAsset, lines, languageId, changeLanguageId, title, reset, isDraftLoaded]
   );
 
   return <CreateReelWizardContext.Provider value={value}>{children}</CreateReelWizardContext.Provider>;

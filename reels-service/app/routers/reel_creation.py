@@ -1,3 +1,5 @@
+from typing import List
+
 from botocore.exceptions import ClientError
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +21,7 @@ from app.schemas.reel_creation import (
     PresignedFile,
     PresignUploadsRequest,
     PresignUploadsResponse,
+    SubtitleLineIn,
     UpdateDialogueRequest,
 )
 from app.services.reel_creation_service import ReelCreationService
@@ -35,6 +38,15 @@ def _valid_video_type(content_type: str) -> bool:
 
 def _valid_image_type(content_type: str) -> bool:
     return isinstance(content_type, str) and content_type.startswith("image/")
+
+
+async def _check_linked_words(service: ReelCreationService, language_id: int, lines: List[SubtitleLineIn]) -> None:
+    word_ids = {token.word_id for line in lines for token in line.tokens if token.word_id is not None}
+    if not await service.words_exist(language_id, word_ids):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A linked word is not in the dictionary of the reel's language",
+        )
 
 
 @router.post(
@@ -123,6 +135,7 @@ async def create_reel(
         )
 
     service = ReelCreationService(db)
+    await _check_linked_words(service, body.language_id, body.lines)
     reel = await service.create_with_dialogue(
         created_by=user_id,
         url=public_object_url(body.videoKey),
@@ -152,7 +165,8 @@ async def create_reel(
     summary="Replace a reel's subtitle lines",
     description=(
         "Replaces every sentence, timing, and translation in an existing reel's "
-        "dialogue - lets the creator fix or rewrite subtitles after publish. "
+        "dialogue, and saves the word links that were changed by hand - lets "
+        "the creator fix or rewrite subtitles after publish. "
         "Only the reel's own creator may call this."
     ),
     responses={
@@ -193,6 +207,7 @@ async def update_reel_dialogue(
                 )
 
     creation_service = ReelCreationService(db)
+    await _check_linked_words(creation_service, reel.language_id, body.lines)
     await creation_service.replace_dialogue_lines(reel.dialogue, body.lines)
 
     full_reel = await reel_service.get_reel_by_id(reel.id)

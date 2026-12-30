@@ -25,7 +25,7 @@ function expandColumnarWords(words) {
   });
 }
 
-function expandDictionaryPayload(raw) {
+export function expandDictionaryPayload(raw) {
   if (!raw) return raw;
   return { ...raw, words: expandColumnarWords(raw.words) };
 }

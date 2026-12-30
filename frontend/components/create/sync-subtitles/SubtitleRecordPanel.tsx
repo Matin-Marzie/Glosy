@@ -34,6 +34,7 @@ interface SubtitleRecordPanelProps {
   onRestartRecording: () => void;
   onAddLine: () => void;
   onUndoLast: () => void;
+  canUndo: boolean;
   onReview: () => void;
 }
 
@@ -59,6 +60,7 @@ export function SubtitleRecordPanel({
   onRestartRecording,
   onAddLine,
   onUndoLast,
+  canUndo,
   onReview,
 }: SubtitleRecordPanelProps) {
   const canAddLine = draftStartMs !== null && draftEndMs !== null && draftEndMs > draftStartMs;
@@ -228,8 +230,8 @@ export function SubtitleRecordPanel({
         </View>
 
         <View style={styles.row}>
-          <Pressable style={styles.secondaryButton} onPress={onUndoLast} disabled={!lineCount}>
-            <Text style={[styles.secondaryButtonText, !lineCount && styles.disabledText]}>Undo Last Line</Text>
+          <Pressable style={styles.secondaryButton} onPress={onUndoLast} disabled={!canUndo}>
+            <Text style={[styles.secondaryButtonText, !canUndo && styles.disabledText]}>Undo Last Line</Text>
           </Pressable>
           <Pressable
             style={[styles.secondaryButton, !lineCount && styles.disabledButton]}

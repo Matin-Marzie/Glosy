@@ -1,5 +1,6 @@
 import apiClient from './client.js';
 import reelsClient from './reelsClient.js';
+import { getLineTokens } from '../utils/draftTokens';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 
@@ -50,6 +51,21 @@ const uploadSmallFileToCdn = async (asset, presigned, contentType, label, blob) 
     throw new Error(`${label} upload failed (${response.status}): ${body || 'Cloudflare R2 rejected the upload'}`);
   }
 };
+
+/** A subtitle line the way reels-service takes it. Only the word links that
+ * were changed are sent - the others stay as they are. */
+const toLinePayload = (line, index) => ({
+  position: index + 1,
+  text: line.text,
+  translations: line.translations
+    .filter((t) => t.text.trim() && t.languageId)
+    .map((t) => ({ text: t.text.trim(), translation_language_id: t.languageId })),
+  start_time_ms: line.start_time_ms,
+  end_time_ms: line.end_time_ms,
+  tokens: getLineTokens(line)
+    .filter((token) => token.isEdited)
+    .map((token) => ({ position: token.position, word_id: token.word?.id ?? null })),
+});
 
 /**
  * Upload a video and its synced subtitle lines to create a new reel.
@@ -106,15 +122,7 @@ export const createReel = async (
       title: title || null,
       language_id: languageId,
       duration: Math.round(video.durationMs / 1000),
-      lines: lines.map((line, index) => ({
-        position: index + 1,
-        text: line.text,
-        translations: line.translations
-          .filter((t) => t.text.trim() && t.languageId)
-          .map((t) => ({ text: t.text.trim(), translation_language_id: t.languageId })),
-        start_time_ms: line.start_time_ms,
-        end_time_ms: line.end_time_ms,
-      })),
+      lines: lines.map(toLinePayload),
     });
     return response.data;
   } catch (error) {
@@ -132,15 +140,7 @@ export const createReel = async (
 export const updateReelDialogue = async (reelId, lines) => {
   try {
     const response = await reelsClient.put(`/reel/${reelId}/dialogue`, {
-      lines: lines.map((line, index) => ({
-        position: index + 1,
-        text: line.text,
-        translations: line.translations
-          .filter((t) => t.text.trim() && t.languageId)
-          .map((t) => ({ text: t.text.trim(), translation_language_id: t.languageId })),
-        start_time_ms: line.start_time_ms,
-        end_time_ms: line.end_time_ms,
-      })),
+      lines: lines.map(toLinePayload),
     });
     return response.data;
   } catch (error) {

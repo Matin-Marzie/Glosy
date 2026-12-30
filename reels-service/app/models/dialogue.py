@@ -24,6 +24,21 @@ class Dialogue(Base):
     sentences = relationship("DialogueSentence", back_populates="dialogue", lazy="selectin", order_by="DialogueSentence.position")
 
 
+class DialogueToken(Base):
+    """SQLAlchemy model for the dialogue_tokens table: a word link set by
+    hand for one reel. Goes before the sentence_tokens row at the same
+    position, which every reel with the same line shares."""
+
+    __tablename__ = "dialogue_tokens"
+
+    id = Column(BigInteger, primary_key=True)
+    dialogue_id = Column(BigInteger, ForeignKey("dialogues.id"), nullable=False)
+    sentence_id = Column(BigInteger, ForeignKey("sentences.id"), nullable=False)
+    position = Column(SmallInteger, nullable=False)
+    # Empty: the link was removed by hand
+    word_id = Column(Integer, ForeignKey("words.id"), nullable=True)
+
+
 class DialogueSentence(Base):
     """SQLAlchemy model for the dialogue_sentences table."""
     

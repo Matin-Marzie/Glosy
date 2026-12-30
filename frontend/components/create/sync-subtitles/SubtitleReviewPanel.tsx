@@ -26,14 +26,13 @@ interface SubtitleReviewPanelProps {
   languageOptions: LanguageOption[];
   onNudge: (line: DraftSubtitleLine, field: 'start_time_ms' | 'end_time_ms', deltaMs: number) => void;
   onRemoveLine: (localId: string) => void;
+  // Opens the line's words, to change what they link to
+  onOpenWords: (localId: string) => void;
   onAddAnotherLine: () => void;
   onPublish: () => void;
-  // Lets the edit-subtitles screen (no video upload, so no progress to
-  // show) relabel the primary button and drop the percentage readout,
-  // without forking this component. Both default to the create-wizard's
-  // original publish-with-upload-progress behavior.
-  publishLabel?: string;
-  showProgressPercent?: boolean;
+  publishLabel: string;
+  // Off when nothing is uploaded, so there is no progress to show
+  showProgressPercent: boolean;
 }
 
 export function SubtitleReviewPanel({
@@ -52,10 +51,11 @@ export function SubtitleReviewPanel({
   languageOptions,
   onNudge,
   onRemoveLine,
+  onOpenWords,
   onAddAnotherLine,
   onPublish,
-  publishLabel = 'Publish',
-  showProgressPercent = true,
+  publishLabel,
+  showProgressPercent,
 }: SubtitleReviewPanelProps) {
   const listRef = useRef<FlatList<DraftSubtitleLine>>(null);
 
@@ -99,6 +99,7 @@ export function SubtitleReviewPanel({
             languageOptions={languageOptions}
             onNudge={onNudge}
             onRemove={onRemoveLine}
+            onOpenWords={onOpenWords}
           />
         )}
         contentContainerStyle={styles.reviewListContent}

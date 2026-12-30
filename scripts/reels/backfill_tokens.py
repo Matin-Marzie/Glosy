@@ -11,7 +11,9 @@ has no sentence_tokens rows yet, this:
   2. Inserts a sentence_tokens row for each lemma that matches an existing
      dictionary word (same match rule reel_creation_service.py used to
      apply per-request: diacritic-stripped, case-insensitive written_form
-     comparison; no match -> skipped, never auto-creates a word).
+     comparison; no match -> skipped, never auto-creates a word). Links set
+     by hand in the app are in dialogue_tokens: this never changes them, and
+     they go before the ones made here.
   3. Refreshes dialogues.sentences_json for the dialogue (i.e. the reel)
      that owns a newly-tokenized sentence, plus any dialogue whose
      sentences_json is still NULL (covers dialogues created by the
@@ -137,8 +139,18 @@ _DIALOGUE_SENTENCES_JSON_SQL = """
               'article', w.article, 'audio_url', w.audio_url, 'image_url', w.image_url
             )
           ) ORDER BY tok.position)
-          FROM sentence_tokens tok JOIN words w ON w.id = tok.word_id
-          WHERE tok.sentence_id = s.id
+          FROM (
+            SELECT st.id, st.position, st.part_of_speech, st.word_id
+            FROM sentence_tokens st
+            WHERE st.sentence_id = s.id AND NOT EXISTS (
+              SELECT 1 FROM dialogue_tokens dt
+              WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.position = st.position
+            )
+            UNION ALL
+            SELECT dt.id, dt.position, NULL, dt.word_id
+            FROM dialogue_tokens dt
+            WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
+          ) tok JOIN words w ON w.id = tok.word_id
         ), '[]'::jsonb)
       ) ORDER BY ds.position
     ), '[]'::jsonb) AS sentences_json
@@ -231,13 +243,13 @@ def find_links(cur, sentence):
 
 def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
     """Rebuilds the dialogue's cache. expansions_by_sentence is
-    {sentence_id: {position: "کتاب من"}} for newly linked possessives (see
+    {sentence_id: {position: (word_id, "کتاب من")}} for newly linked possessives (see
     lemmatizer.py's _detect_possessive_expansion). They are display-only and
     stored nowhere but in this cache, so those of the other sentences are
     carried over from the old one."""
     cur.execute("SELECT sentences_json FROM dialogues WHERE id = %s", (dialogue_id,))
     old_expansions = {
-        token["id"]: token["expanded"]
+        (sentence["id"], token["position"], token["word"]["id"]): token["expanded"]
         for sentence in cur.fetchone()[0] or []
         for token in sentence["tokens"]
         if token.get("expanded")
@@ -248,7 +260,11 @@ def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
     for sentence in sentences_json:
         new_expansions = expansions_by_sentence.get(sentence["id"], {})
         for token in sentence["tokens"]:
-            expanded = new_expansions.get(token["position"]) or old_expansions.get(token["id"])
+            word_id = token["word"]["id"]
+            # Not for a word that was linked to something else by hand
+            new_word_id, expanded = new_expansions.get(token["position"], (None, None))
+            if new_word_id != word_id:
+                expanded = old_expansions.get((sentence["id"], token["position"], word_id))
             if expanded:
                 token["expanded"] = expanded
 
@@ -289,8 +305,8 @@ def process_dialogue(conn, dialogue_id, sentences, is_uncached, links_by_sentenc
         )
         refresh_dialogue_sentences_json(cur, dialogue_id, {
             sentence_id: {
-                position: lemma_token.expanded
-                for position, (lemma_token, _) in links_by_sentence[sentence_id].items()
+                position: (word_id, lemma_token.expanded)
+                for position, (lemma_token, word_id) in links_by_sentence[sentence_id].items()
                 if lemma_token.expanded
             }
             for sentence_id in linked_ids
