@@ -15,6 +15,7 @@ const dictionaryModel = {
         SELECT
             w.id,
             w.level,
+            w.article,
             w.written_form,
             ARRAY_AGG(COALESCE(tw.written_form, t.text))
                 FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = tl.id) AS translations,
@@ -51,7 +52,8 @@ const dictionaryModel = {
                 w.id,
                 w.written_form,
                 w.part_of_speech,
-                w.level
+                w.level,
+                w.article
             FROM words w
             JOIN languages l ON l.id = w.language_id
             WHERE l.code = $1
@@ -66,6 +68,7 @@ const dictionaryModel = {
         SELECT
             w.id,
             w.level,
+            w.article,
             w.written_form,
             ARRAY_AGG(COALESCE(tw.written_form, t.text))
                 FILTER (WHERE tw.id IS NOT NULL OR t.text_language_id = $2) AS translations,
@@ -97,7 +100,8 @@ const dictionaryModel = {
                 w.id,
                 w.written_form,
                 w.part_of_speech,
-                w.level
+                w.level,
+                w.article
             FROM words w
             WHERE w.language_id = $1
         `;

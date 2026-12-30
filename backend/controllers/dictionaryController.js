@@ -3,9 +3,9 @@ import dictionaryModel from '../models/dictionaryModel.js';
 import { toColumnar } from '../utils/columnar.js';
 
 // Must match the SELECT column order in dictionaryModel.js's respective queries.
-const WORD_COLUMNS = ['id', 'written_form', 'part_of_speech', 'level'];
+const WORD_COLUMNS = ['id', 'written_form', 'part_of_speech', 'level', 'article'];
 const WORD_WITH_TRANSLATIONS_COLUMNS = [
-  'id', 'level', 'written_form', 'translations', 'part_of_speech', 'translation_levels',
+  'id', 'level', 'article', 'written_form', 'translations', 'part_of_speech', 'translation_levels',
 ];
 
 const dictionaryController = {
