@@ -1241,7 +1241,7 @@ VALUES
 (1385, 'normal', 'adj / n', NULL, NULL, 1, 'A2', NULL),
 (1386, 'normally', 'adv', NULL, NULL, 1, 'A2', NULL),
 (1387, 'notice', 'n / v', NULL, NULL, 1, 'A2', NULL),
-(1389, 'novel', 'n', NULL, NULL, 1, 'A2', NULL),
+(1389, 'novel', 'n / adj', NULL, NULL, 1, 'A2', NULL),
 (1390, 'nowhere', 'adv', NULL, NULL, 1, 'A2', NULL),
 (1391, 'ocean', 'n', NULL, NULL, 1, 'A2', NULL),
 (1392, 'offer', 'n / v', NULL, NULL, 1, 'A2', NULL),
@@ -5888,7 +5888,7 @@ VALUES
 (6215, 'obliterate', 'v', NULL, NULL, 1, 'C2', NULL),
 (6216, 'oblivion', 'n', NULL, NULL, 1, 'C2', NULL),
 (6217, 'obscenity', 'n', NULL, NULL, 1, 'C2', NULL),
-(6218, 'obscure', 'adj', NULL, NULL, 1, 'C2', NULL),
+(6218, 'obscure', 'v / adj', NULL, NULL, 1, 'C2', NULL),
 (6219, 'obscurity', 'n', NULL, NULL, 1, 'C2', NULL),
 (6220, 'obsequious', 'adj', NULL, NULL, 1, 'C2', NULL),
 (6221, 'observance', 'n', NULL, NULL, 1, 'C2', NULL),
@@ -9465,7 +9465,7 @@ VALUES
 (10163, 'proportion', 'n', NULL, NULL, 1, 'B1', NULL), -- تَناسُب -> proportion / fitness (formal)
 (10164, 'uranium', 'n', NULL, NULL, 1, 'EX', NULL), -- اورانیوم -> uranium (loanword)
 (10165, 'blowing', 'n', NULL, NULL, 1, 'B1', NULL), -- وَزِش -> blowing [wind] (formal)
-(10166, 'prone', 'adj', NULL, NULL, 1, 'B2', NULL), -- مُستَعِد -> prone / predisposed (formal)
+(10166, 'prone', 'adj', NULL, NULL, 1, 'C1', NULL), -- مُستَعِد -> prone / predisposed (formal)
 (10167, 'porter', 'n', NULL, NULL, 1, 'B1', NULL), -- حَمّال -> porter (dated occupation term)
 (10168, 'cylinder', 'n', NULL, NULL, 1, 'B1', NULL), -- اُستوانه -> cylinder (formal, geometry)
 (10169, 'irregular', 'adj', NULL, NULL, 1, 'B1', NULL), -- نامُنظَم -> irregular
@@ -12451,4 +12451,24 @@ VALUES
 (13626, 'y', 'letter', NULL, NULL, 1, 'N', NULL),
 (13627, 'z', 'letter', NULL, NULL, 1, 'N', NULL),
 (13628, 'nerd', 'n', NULL, NULL, 1, 'B2', NULL),
-(13629, 'dice', 'n', NULL, NULL, 1, 'B1', NULL);
+(13629, 'dice', 'n', NULL, NULL, 1, 'B1', NULL),
+(13630, 'lag', 'n / v', NULL, NULL, 1, 'C1', NULL),
+(13631, 'reap', 'v', NULL, NULL, 1, 'C2', NULL),
+(13632, 'defuse', 'v', NULL, NULL, 1, 'C2', NULL),
+(13633, 'roll out', 'v', NULL, NULL, 1, 'C1', NULL),
+(13634, 'tertiary', 'adj', NULL, NULL, 1, 'C1', NULL),
+(13635, 'extracurricular', 'adj', NULL, NULL, 1, 'B2', NULL),
+(13636, 'biomass', 'n', NULL, NULL, 1, 'C1', NULL),
+(13637, 'fine-grained', 'adj', NULL, NULL, 1, 'C2', NULL),
+(13638, 'warmonger', 'n', NULL, NULL, 1, 'C2', NULL),
+(13639, 'coarse', 'adj', NULL, NULL, 1, 'C1', NULL),
+(13640, 'contaminate', 'v', NULL, NULL, 1, 'C1', NULL),
+(13641, 'pollute', 'v', NULL, NULL, 1, 'B2', NULL),
+(13642, 'ablation', 'n', NULL, NULL, 1, 'C2', NULL),
+(13643, 'stigmatize', 'v', NULL, NULL, 1, 'C2', NULL),
+(13644, 'draft age', 'n', NULL, NULL, 1, 'C2', NULL),
+(13645, 'brag', 'v', NULL, NULL, 1, 'C1', NULL),
+(13646, 'dockworker', 'n', NULL, NULL, 1, 'C1', NULL),
+(13647, 'granularity', 'n', NULL, NULL, 1, 'C2', NULL),
+(13648, 'to sack', 'v', NULL, NULL, 1, 'B2', NULL),
+(13649, 'decapitation', 'n', NULL, NULL, 1, 'C2', NULL);
