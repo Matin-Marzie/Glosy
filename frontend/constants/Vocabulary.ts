@@ -14,16 +14,15 @@ export const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX'
 
 /**
  * The levels whose words a user already knows when picking `level`: that
- * level and every one below it. A1 is picked by people who only know the
- * letters and basic phrases, so its own words are left out. So are the EX
- * words (place names, specialist terms): that level only means C2 is finished.
+ * level and every one below it. The EX words (place names, specialist terms)
+ * are left out: that level only means C2 is finished.
  * Mirrors the backend (userVocabularyModel.js addByProficiencyLevel).
  * @param level - The user's proficiency level
  */
 export const getKnownLevels = (level: string): string[] => {
     const index = PROFICIENCY_LEVELS.indexOf(level as typeof PROFICIENCY_LEVELS[number]);
     if (index <= 0) return []; // 'N' or invalid level returns empty array
-    return PROFICIENCY_LEVELS.slice(0, level === 'A1' || level === 'EX' ? index : index + 1) as unknown as string[];
+    return PROFICIENCY_LEVELS.slice(0, level === 'EX' ? index : index + 1) as unknown as string[];
 };
 
 /**

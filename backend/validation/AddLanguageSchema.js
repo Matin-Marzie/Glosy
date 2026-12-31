@@ -1,6 +1,8 @@
 import Joi from 'joi';
 
-const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'EX'];
+// The levels a user can choose. EX isn't one: the app saves it once every C2
+// word is learned.
+const PROFICIENCY_LEVELS = ['N', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const AddLanguageSchema = Joi.object({
   native_language_id: Joi.number().integer().required().messages({
