@@ -116,11 +116,11 @@ Create the database and user, then load the schema and data:
 # (macOS/Homebrew: replace "sudo -u postgres psql" with "psql postgres")
 # (Windows: replace "sudo -u postgres psql" with "psql -U postgres")
 sudo -u postgres psql -c "CREATE USER root WITH PASSWORD '1234';"
-sudo -u postgres psql -c "CREATE DATABASE thesis_db OWNER root;"
+sudo -u postgres psql -c "CREATE DATABASE glosy_db OWNER root;"
 
 # Load schema, then data
-psql -h localhost -U root -d thesis_db -f database/glosy_structure.sql
-psql -h localhost -U root -d thesis_db -f database/glosy_data.sql
+psql -h localhost -U root -d glosy_db -f database/glosy_structure.sql
+psql -h localhost -U root -d glosy_db -f database/glosy_data.sql
 ```
 
 > [!NOTE]

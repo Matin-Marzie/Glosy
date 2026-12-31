@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     # Database Configuration
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
-    DB_NAME: str = "thesis_db"
+    DB_NAME: str = "glosy_db"
     DB_USER: str = "root"
     DB_PASSWORD: str = "1234"
     DB_POOL_MIN: int = 2
