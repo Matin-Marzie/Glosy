@@ -143,6 +143,25 @@ export function ratingInterval(
   return isLearned(result) ? 'Learned' : formatInterval(new Date(result.next_review_at).getTime() - now.getTime());
 }
 
+// Stability given to a word the user marks as learned, the same as words
+// seeded as learned (see seedFieldsForDistance)
+const LEARNED_SEED_STABILITY_DAYS = 365;
+
+/**
+ * FSRS state of a word the user marks as learned (see isLearned). Not a
+ * review, so its review count, lapses and difficulty stay as they are.
+ */
+export function learnedFields(entry: FsrsVocabEntry | null | undefined, now: Date = new Date()) {
+  return {
+    stability: LEARNED_SEED_STABILITY_DAYS,
+    difficulty: entry?.difficulty || 5.0,
+    fsrs_state: State.Review,
+    learning_steps: 0,
+    last_review: now.toISOString(),
+    next_review_at: new Date(now.getTime() + LEARNED_SEED_STABILITY_DAYS * 86_400_000).toISOString(),
+  };
+}
+
 /** Whether a word should be reviewed now. A learned word never is. */
 export function isDue(entry: FsrsVocabEntry | null | undefined, now: Date = new Date()): boolean {
   return !!entry?.next_review_at && new Date(entry.next_review_at) <= now && !isLearned(entry);
@@ -164,7 +183,8 @@ export function isDue(entry: FsrsVocabEntry | null | undefined, now: Date = new 
  * next_review_at (see its comment for why).
  */
 export function seedFieldsForDistance(distance: number) {
-  const [minStability, maxStability] = [[1, 60], [60, 120], [120, 180]][distance] ?? [365, 365];
+  const [minStability, maxStability] = [[1, 60], [60, 120], [120, 180]][distance]
+    ?? [LEARNED_SEED_STABILITY_DAYS, LEARNED_SEED_STABILITY_DAYS];
   return { minStability, maxStability, difficulty: 5.0, fsrsState: State.Review };
 }
 

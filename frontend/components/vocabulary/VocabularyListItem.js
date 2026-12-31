@@ -10,17 +10,18 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { Ionicons } from '@expo/vector-icons';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
-import { isDue, isLearned, ratingInterval, Rating } from '@/utils/fsrs';
+import { isDue, isLearned, learnedFields, ratingInterval, Rating } from '@/utils/fsrs';
 import { REVIEW_RATING_OPTIONS } from '@/components/SR/ReviewFeedbackRow';
 import { useVibration } from '@/hooks/useVibration';
 import VibrantTouchableOpacity from '@/components/TouchableOpacity';
 import { useColorScheme } from '@/components/useColorScheme';
-import { DARK_COLORS } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 
-// Width of each button revealed by swiping right. All five (Delete and the
-// ratings) leave a strip of the row visible, to tap or drag it closed.
-const ACTION_WIDTH = Math.min(80, (Dimensions.get('window').width * 0.88) / 5);
+// Width of each button revealed by swiping right (Delete, Forgot, Learned)
+const ACTION_WIDTH = 80;
 const DELETE = 'delete';
+const LEARNED = 'learned';
+const FORGOT_COLOR = REVIEW_RATING_OPTIONS.find(({ rating }) => rating === Rating.Again).color;
 
 function WordItem({ item, refreshedAt }) {
 
@@ -32,10 +33,10 @@ function WordItem({ item, refreshedAt }) {
     const vibrate = useVibration();
     const [isDeleting, setIsDeleting] = useState(false);
     // { action, entry } from the press until the row has closed or gone; its
-    // button shows a spinner meanwhile. action is DELETE or a Rating, entry
-    // the word's entry before it.
+    // button shows a spinner meanwhile. action is DELETE, LEARNED or
+    // Rating.Again, entry the word's entry before it.
     const [pending, setPending] = useState(null);
-    // When the row was last swiped, which the ratings' intervals count from
+    // When the row was last swiped, which Forgot's interval counts from
     const [swipedAt, setSwipedAt] = useState(null);
 
     const word = item;
@@ -117,11 +118,16 @@ function WordItem({ item, refreshedAt }) {
         setPending({ action, entry: UserVocabularyEntry });
         requestAnimationFrame(() => requestAnimationFrame(() => {
             if (action === DELETE) handleRemoveWord();
-            else reviewWord(word.id, action);
+            else if (action === LEARNED) {
+                vocabularyDispatch({
+                    type: VOCABULARY_ACTIONS.UPDATE,
+                    payload: { wordId: word.id, ...learnedFields(UserVocabularyEntry) },
+                });
+            } else reviewWord(word.id, action);
         }));
-    }, [UserVocabularyEntry, handleRemoveWord, reviewWord, word]);
+    }, [UserVocabularyEntry, handleRemoveWord, reviewWord, vocabularyDispatch, word]);
 
-    // Close the row once the review has gone through. A deleted word's row
+    // Close the row once the change has gone through. A deleted word's row
     // just disappears.
     useEffect(() => {
         if (pending && pending.entry !== UserVocabularyEntry) swipeableRef.current?.close();
@@ -131,17 +137,10 @@ function WordItem({ item, refreshedAt }) {
     // has closed, so they don't change under the spinner
     const actionsEntry = pending?.entry ?? UserVocabularyEntry;
 
-    // Learned words aren't reviewed, so they can only be forgotten
-    const ratings = useMemo(() => {
-        const options = isLearned(actionsEntry)
-            ? REVIEW_RATING_OPTIONS.filter(({ rating }) => rating === Rating.Again)
-            : REVIEW_RATING_OPTIONS;
-        // Not worked out for every row in the list, only once one is swiped
-        return options.map((option) => ({
-            ...option,
-            interval: swipedAt ? ratingInterval(actionsEntry, option.rating, new Date(swipedAt)) : '',
-        }));
-    }, [actionsEntry, swipedAt]);
+    // Not worked out for every row in the list, only once one is swiped
+    const forgotInterval = useMemo(() => (
+        swipedAt ? ratingInterval(actionsEntry, Rating.Again, new Date(swipedAt)) : ''
+    ), [actionsEntry, swipedAt]);
 
     // Stay open after the swipe until one is pressed
     const renderLeftActions = useCallback((progress, translation) => {
@@ -175,19 +174,22 @@ function WordItem({ item, refreshedAt }) {
                         <Text style={styles.swipeActionText}>Delete</Text>
                     </>
                 ))}
-                {ratings.map(({ label, rating, color, interval }) => renderButton(
-                    rating,
-                    color,
-                    interval === 'Learned' ? `${label}, learned` : `${label}, next review in ${interval}`,
+                {renderButton(Rating.Again, FORGOT_COLOR, `Forgot, next review in ${forgotInterval}`, (
                     <>
-                        {rating === Rating.Again && <Ionicons name="refresh-outline" size={18} color="#fff" />}
-                        <Text style={styles.swipeActionText}>{label}</Text>
-                        <Text style={styles.swipeActionInterval}>{interval}</Text>
+                        <Ionicons name="refresh-outline" size={18} color="#fff" />
+                        <Text style={styles.swipeActionText}>Forgot</Text>
+                        <Text style={styles.swipeActionInterval}>{forgotInterval}</Text>
+                    </>
+                ))}
+                {!isLearned(actionsEntry) && renderButton(LEARNED, PRIMARY_COLOR, 'Learned, stop reviewing', (
+                    <>
+                        <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+                        <Text style={styles.swipeActionText}>Learned</Text>
                     </>
                 ))}
             </SwipeActionReveal>
         );
-    }, [actionsEntry, ratings, pending, runAction]);
+    }, [actionsEntry, forgotInterval, pending, runAction]);
 
     const renderRightActions = useCallback((progress, translation) => {
         if (!isOnline) return null;
@@ -342,7 +344,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     learnedText: {
-        color: '#2e9e5b',
+        color: PRIMARY_COLOR,
         fontWeight: '600',
     },
     addButton: {
