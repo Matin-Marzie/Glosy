@@ -248,14 +248,14 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
                         style={[styles.row, divider, direction]}
                         onPress={() => handleOpenSearch(index + 1)}
                         accessibilityRole="button"
-                        accessibilityLabel={linked ? `${item}, ${isSuggested ? 'suggested' : 'linked to'} ${linked.written_form}` : `${item}, not linked`}
+                        accessibilityLabel={linked ? `${item}, ${isSuggested ? 'auto-inserted' : 'linked to'} ${linked.written_form}` : `${item}, not linked`}
                       >
                         <Text style={[styles.lineWord, textColor]}>{item}</Text>
                         <View style={[styles.linked, isRightToLeft && styles.linkedRtl]}>
                           <Text style={linked ? [styles.linkedWord, isSuggested && styles.suggested] : [styles.notLinked, mutedColor]}>
                             {linked ? linked.written_form : 'Not linked'}
+                            {isSuggested && <Text style={[styles.meaning, mutedColor]}> (auto-inserted)</Text>}
                           </Text>
-                          {isSuggested && <Text style={[styles.meaning, mutedColor]}>Suggested</Text>}
                           {!!translations && (
                             <Text style={[styles.meaning, mutedColor]} numberOfLines={1}>{translations}</Text>
                           )}
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   linkedWord: { fontSize: 16, color: PRIMARY_COLOR, fontWeight: '600' },
   suggested: { opacity: 0.6 },
   notLinked: { fontSize: 14, color: '#999' },
-  meaning: { fontSize: 13, color: '#666' },
+  meaning: { fontSize: 13, color: '#666', fontWeight: '400' },
   result: { flex: 1, alignItems: 'flex-start' },
   resultRtl: { alignItems: 'flex-end' },
   state: { marginTop: 24, paddingHorizontal: 24 },
