@@ -33,7 +33,7 @@ export default function ProficiencySlide({
   // Proficiency levels with label and number of bars
   const levels = [
     { value: 'N', label: `Learning ${languageName} for the first time`, bars: 0 },
-    { value: 'A1', label: 'I know the letters and basic greetings and phrases', bars: 1 },
+    { value: 'A1', label: 'I know basic greetings and phrases', bars: 1 },
     { value: 'A2', label: 'I can handle simple everyday tasks', bars: 2 },
     { value: 'B1', label: 'I can have everyday conversations', bars: 3 },
     { value: 'B2', label: 'I can speak confidently on most topics', bars: 4 },
