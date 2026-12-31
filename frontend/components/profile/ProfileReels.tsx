@@ -110,7 +110,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reelTile: {
-    width: '33%',
+    // Three tiles plus two gaps must stay under 100%: at exactly 100%,
+    // float rounding on some screen widths wraps the third tile.
+    width: '32.9%',
     aspectRatio: 9 / 16,
     borderRadius: 4,
     overflow: 'hidden',
