@@ -12499,4 +12499,9 @@ VALUES
 (214407, 'هَمِگی', 'pronoun', NULL, NULL, 3, 'B1', NULL), -- everyone
 (214408, 'ماشالله', 'interjection', NULL, NULL, 3, 'A2', NULL), -- Mashallah
 (214411, 'سَلام‌عَلَیکُم', 'interjection', NULL, NULL, 3, 'A2', NULL), -- peace be upon you
-(214412, 'خوردَنی', 'adjective', NULL, NULL, 3, 'B1', NULL); -- edible
+(214412, 'خوردَنی', 'adjective', NULL, NULL, 3, 'B1', NULL), -- edible
+(214413, 'کاکُل', 'noun', NULL, NULL, 3, 'EX', NULL), -- crest, forelock
+(214414, 'کاموا', 'noun', NULL, NULL, 3, 'B1', NULL), -- knitting yarn
+(214415, 'پامچال', 'noun', NULL, NULL, 3, 'B2', NULL), -- primrose
+(214416, 'تُرُب', 'noun', NULL, NULL, 3, 'B1', NULL), -- radish
+(214417, 'رَد شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL); -- to pass, to cross
