@@ -8,12 +8,10 @@ import { Picker } from '@react-native-picker/picker';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
-import { LANGUAGES_META } from '@/constants/SupportedLanguages';
+import { LEARNING_LANGUAGES } from '@/constants/SupportedLanguages';
 import { useCreateReelWizard } from '@/context/CreateReelWizardContext';
 import { useProgress } from '@/context/ProgressContext';
 import { SubtitleVideoPreview } from '@/components/create/sync-subtitles/SubtitleVideoPreview';
-
-const LANGUAGE_OPTIONS = Object.values(LANGUAGES_META);
 
 export default function CreateDetailsScreen() {
   const isDark = useColorScheme() === 'dark';
@@ -73,11 +71,11 @@ export default function CreateDetailsScreen() {
     if (languageId === null) {
       const current = userProgress?.languages?.find((l) => l.is_current_language) || userProgress?.languages?.[0];
       // learning_language.id comes back from the backend as a string
-      // (Postgres bigint column), but LANGUAGES_META's ids are numbers -
+      // (Postgres bigint column), but LEARNING_LANGUAGES' ids are numbers -
       // without coercing, selectedValue would never strictly match a
       // Picker.Item's value and the picker silently falls back to its first
       // item (English) regardless of the user's actual language.
-      setLanguageId(Number(current?.learning_language?.id ?? LANGUAGE_OPTIONS[0].id));
+      setLanguageId(Number(current?.learning_language?.id ?? LEARNING_LANGUAGES[0].id));
     }
   }, [videoAsset, languageId, userProgress, router, setLanguageId]);
 
@@ -189,7 +187,7 @@ export default function CreateDetailsScreen() {
                   dropdownIconColor={isDark ? DARK_COLORS.text : '#333'}
                   mode="dropdown"
                 >
-                  {LANGUAGE_OPTIONS.map((lang) => (
+                  {LEARNING_LANGUAGES.map((lang) => (
                     <Picker.Item
                       key={lang.id}
                       label={`${lang.flag} ${lang.name}`}

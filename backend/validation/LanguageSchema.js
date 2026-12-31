@@ -4,6 +4,7 @@ const LANGUAGE_MAP = {
   English: 'en',
   Farsi: 'fa',
   Greek: 'el',
+  Russian: 'ru',
 };
 
 const LanguageSchema = Joi.object({

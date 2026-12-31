@@ -116,6 +116,40 @@ const TRANSLATIONS = {
             },
         ],
     },
+    ru: {
+        title: 'Как играть',
+        gameRules: 'Правила игры',
+        rules: [
+            'Угадайте слово за 6 попыток.',
+            'Каждая попытка должна быть настоящим словом.',
+            'После каждой попытки цвет плиток покажет, насколько вы близки к ответу.',
+        ],
+        colorGuide: 'Значение цветов',
+        isRTL: false,
+        examples: [
+            {
+                word: ['В', 'Е', 'С', 'Н', 'А'],
+                highlightIndex: 0,
+                color: 'green',
+                colorName: 'Зелёный',
+                desc: 'Буква В есть в слове и стоит на своём месте.',
+            },
+            {
+                word: ['К', 'Н', 'И', 'Г', 'А'],
+                highlightIndex: 1,
+                color: 'yellow',
+                colorName: 'Жёлтый',
+                desc: 'Буква Н есть в слове, но стоит на другом месте.',
+            },
+            {
+                word: ['Г', 'О', 'Р', 'О', 'Д'],
+                highlightIndex: 4,
+                color: 'gray',
+                colorName: 'Серый',
+                desc: 'Буквы Д в слове нет.',
+            },
+        ],
+    },
 };
 
 function TileRow({ letters, highlightIndex, color, isRTL }) {

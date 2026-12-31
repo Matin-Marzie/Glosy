@@ -18,7 +18,7 @@
  *                    first DEMO_COUNT entries.
  *   onDismiss      – Called when the user taps "Got it!".  The parent is
  *                    responsible for persisting the "seen" flag to AsyncStorage.
- *   langCode       – The user's native language code ('en' | 'el' | 'fa').
+ *   langCode       – The user's native language code ('en' | 'el' | 'fa' | 'ru').
  *                    Controls the instruction text and dismiss-button label,
  *                    and enables RTL text direction for Farsi.
  *   canvasHeight   – Height of the canvas area (WordOfWonders' measured
@@ -61,13 +61,14 @@ import TouchableOpacity from '@/components/TouchableOpacity';
 
 // ---------------------------------------------------------------------------
 // Localised UI strings
-// Keys match the language codes returned by the backend ('en', 'el', 'fa').
+// Keys match the language codes returned by the backend ('en', 'el', 'fa', 'ru').
 // Any unknown code falls back to English at the usage site.
 // ---------------------------------------------------------------------------
 const STRINGS = {
   en: { instruction: 'Swipe letters to form words', dismiss: 'Got it!' },
   el: { instruction: 'Σύρε γράμματα για να φτιάξεις λέξεις', dismiss: 'Κατάλαβα!' },
   fa: { instruction: 'حروف را بکشید تا کلمه بسازید', dismiss: 'متوجه شدم!' },
+  ru: { instruction: 'Проводите по буквам, чтобы составлять слова', dismiss: 'Понятно!' },
 };
 
 // ---------------------------------------------------------------------------

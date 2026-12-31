@@ -3,6 +3,7 @@ export const LANGUAGES_META = {
   english: { id: 1, name: 'English', nativeName: 'English', flag: '🇬🇧', code: 'en', rightToLeft: false },
   greek:   { id: 2, name: 'Greek', nativeName: 'Ελληνικά', flag: '🇬🇷', code: 'el', rightToLeft: false },
   farsi:   { id: 3, name: 'Farsi', nativeName: 'فارسی', flag: '🇮🇷', code: 'fa', rightToLeft: true },
+  russian: { id: 4, name: 'Russian', nativeName: 'Русский', flag: '🇷🇺', code: 'ru', rightToLeft: false },
 };
 
 // Supported language pairs for onboarding
@@ -31,4 +32,16 @@ export const SUPPORTED_LANGUAGES = {
       { id: 'learn_greek',     label: 'یونانی یاد بگیر',    native: LANGUAGES_META.farsi, target: LANGUAGES_META.greek },
     ],
   },
+  russian: {
+    label: 'Я говорю по-русски',
+    options: [
+      { id: 'learn_greek',     label: 'Учить греческий',    native: LANGUAGES_META.russian, target: LANGUAGES_META.greek },
+    ],
+  },
 };
+
+// Languages that can be learned, so that a reel can be in. Russian isn't one:
+// it's only a native language, with no dictionary of its own.
+export const LEARNING_LANGUAGES = Object.values(LANGUAGES_META).filter(({ id }) =>
+  Object.values(SUPPORTED_LANGUAGES).some(({ options }) => options.some(({ target }) => target.id === id))
+);
