@@ -24,7 +24,7 @@ const usersModel = {
       )
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING id, email, username, first_name, last_name,
-                google_id, profile_picture, joined_date, energy, coins, age, preferences, email_verified
+                google_id, profile_picture, bio, link, joined_date, energy, coins, age, preferences, email_verified
     `;
     const values = [
       email,
@@ -57,7 +57,7 @@ const usersModel = {
   async get(id) {
     const query = `
       SELECT id, email, username, first_name, last_name,
-             profile_picture, joined_date, last_login, energy, coins, google_id, email_verified
+             profile_picture, bio, link, joined_date, last_login, energy, coins, google_id, email_verified
       FROM users
       WHERE id = $1
     `;
@@ -73,7 +73,7 @@ const usersModel = {
   // the total XP of all their languages.
   async getPublicProfile(id) {
     const query = `
-      SELECT id, username, first_name, last_name, profile_picture, joined_date,
+      SELECT id, username, first_name, last_name, profile_picture, bio, link, joined_date,
         (SELECT COALESCE(SUM(experience), 0) FROM user_languages WHERE user_id = users.id) AS experience
       FROM users
       WHERE id = $1
@@ -138,7 +138,7 @@ const usersModel = {
 
   // Update user profile, energy, or coins
   async updateProfile(userId, updates) {
-    const allowedFields = ['first_name', 'last_name', 'username', 'profile_picture', 'energy', 'coins', 'age', 'preferences', 'notifications'];
+    const allowedFields = ['first_name', 'last_name', 'username', 'profile_picture', 'bio', 'link', 'energy', 'coins', 'age', 'preferences', 'notifications'];
     const fields = [];
     const values = [];
     let paramCount = 1;
@@ -161,7 +161,7 @@ const usersModel = {
       SET ${fields.join(', ')}
       WHERE id = $${paramCount}
       RETURNING id, email, username, first_name, last_name,
-                profile_picture, joined_date, last_login, energy, coins,
+                profile_picture, bio, link, joined_date, last_login, energy, coins,
                 age, preferences, notifications
     `;
     const result = await pool.query(query, values);

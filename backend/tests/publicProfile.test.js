@@ -45,7 +45,7 @@ describe('GET /api/v1/user/:id', () => {
     const profile = await getUser();
     expect(profile.experience).toBe(200);
     expect(Object.keys(profile).sort()).toEqual([
-      'experience', 'first_name', 'id', 'joined_date', 'last_name', 'profile_picture', 'streak', 'username',
+      'bio', 'experience', 'first_name', 'id', 'joined_date', 'last_name', 'link', 'profile_picture', 'streak', 'username',
     ]);
   });
 });

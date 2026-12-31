@@ -9,7 +9,7 @@ import { useProgress } from '@/context/ProgressContext';
 import { useUserReels } from '@/context/UserReelsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useNetwork } from '@/context/NetworkContext';
-import { uploadProfilePicture, deleteProfilePicture, getCurrentUser } from '@/api/user';
+import { uploadProfilePicture, deleteProfilePicture, getCurrentUser, updateUserProfile as saveUserProfile } from '@/api/user';
 import { LANGUAGES_META } from '@/constants/SupportedLanguages';
 import { DARK_COLORS } from '@/constants/App';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -17,6 +17,7 @@ import { getMediaUrl } from '@/utils/mediaUrl';
 import { getFinishedLevel, keepHigherLevels } from '@/utils/levelProgress';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfilePictureOptionsSheet } from '@/components/profile/ProfilePictureOptionsSheet';
+import { ProfileTextSheet } from '@/components/profile/ProfileTextSheet';
 import { ProfileStats } from '@/components/profile/ProfileStats';
 import { useStreak } from '@/context/StreakContext';
 import { ProfileReels } from '@/components/profile/ProfileReels';
@@ -34,6 +35,15 @@ export default function ProfileScreen() {
   const [changingPicture, setChangingPicture] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const pictureOptionsSheetRef = useRef<BottomSheetModal>(null);
+
+  const bioSheetRef = useRef<BottomSheetModal>(null);
+  const linkSheetRef = useRef<BottomSheetModal>(null);
+
+  // Throws when saving fails; the sheet shows the message
+  const handleSaveText = useCallback(async (fields: { bio?: string | null; link?: string | null }) => {
+    const { data }: any = await saveUserProfile(fields);
+    await setUserProfile((prev: typeof userProfile) => ({ ...prev, bio: data.user.bio, link: data.user.link }));
+  }, [setUserProfile]);
 
   const handlePickPicture = useCallback(async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -148,6 +158,10 @@ export default function ProfileScreen() {
                 profilePicture={getMediaUrl(userProfile.profile_picture)}
                 onChangePicture={isAuthenticated ? handleChangePicture : undefined}
                 changingPicture={changingPicture}
+                bio={userProfile.bio}
+                link={userProfile.link}
+                onEditBio={isAuthenticated ? () => bioSheetRef.current?.present() : undefined}
+                onEditLink={isAuthenticated ? () => linkSheetRef.current?.present() : undefined}
               />
 
               <ProfileStats
@@ -179,6 +193,19 @@ export default function ProfileScreen() {
         ref={pictureOptionsSheetRef}
         onChoosePhoto={handlePickPicture}
         onRemovePhoto={handleRemovePicture}
+      />
+
+      <ProfileTextSheet
+        ref={bioSheetRef}
+        field="bio"
+        value={userProfile?.bio}
+        onSave={(bio) => handleSaveText({ bio })}
+      />
+      <ProfileTextSheet
+        ref={linkSheetRef}
+        field="link"
+        value={userProfile?.link}
+        onSave={(link) => handleSaveText({ link })}
       />
     </SafeAreaView>
   );

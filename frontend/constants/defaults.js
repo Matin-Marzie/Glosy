@@ -11,6 +11,8 @@ export const DEFAULT_USER_PROFILE = {
   username: 'guest_user',
   email: 'guest@example.com',
   profile_picture: null,
+  bio: null,
+  link: null,
   joined_date: null,
   age: null,
   preferences: '',

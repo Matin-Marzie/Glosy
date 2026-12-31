@@ -52,6 +52,8 @@ const userController = {
           first_name: fetchedUser.first_name,
           last_name: fetchedUser.last_name,
           profile_picture: fetchedUser.profile_picture,
+          bio: fetchedUser.bio,
+          link: fetchedUser.link,
           age: fetchedUser.age,
           preferences: fetchedUser.preferences,
           notifications: fetchedUser.notifications,

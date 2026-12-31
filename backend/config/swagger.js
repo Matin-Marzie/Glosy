@@ -290,6 +290,18 @@ const options = {
               description: 'Profile picture URL',
               nullable: true,
             },
+            bio: {
+              type: 'string',
+              description: 'Short text about the user, public',
+              maxLength: 150,
+              nullable: true,
+            },
+            link: {
+              type: 'string',
+              description: 'http(s) address shown on the profile, public',
+              maxLength: 200,
+              nullable: true,
+            },
             age: {
               type: 'integer',
               description: 'User age',

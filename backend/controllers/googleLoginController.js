@@ -80,6 +80,8 @@ const googleLoginController = async (req, res) => {
         first_name: user.first_name,
         last_name: user.last_name,
         profile_picture: user.profile_picture,
+        bio: user.bio,
+        link: user.link,
         age: user.age,
         preferences: user.preferences,
         notifications: user.notifications,

@@ -209,6 +209,8 @@ const registerController = async (req, res) => {
         first_name: newUser.first_name,
         last_name: newUser.last_name,
         profile_picture: newUser.profile_picture,
+        bio: newUser.bio,
+        link: newUser.link,
         
         age: newUser.age,
         preferences: newUser.preferences,

@@ -31,7 +31,7 @@ export const getKnownTranslations = async () => {
 
 /**
  * Get another user's public profile (id, username, first_name, last_name,
- * profile_picture, joined_date, total experience, streak - no private fields). Works for guests too.
+ * profile_picture, bio, link, joined_date, total experience, streak - no private fields). Works for guests too.
  * @param {number|string} userId
  * @returns {Promise<Object>} - { success, data: { user } }
  */
@@ -121,7 +121,7 @@ export const getUserVocabulary = async () => {
 
 
 /**
- * Update user profile (first_name, last_name, username, profile_picture, age, preferences, notifications)
+ * Update user profile (first_name, last_name, username, profile_picture, bio, link, age, preferences, notifications)
  * @param {Object} userData - fields to update, e.g. { first_name, last_name, username }
  * @returns {Promise<Object>} - { message, data: { user } }
  */

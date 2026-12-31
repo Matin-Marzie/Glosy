@@ -727,6 +727,8 @@ CREATE TABLE public.users (
     email_verified boolean DEFAULT false,
     coins_updated_at timestamp with time zone DEFAULT now() NOT NULL,
     energy_updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    bio character varying(150),
+    link character varying(200),
     CONSTRAINT users_age_check CHECK (((age >= 0) AND (age <= 100))),
     CONSTRAINT users_coins_check CHECK ((coins >= 0)),
     CONSTRAINT users_energy_check CHECK ((energy >= 0))

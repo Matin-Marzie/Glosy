@@ -23,6 +23,16 @@ const UserProfileSchema = Joi.object({
     profile_picture: Joi.string().uri().allow(null, '').messages({
         'string.uri': 'Profile picture must be a valid URI',
     }),
+    bio: Joi.string().trim().max(150).allow(null, '').messages({
+        'string.max': 'Bio must be at most 150 characters long',
+    }),
+    // Shown to other users as a link to open, so only web addresses.
+    link: Joi.string().trim().max(200).uri({ scheme: ['http', 'https'], domain: { minDomainSegments: 2, tlds: false } }).allow(null, '').messages({
+        'string.max': 'Link must be at most 200 characters long',
+        'string.uri': 'Link must be a valid web address',
+        'string.uriCustomScheme': 'Link must be a valid web address',
+        'string.domain': 'Link must be a valid web address',
+    }),
     joined_date: Joi.date().messages({
         'date.base': 'Joined date must be a valid date',
     }),

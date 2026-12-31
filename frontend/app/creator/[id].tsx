@@ -17,6 +17,9 @@ interface CreatorProfile {
   first_name: string | null;
   last_name: string | null;
   profile_picture: string | null;
+  // Missing from an older backend
+  bio?: string | null;
+  link?: string | null;
   joined_date: string | null;
   // Total XP of all their languages; missing from an older backend
   experience?: number;
@@ -103,6 +106,8 @@ export default function CreatorProfileScreen() {
               firstName={profile.first_name || undefined}
               username={profile.username}
               profilePicture={getMediaUrl(profile.profile_picture)}
+              bio={profile.bio}
+              link={profile.link}
               showSettingsLink={false}
             />
 
