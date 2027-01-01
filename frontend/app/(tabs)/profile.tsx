@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, StatusBar, Alert, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, StatusBar, Alert, RefreshControl, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useScrollToTop } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as ImagePicker from 'expo-image-picker';
 import { useProfile } from '@/context/ProfileContext';
@@ -34,6 +34,9 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [changingPicture, setChangingPicture] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Pressing the Profile tab while already on it
+  useScrollToTop(scrollRef);
   const pictureOptionsSheetRef = useRef<BottomSheetModal>(null);
 
   const bioSheetRef = useRef<BottomSheetModal>(null);
@@ -136,6 +139,7 @@ export default function ProfileScreen() {
     >
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScrollView
+        ref={scrollRef}
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         refreshControl={

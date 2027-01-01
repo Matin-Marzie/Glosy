@@ -1,10 +1,14 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Animated, View, Text, StyleSheet } from 'react-native';
+import { useScrollToTop } from 'expo-router';
 import SentenceListItem from '@/components/sentences/SentenceListItem';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS } from '@/constants/App';
 
 export default function SentenceList({ sentences }) {
+    const listRef = useRef(null);
+    // Pressing the Home tab while already on it
+    useScrollToTop(listRef);
     const isDark = useColorScheme() === 'dark';
 
     const renderSentenceItem = useCallback(
@@ -14,6 +18,7 @@ export default function SentenceList({ sentences }) {
 
     return (
         <Animated.FlatList
+            ref={listRef}
             data={sentences}
             keyExtractor={(item) => `sentence-${item.id}`}
             renderItem={renderSentenceItem}
