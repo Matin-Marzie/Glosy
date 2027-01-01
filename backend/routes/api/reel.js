@@ -66,7 +66,7 @@ router.delete('/:id', verifyJWT, reelController.deleteReel);
  *             properties:
  *               reason:
  *                 type: string
- *                 enum: [spam, nudity_or_sexual_content, violence_or_dangerous_content, hate_speech_or_symbols, harassment_or_bullying, false_information, other]
+ *                 enum: [spam, scam_or_fraud, nudity_or_sexual_content, violence_or_dangerous_content, hate_speech_or_symbols, harassment_or_bullying, false_information, other]
  *     responses:
  *       200:
  *         description: Reel reported successfully

@@ -170,7 +170,7 @@ export const deleteReel = async (reelId) => {
 /**
  * Report a reel for violating content guidelines.
  * @param {number|string} reelId
- * @param {string} reason - One of REPORT_REASONS in components/reels/ReportReelBottomSheetModal
+ * @param {string} reason - One of REPORT_REASONS in components/ReportBottomSheetModal
  * @returns {Promise<{message: string}>}
  */
 export const reportReel = async (reelId, reason) => {

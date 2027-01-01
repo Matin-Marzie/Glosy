@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ReelItem } from '@/components/reels/ReelItem';
 import { ReelActionsBottomSheetModal } from '@/components/reels/ReelActionsBottomSheetModal';
-import { ReportReelBottomSheetModal } from '@/components/reels/ReportReelBottomSheetModal';
+import { ReportBottomSheetModal } from '@/components/ReportBottomSheetModal';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { getUserReels } from '@/api/user';
@@ -224,10 +224,10 @@ export default function CreatorReelScreen() {
         onReport={handleReport}
       />
 
-      <ReportReelBottomSheetModal
+      <ReportBottomSheetModal
         ref={reportReelSheetRef}
-        reel={reportReelTarget}
-        onSelectReason={handleSelectReportReason}
+        subject="reel"
+        onSelectReason={(reason) => reportReelTarget && handleSelectReportReason(reportReelTarget, reason)}
       />
     </View>
   );

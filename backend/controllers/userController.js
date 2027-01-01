@@ -1,4 +1,5 @@
 import UserProfileSchema from '../validation/UserProfileSchema.js';
+import ReportSchema from '../validation/ReportSchema.js';
 import usersModel from '../models/usersModel.js';
 import userLanguagesModel from '../models/userLanguagesModel.js';
 import userVocabularyModel, { VOCABULARY_FIELD_COLUMNS } from '../models/userVocabularyModel.js';
@@ -329,6 +330,38 @@ const userController = {
         success: false,
         message: 'Internal server error',
       });
+    }
+  },
+
+
+
+  // Records the current user's report against another user's profile.
+  // Re-reporting just refreshes the reason/timestamp.
+  async reportUser(req, res) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id)) {
+        return res.status(400).json({ message: 'Invalid user id' });
+      }
+      if (id === Number(req.user.id)) {
+        return res.status(400).json({ message: 'You cannot report your own profile' });
+      }
+
+      const { error, value } = ReportSchema.validate(req.body);
+      if (error) {
+        return res.status(400).json({ message: error.details[0].message });
+      }
+
+      await usersModel.report(id, req.user.id, value.reason);
+
+      res.status(200).json({ message: 'Profile reported successfully' });
+    } catch (error) {
+      if (error?.code === '23503') {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      console.error('Report user error:', error);
+      res.status(500).json({ message: 'Internal server error' });
     }
   },
 

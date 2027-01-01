@@ -1,15 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useAuth } from '@/context/AuthContext';
+import { useProfile } from '@/context/ProfileContext';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { getMediaUrl } from '@/utils/mediaUrl';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileReels } from '@/components/profile/ProfileReels';
 import { ProfileStats } from '@/components/profile/ProfileStats';
+import { ReportBottomSheetModal } from '@/components/ReportBottomSheetModal';
 import TouchableOpacity from '@/components/TouchableOpacity';
-import { getUserById, getUserReels } from '@/api/user';
+import { getUserById, getUserReels, reportUser } from '@/api/user';
 
 interface CreatorProfile {
   id: number;
@@ -36,6 +41,10 @@ export default function CreatorProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const isDark = useColorScheme() === 'dark';
   const router = useRouter();
+
+  const { isAuthenticated } = useAuth();
+  const { userProfile }: any = useProfile();
+  const reportSheetRef = useRef<BottomSheetModal>(null);
 
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [reels, setReels] = useState<any[]>([]);
@@ -78,11 +87,43 @@ export default function CreatorProfileScreen() {
     [router, id, profile]
   );
 
+  // The user can open their own public profile too, from their reels in the feed
+  const isOwnProfile = isAuthenticated && String(userProfile?.id) === String(id);
+
+  const handleReportPress = useCallback(() => {
+    if (!isAuthenticated) {
+      Alert.alert('Log in to report', 'You need an account to report a profile.');
+      return;
+    }
+    reportSheetRef.current?.present();
+  }, [isAuthenticated]);
+
+  const handleSelectReportReason = useCallback(async (reason: string) => {
+    try {
+      await reportUser(id, reason);
+      Alert.alert('Profile reported', 'Thanks for letting us know. Our team will review it.');
+    } catch (err: any) {
+      Alert.alert('Report failed', err?.message || 'Could not report this profile. Please try again.');
+    }
+  }, [id]);
+
   return (
     <SafeAreaView
       edges={['bottom']}
       style={[styles.container, isDark && { backgroundColor: DARK_COLORS.background }]}
     >
+      <Stack.Screen
+        options={{
+          headerRight: profile && !isOwnProfile
+            ? () => (
+                <TouchableOpacity onPress={handleReportPress} hitSlop={12} accessibilityRole="button" accessibilityLabel="Report profile">
+                  <Ionicons name="flag-outline" size={22} color="#fff" />
+                </TouchableOpacity>
+              )
+            : undefined,
+        }}
+      />
+
       {isLoading && (
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={PRIMARY_COLOR} />
@@ -122,6 +163,8 @@ export default function CreatorProfileScreen() {
           </View>
         </ScrollView>
       )}
+
+      <ReportBottomSheetModal ref={reportSheetRef} subject="profile" onSelectReason={handleSelectReportReason} />
     </SafeAreaView>
   );
 }

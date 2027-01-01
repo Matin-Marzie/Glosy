@@ -1,9 +1,10 @@
 import Joi from 'joi';
 
-// Matches reel_interactions.report_reason (free text column) - kept to a
-// fixed set here so reports stay bucketable/actionable for moderation.
+// For reel and profile reports. The reason columns of reel_reports and
+// user_reports are free text - kept to a fixed set here so reports stay bucketable/actionable for moderation.
 export const REPORT_REASONS = [
   'spam',
+  'scam_or_fraud',
   'nudity_or_sexual_content',
   'violence_or_dangerous_content',
   'hate_speech_or_symbols',
@@ -12,11 +13,11 @@ export const REPORT_REASONS = [
   'other',
 ];
 
-const ReportReelSchema = Joi.object({
+const ReportSchema = Joi.object({
   reason: Joi.string().valid(...REPORT_REASONS).required().messages({
     'any.required': 'reason is required',
     'any.only': `reason must be one of: ${REPORT_REASONS.join(', ')}`,
   }),
 });
 
-export default ReportReelSchema;
+export default ReportSchema;

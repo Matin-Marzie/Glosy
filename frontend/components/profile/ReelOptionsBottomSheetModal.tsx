@@ -26,7 +26,7 @@ export const ReelOptionsBottomSheetModal = forwardRef<BottomSheetModal, ReelOpti
 
     // TODO(bug): tapping the dimmed backdrop here does not dismiss the sheet
     // (pressBehavior="close" has no effect - no console warning/error either).
-    // Same backdrop config works in ReportReelBottomSheetModal/FilterBottomSheetModal.
+    // Same backdrop config works in ReportBottomSheetModal/FilterBottomSheetModal.
     // Suspected cause: this screen sits over ReelItem's full-screen
     // tap-to-pause/double-tap-to-like GestureDetector, which may be winning
     // gesture arbitration over the backdrop's own GestureDetector - unconfirmed,

@@ -84,6 +84,19 @@ const usersModel = {
   },
 
 
+  // One report per (reported user, reporter), like reelModel.report. Throws the
+  // raw pg error (caller checks .code === '23503') if the user doesn't exist.
+  async report(reportedUserId, userId, reason) {
+    await pool.query(
+      `INSERT INTO user_reports (reported_user_id, user_id, reason)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (reported_user_id, user_id)
+       DO UPDATE SET reason = $3, created_at = now()`,
+      [reportedUserId, userId, reason]
+    );
+  },
+
+
   // Find user by username
   async findByUsername(username) {
     const query = 'SELECT * FROM users WHERE username = $1';

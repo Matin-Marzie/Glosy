@@ -1,4 +1,4 @@
-import ReportReelSchema from '../validation/ReportReelSchema.js';
+import ReportSchema from '../validation/ReportSchema.js';
 import reelModel from '../models/reelModel.js';
 import {
   CDN_PREFIXES,
@@ -45,7 +45,7 @@ const reelController = {
         return res.status(400).json({ message: 'Invalid reel id' });
       }
 
-      const { error, value } = ReportReelSchema.validate(req.body);
+      const { error, value } = ReportSchema.validate(req.body);
       if (error) {
         return res.status(400).json({ message: error.details[0].message });
       }

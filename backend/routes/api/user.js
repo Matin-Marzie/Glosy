@@ -198,6 +198,48 @@ router.get('/:id/reels', optionalVerifyJWT, userController.getUserReels);
 
 /**
  * @swagger
+ * /user/{id}/report:
+ *   post:
+ *     summary: Report a user's profile
+ *     description: Records the current user's report against another user's profile for moderation review. Reporting the same profile again replaces the previous reason/timestamp instead of creating a duplicate.
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: User ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [reason]
+ *             properties:
+ *               reason:
+ *                 type: string
+ *                 enum: [spam, scam_or_fraud, nudity_or_sexual_content, violence_or_dangerous_content, hate_speech_or_symbols, harassment_or_bullying, false_information, other]
+ *     responses:
+ *       200:
+ *         description: Profile reported successfully
+ *       400:
+ *         description: Invalid user id or reason, or reporting your own profile
+ *       401:
+ *         description: Unauthorized - Missing or invalid token
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: Internal server error
+ */
+router.post('/:id/report', verifyJWT, userController.reportUser);
+
+/**
+ * @swagger
  * /user/profile:
  *   patch:
  *     summary: Update current user's profile

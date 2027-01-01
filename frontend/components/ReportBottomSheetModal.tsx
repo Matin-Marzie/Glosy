@@ -6,34 +6,36 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DARK_COLORS } from '@/constants/App';
 import TouchableOpacity from '@/components/TouchableOpacity';
-import type { Reel } from '@/types/dialogue';
 
-// Kept in sync with backend/validation/ReportReelSchema.js's REPORT_REASONS.
-export const REPORT_REASONS: { value: string; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+// Kept in sync with backend/validation/ReportSchema.js's REPORT_REASONS.
+export const REPORT_REASONS: { value: string; label: string; icon: keyof typeof Ionicons.glyphMap; reelOnly?: boolean }[] = [
   { value: 'spam', label: 'Spam', icon: 'megaphone-outline' },
+  { value: 'scam_or_fraud', label: 'Scam or fraud', icon: 'card-outline' },
   { value: 'nudity_or_sexual_content', label: 'Nudity or sexual content', icon: 'eye-off-outline' },
   { value: 'violence_or_dangerous_content', label: 'Violence or dangerous content', icon: 'warning-outline' },
   { value: 'hate_speech_or_symbols', label: 'Hate speech or symbols', icon: 'flag-outline' },
   { value: 'harassment_or_bullying', label: 'Harassment or bullying', icon: 'sad-outline' },
-  { value: 'false_information', label: 'False information', icon: 'alert-circle-outline' },
+  { value: 'false_information', label: 'False information', icon: 'alert-circle-outline', reelOnly: true },
   { value: 'other', label: 'Something else', icon: 'ellipsis-horizontal-outline' },
 ];
 
-interface ReportReelBottomSheetModalProps {
-  reel: Reel | null;
+interface ReportBottomSheetModalProps {
+  subject: 'reel' | 'profile';
   onSheetChange?: (index: number) => void;
-  onSelectReason: (reel: Reel, reason: string) => void;
+  onSelectReason: (reason: string) => void;
 }
 
 
-// Bottom sheet listing report reasons for a reel — opened from
-// ReelActionsBottomSheetModal's "Report reel" row once that sheet dismisses.
+// Bottom sheet listing report reasons for a reel (opened from
+// ReelActionsBottomSheetModal's "Report reel" row once that sheet dismisses)
+// or for another user's profile (opened from its header).
 // Tapping a reason submits it immediately (no separate confirm step), same
 // one-tap-per-action convention as the other reel bottom sheets.
-export const ReportReelBottomSheetModal = forwardRef<BottomSheetModal, ReportReelBottomSheetModalProps>(
-  ({ reel, onSheetChange, onSelectReason }, ref) => {
+export const ReportBottomSheetModal = forwardRef<BottomSheetModal, ReportBottomSheetModalProps>(
+  ({ subject, onSheetChange, onSelectReason }, ref) => {
     const isDark = useColorScheme() === 'dark';
-    const snapPoints = useMemo(() => ['60%'], []);
+    const reasons = REPORT_REASONS.filter((reason) => subject === 'reel' || !reason.reelOnly);
+    const snapPoints = useMemo(() => ['68%'], []);
     const [isOpen, setIsOpen] = useState(false);
 
     const renderBackdrop = useCallback(
@@ -71,8 +73,8 @@ export const ReportReelBottomSheetModal = forwardRef<BottomSheetModal, ReportRee
       if (ref && 'current' in ref) {
         ref.current?.dismiss();
       }
-      if (reel) onSelectReason(reel, reason);
-    }, [ref, reel, onSelectReason]);
+      onSelectReason(reason);
+    }, [ref, onSelectReason]);
 
     return (
       <BottomSheetModal
@@ -87,12 +89,12 @@ export const ReportReelBottomSheetModal = forwardRef<BottomSheetModal, ReportRee
       >
         <BottomSheetView style={styles.contentContainer}>
           <SafeAreaView edges={['bottom']}>
-            <Text style={[styles.title, isDark && { color: DARK_COLORS.text }]}>Report reel</Text>
+            <Text style={[styles.title, isDark && { color: DARK_COLORS.text }]}>Report {subject}</Text>
             <Text style={[styles.subtitle, isDark && { color: DARK_COLORS.textSecondary }]}>
-              Why are you reporting this reel?
+              Why are you reporting this {subject}?
             </Text>
 
-            {REPORT_REASONS.map((reason, index) => (
+            {reasons.map((reason, index) => (
               <React.Fragment key={reason.value}>
                 {index > 0 && <View style={[styles.divider, isDark && { backgroundColor: DARK_COLORS.border }]} />}
                 <TouchableOpacity style={styles.row} onPress={() => handleSelectReason(reason.value)}>
@@ -108,7 +110,7 @@ export const ReportReelBottomSheetModal = forwardRef<BottomSheetModal, ReportRee
   }
 );
 
-ReportReelBottomSheetModal.displayName = 'ReportReelBottomSheetModal';
+ReportBottomSheetModal.displayName = 'ReportBottomSheetModal';
 
 const styles = StyleSheet.create({
   contentContainer: {

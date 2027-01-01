@@ -46,6 +46,22 @@ export const getUserById = async (userId) => {
 };
 
 /**
+ * Report another user's profile for violating content guidelines.
+ * @param {number|string} userId
+ * @param {string} reason - One of REPORT_REASONS in components/ReportBottomSheetModal
+ * @returns {Promise<{message: string}>}
+ */
+export const reportUser = async (userId, reason) => {
+  try {
+    const response = await apiClient.post(`/user/${userId}/report`, { reason });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || 'Failed to report profile';
+    throw new Error(message);
+  }
+};
+
+/**
  * Get a user's published reels (most recent first). Works for guests too;
  * if the caller is authenticated, each reel's user_interaction reflects
  * the caller's own like/save state.

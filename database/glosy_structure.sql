@@ -625,6 +625,38 @@ ALTER SEQUENCE public.user_languages_id_seq OWNED BY public.user_languages.id;
 
 
 --
+-- Name: user_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_reports (
+    id bigint NOT NULL,
+    reported_user_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: user_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.user_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: user_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.user_reports_id_seq OWNED BY public.user_reports.id;
+
+
+--
 -- Name: user_sentences; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -883,6 +915,13 @@ ALTER TABLE ONLY public.user_vocabulary ALTER COLUMN id SET DEFAULT nextval('pub
 
 
 --
+-- Name: user_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_reports ALTER COLUMN id SET DEFAULT nextval('public.user_reports_id_seq'::regclass);
+
+
+--
 -- Name: users id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1117,6 +1156,22 @@ ALTER TABLE ONLY public.word_translations
 
 ALTER TABLE ONLY public.user_languages
     ADD CONSTRAINT user_languages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: user_reports user_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_reports
+    ADD CONSTRAINT user_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: user_reports user_reports_reported_user_id_user_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_reports
+    ADD CONSTRAINT user_reports_reported_user_id_user_id_key UNIQUE (reported_user_id, user_id);
 
 
 --
@@ -1474,6 +1529,22 @@ ALTER TABLE ONLY public.user_languages
 
 ALTER TABLE ONLY public.user_languages
     ADD CONSTRAINT user_languages_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: user_reports user_reports_reported_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_reports
+    ADD CONSTRAINT user_reports_reported_user_id_fkey FOREIGN KEY (reported_user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: user_reports user_reports_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_reports
+    ADD CONSTRAINT user_reports_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --

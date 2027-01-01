@@ -18,7 +18,7 @@ import { useVocabularyContext } from '@/context/VocabularyContext';
 import { PRIMARY_COLOR } from '@/constants/App';
 import { ReelItem } from './ReelItem';
 import { ReelActionsBottomSheetModal } from './ReelActionsBottomSheetModal';
-import { ReportReelBottomSheetModal } from './ReportReelBottomSheetModal';
+import { ReportBottomSheetModal } from '@/components/ReportBottomSheetModal';
 import { ReviewBottomSheetModal } from './ReviewBottomSheetModal';
 import TouchableOpacity from '@/components/TouchableOpacity';
 import { reportReel as reportReelRequest, toggleSaveReel } from '@/api/reelCreation';
@@ -384,10 +384,10 @@ export function ReelsList({ onRetry }: ReelsListProps) {
         onReport={handleReport}
       />
 
-      <ReportReelBottomSheetModal
+      <ReportBottomSheetModal
         ref={reportReelSheetRef}
-        reel={reportReelTarget}
-        onSelectReason={handleSelectReportReason}
+        subject="reel"
+        onSelectReason={(reason) => reportReelTarget && handleSelectReportReason(reportReelTarget, reason)}
       />
 
       <ReviewBottomSheetModal
