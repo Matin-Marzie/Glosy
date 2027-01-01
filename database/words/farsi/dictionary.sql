@@ -983,7 +983,7 @@ VALUES
 (201084, 'یَعنی', 'adverb', NULL, NULL, 3, 'A1', NULL),                -- means / that is
 (201085, 'یَکدیگَر', 'pronoun', NULL, NULL, 3, 'A2', NULL),            -- each other / one another
 (201086, 'یِک', 'number', NULL, NULL, 3, 'A1', NULL),       -- one
-(201087, 'یِکشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL),        -- Sunday
+(201087, 'یِک‌شَنبه', 'noun', NULL, NULL, 3, 'A1', NULL),        -- Sunday
 (201088, 'آبان', 'noun', NULL, NULL, 3, 'B1', NULL),             -- The eighth month of the solar year
 (201089, 'آتَش زَدَن', 'verb', NULL, NULL, 3, 'A2', NULL),             -- to set fire
 (201090, 'آتَش گِرِفتَن', 'verb', NULL, NULL, 3, 'A2', NULL),          -- to catch fire
@@ -3287,7 +3287,7 @@ VALUES
 (203601, 'وَحشَتناک', 'adjective', NULL, NULL, 3, 'A2', NULL), -- horrible / terrifying
 (203603, 'خوک', 'noun', NULL, NULL, 3, 'A2', NULL), -- pig
 (203604, 'بانو', 'noun', NULL, NULL, 3, 'B2', NULL), -- lady (formal)
-(203605, 'عَین', 'adjective', NULL, NULL, 3, 'B1', NULL), -- exactly like
+(203605, 'عِین', 'adjective', NULL, NULL, 3, 'B1', NULL), -- exactly like
 (203606, 'شِناسایی', 'noun', NULL, NULL, 3, 'B1', NULL), -- identification (شناسایی کردن = to identify)
 (203607, 'لَبخَند', 'noun', NULL, NULL, 3, 'A2', NULL), -- smile (لبخند زدن = to smile)
 (203608, 'مُتَّهَم', 'noun', NULL, NULL, 3, 'B2', NULL), -- accused / defendant
@@ -3523,7 +3523,7 @@ VALUES
 (203841, 'فَراهَم', 'adjective', NULL, NULL, 3, 'B1', NULL), -- provided / available (فراهم کردن = to provide)
 (203842, 'فَرماندار', 'noun', NULL, NULL, 3, 'B2', NULL), -- governor
 (203843, 'بازگَشت', 'noun', NULL, NULL, 3, 'B1', NULL), -- return
-(203844, 'دوشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Monday
+(203844, 'دو‌شَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Monday
 (203845, 'خِرَد', 'noun', NULL, NULL, 3, 'B2', NULL), -- wisdom / reason
 (203846, 'پایه', 'noun', NULL, NULL, 3, 'B1', NULL), -- base / foundation; grade
 (203847, 'تَوهین', 'noun', NULL, NULL, 3, 'B1', NULL), -- insult (توهین کردن = to insult)
@@ -3865,7 +3865,7 @@ VALUES
 (204187, 'دائِم', 'adjective', NULL, NULL, 3, 'B1', NULL), -- constant / permanent
 (204188, 'مِصر', 'noun', NULL, NULL, 3, 'EX', NULL), -- Egypt (country name)
 (204189, 'عَکس‌العَمَل', 'noun', NULL, NULL, 3, 'C1', NULL), -- reaction
-(204190, 'چَهارشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Wednesday
+(204190, 'چَهار‌شَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Wednesday
 (204191, 'سِپَر', 'noun', NULL, NULL, 3, 'B1', NULL), -- shield / bumper
 (204192, 'نَقض', 'noun', NULL, NULL, 3, 'B1', NULL), -- violation (نقض کردن = to violate)
 (204193, 'مُدرن', 'adjective', NULL, NULL, 3, 'A2', NULL), -- modern (loanword)
@@ -4238,7 +4238,7 @@ VALUES
 (204567, 'دَستمُزد', 'noun', NULL, NULL, 3, 'B1', NULL), -- wage / payment
 (204568, 'سِپاسگُزار', 'adjective', NULL, NULL, 3, 'B2', NULL), -- grateful
 (204569, 'بَلوط', 'noun', NULL, NULL, 3, 'A2', NULL), -- oak (tree)
-(204570, 'پَنجشَنبه', 'noun', NULL, NULL, 3, 'A2', NULL), -- Thursday
+(204570, 'پَنج‌شَنبه', 'noun', NULL, NULL, 3, 'A2', NULL), -- Thursday
 (204571, 'رَویّه', 'noun', NULL, NULL, 3, 'B1', NULL), -- procedure / policy
 (204572, 'نِقاب', 'noun', NULL, NULL, 3, 'B1', NULL), -- mask
 (204573, 'اِشتیاق', 'noun', NULL, NULL, 3, 'B1', NULL), -- enthusiasm / eagerness
@@ -12504,4 +12504,41 @@ VALUES
 (214414, 'کاموا', 'noun', NULL, NULL, 3, 'B1', NULL), -- knitting yarn
 (214415, 'پامچال', 'noun', NULL, NULL, 3, 'B2', NULL), -- primrose
 (214416, 'تُرُب', 'noun', NULL, NULL, 3, 'B1', NULL), -- radish
-(214417, 'رَد شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL); -- to pass, to cross
+(214417, 'رَد شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to pass, to cross
+(214418, 'اِنشالّله', 'interjection', NULL, NULL, 3, 'A2', NULL), -- God willing
+(214419, 'کِی', 'adverb', NULL, NULL, 3, 'A1', NULL), -- when
+(214420, 'را', 'particle', NULL, NULL, 3, 'A1', NULL), -- marks the direct object
+(214421, 'قاطی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to mix up, to confuse
+(214422, 'اَندازه', 'noun', NULL, NULL, 3, 'A2', NULL), -- size
+(214423, 'آن‌وَر', 'adverb', NULL, NULL, 3, 'A2', NULL), -- over there, the other side
+(214424, 'چای گُذاشتَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to make tea
+(214425, 'مَگَر', 'conjunction', NULL, NULL, 3, 'B1', NULL), -- unless; but (in questions)
+(214426, 'حَنا', 'noun', NULL, NULL, 3, 'B2', NULL), -- henna
+(214427, 'رَنگساژ', 'noun', NULL, NULL, 3, 'C1', NULL), -- hair toner
+(214428, 'کارگَری', 'noun', NULL, NULL, 3, 'B1', NULL), -- labor, manual work
+(214429, 'زَحمَت‌کِش', 'adjective', NULL, NULL, 3, 'B2', NULL), -- hard-working
+(214430, 'نوکَری', 'noun', NULL, NULL, 3, 'C1', NULL), -- being a servant
+(214431, 'کُلفَت', 'noun', NULL, NULL, 3, 'B2', NULL), -- maid
+(214432, 'ناشُکری', 'noun', NULL, NULL, 3, 'B2', NULL), -- ingratitude
+(214433, 'مُفت‌خور', 'noun', NULL, NULL, 3, 'B2', NULL), -- freeloader
+(214434, 'صَدَقه', 'noun', NULL, NULL, 3, 'B1', NULL), -- charity, alms
+(214435, 'سِتاندَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to take, to receive
+(214436, 'صَرفه‌جویی', 'noun', NULL, NULL, 3, 'B1', NULL), -- saving, economizing
+(214437, 'وُسع', 'noun', NULL, NULL, 3, 'C1', NULL), -- means, capacity
+(214438, 'گُرده', 'noun', NULL, NULL, 3, 'C1', NULL), -- upper back
+(214439, 'مَحرَم', 'noun', NULL, NULL, 3, 'C1', NULL), -- confidant
+(214440, 'اَلَکی', 'adverb', NULL, NULL, 3, 'B1', NULL), -- for nothing; fake
+(214441, 'باریکَلّا', 'interjection', NULL, NULL, 3, 'A2', NULL), -- well done
+(214442, 'ناسَلامَتی', 'adverb', NULL, NULL, 3, 'B2', NULL), -- after all (ironic)
+(214443, 'آخ', 'interjection', NULL, NULL, 3, 'A2', NULL), -- ouch, oh
+(214444, 'صَلَوات', 'noun', NULL, NULL, 3, 'C1', NULL), -- blessing on the Prophet
+(214445, 'یه‌جوری', 'adverb', NULL, NULL, 3, 'B1', NULL), -- somehow
+(214446, 'دَرَجه‌یِک', 'adjective', NULL, NULL, 3, 'B1', NULL), -- first-class
+(214447, 'بَسی', 'adverb', NULL, NULL, 3, 'C1', NULL), -- much (literary)
+(214448, 'بَنده', 'pronoun', NULL, NULL, 3, 'B2', NULL), -- I (humble); slave
+(214449, 'پا شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to get up
+(214450, 'پاس داشتَن', 'verb', NULL, NULL, 3, 'C1', NULL), -- to cherish
+(214451, 'رو به راه', 'adjective', NULL, NULL, 3, 'B2', NULL), -- in order, going well
+(214452, 'دَوا', 'noun', NULL, NULL, 3, 'B1', NULL), -- medicine, remedy
+(214453, 'خامه', 'noun', NULL, NULL, 3, 'A2', NULL), -- cream
+(214454, 'قَلَمی', 'adjective', NULL, NULL, 3, 'C1', NULL); -- slender

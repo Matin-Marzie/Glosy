@@ -12657,4 +12657,5 @@ VALUES
 (185058, 'ω', 'letter', NULL, NULL, 2, 'N', 'το'),
 (185059, 'σπασίκλας', 'n', NULL, NULL, 2, 'C1', NULL),
 (185060, 'ζάρι', 'n', NULL, NULL, 2, 'B1', NULL),
-(185061, 'εσείς', 'pron', NULL, NULL, 2, 'C2', NULL);
+(185061, 'εσείς', 'pron', NULL, NULL, 2, 'C2', NULL),
+(185062, 'πάμε', 'v', NULL, NULL, 2, 'A1', NULL);
