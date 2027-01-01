@@ -8,7 +8,7 @@ from app.models.dialogue import Dialogue, DialogueSentence, DialogueToken
 from app.models.reel import Reel
 from app.models.sentence import Sentence, SentenceTranslation
 from app.models.word import Word
-from app.schemas.reel_creation import SubtitleLineIn
+from app.schemas.reel_creation import SubtitleLineIn, TokenIn
 
 # Builds the entire sentence list for a dialogue - text, every available
 # translation across all languages (not just one - the client picks the
@@ -39,23 +39,30 @@ _DIALOGUE_SENTENCES_JSON_SQL = text("""
           FROM dialogue_tokens dt
           WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.word_id IS NULL
         ), '[]'::jsonb),
+        'unlinked_expanded', COALESCE((
+          SELECT jsonb_object_agg(dt.position, dt.expanded)
+          FROM dialogue_tokens dt
+          WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
+            AND dt.word_id IS NULL AND dt.expanded <> ''
+        ), '{}'::jsonb),
         'tokens', COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id', tok.id, 'position', tok.position, 'part_of_speech', tok.part_of_speech,
+            'expanded', tok.expanded,
             'word', jsonb_build_object(
               'id', w.id, 'written_form', w.written_form, 'part_of_speech', w.part_of_speech,
               'article', w.article, 'audio_url', w.audio_url, 'image_url', w.image_url
             )
           ) ORDER BY tok.position)
           FROM (
-            SELECT st.id, st.position, st.part_of_speech, st.word_id
+            SELECT st.id, st.position, st.part_of_speech, st.word_id, NULL AS expanded
             FROM sentence_tokens st
             WHERE st.sentence_id = s.id AND NOT EXISTS (
               SELECT 1 FROM dialogue_tokens dt
               WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.position = st.position
             )
             UNION ALL
-            SELECT dt.id, dt.position, NULL, dt.word_id
+            SELECT dt.id, dt.position, NULL, dt.word_id, dt.expanded
             FROM dialogue_tokens dt
             WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
           ) tok JOIN words w ON w.id = tok.word_id
@@ -115,7 +122,7 @@ class ReelCreationService:
         lines: List[SubtitleLineIn],
     ) -> Reel:
         try:
-            links: Dict[Tuple[int, int], Optional[int]] = {}
+            links: Dict[Tuple[int, int], TokenIn] = {}
             suggestions: Dict[Tuple[int, int], int] = {}
             dialogue = Dialogue(language_id=language_id, sentences_json=[])
             self.db.add(dialogue)
@@ -139,7 +146,7 @@ class ReelCreationService:
                 )
 
                 for token in line.tokens:
-                    links[(sentence_id, token.position)] = token.word_id
+                    links[(sentence_id, token.position)] = token
                 for token in line.suggested_tokens:
                     suggestions[(sentence_id, token.position)] = token.word_id
 
@@ -189,7 +196,7 @@ class ReelCreationService:
         return result.scalar() == len(word_ids)
 
     async def _save_links(
-        self, dialogue_id: int, sentence_ids: Set[int], links: Dict[Tuple[int, int], Optional[int]]
+        self, dialogue_id: int, sentence_ids: Set[int], links: Dict[Tuple[int, int], TokenIn]
     ) -> None:
         """Saves the links changed by hand, and drops the ones of lines that
         are no longer in the dialogue."""
@@ -201,22 +208,28 @@ class ReelCreationService:
         if not links:
             return
         stmt = pg_insert(DialogueToken).values([
-            {"dialogue_id": dialogue_id, "sentence_id": sentence_id, "position": position, "word_id": word_id}
-            for (sentence_id, position), word_id in links.items()
+            {"dialogue_id": dialogue_id, "sentence_id": sentence_id, "position": position,
+             "word_id": token.word_id, "expanded": token.expanded}
+            for (sentence_id, position), token in links.items()
         ])
         await self.db.execute(
             stmt.on_conflict_do_update(
                 index_elements=["dialogue_id", "sentence_id", "position"],
-                set_={"word_id": stmt.excluded.word_id},
+                set_={
+                    "word_id": stmt.excluded.word_id,
+                    # None means not changed: only an empty text removes it
+                    "expanded": func.coalesce(stmt.excluded.expanded, DialogueToken.expanded),
+                },
             )
         )
 
     async def _refresh_sentences_json(
         self, dialogue: Dialogue, suggestions: Dict[Tuple[int, int], int]
     ) -> None:
-        """Rebuilds the dialogue's cache. The possessives ("expanded") that
+        """Rebuilds the dialogue's cache. The full forms ("expanded") that
         scripts/reels/backfill_tokens.py adds are stored nowhere else, so
-        they're carried over for the words that still have the same link.
+        they're carried over for the words that still have the same link,
+        unless the creator wrote or removed the full form.
 
         `suggestions` ({(sentence id, position): word id}) are added for the
         words that have no link. They go nowhere but in this cache, so that
@@ -231,6 +244,8 @@ class ReelCreationService:
         sentences = result.scalar() or []
         for sentence in sentences:
             for token in sentence["tokens"]:
+                if token["expanded"] is not None:
+                    continue
                 expanded = expansions.get((sentence["id"], token["position"], token["word"]["id"]))
                 if expanded:
                     token["expanded"] = expanded
@@ -265,9 +280,9 @@ class ReelCreationService:
         still be reused elsewhere via _find_or_create_sentence) - only this
         dialogue's links to them are replaced."""
         try:
-            # {(sentence id, position): word id}: a repeated line shares a
+            # {(sentence id, position): link}: a repeated line shares a
             # single sentence, so its links are the same everywhere in the reel
-            links: Dict[Tuple[int, int], Optional[int]] = {}
+            links: Dict[Tuple[int, int], TokenIn] = {}
             suggestions: Dict[Tuple[int, int], int] = {}
             sentence_ids: Set[int] = set()
 
@@ -290,7 +305,7 @@ class ReelCreationService:
 
                 sentence_ids.add(sentence_id)
                 for token in line.tokens:
-                    links[(sentence_id, token.position)] = token.word_id
+                    links[(sentence_id, token.position)] = token
                 for token in line.suggested_tokens:
                     suggestions[(sentence_id, token.position)] = token.word_id
 

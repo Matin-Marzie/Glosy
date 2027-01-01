@@ -136,23 +136,30 @@ _DIALOGUE_SENTENCES_JSON_SQL = """
           FROM dialogue_tokens dt
           WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.word_id IS NULL
         ), '[]'::jsonb),
+        'unlinked_expanded', COALESCE((
+          SELECT jsonb_object_agg(dt.position, dt.expanded)
+          FROM dialogue_tokens dt
+          WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
+            AND dt.word_id IS NULL AND dt.expanded <> ''
+        ), '{}'::jsonb),
         'tokens', COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id', tok.id, 'position', tok.position, 'part_of_speech', tok.part_of_speech,
+            'expanded', tok.expanded,
             'word', jsonb_build_object(
               'id', w.id, 'written_form', w.written_form, 'part_of_speech', w.part_of_speech,
               'article', w.article, 'audio_url', w.audio_url, 'image_url', w.image_url
             )
           ) ORDER BY tok.position)
           FROM (
-            SELECT st.id, st.position, st.part_of_speech, st.word_id
+            SELECT st.id, st.position, st.part_of_speech, st.word_id, NULL AS expanded
             FROM sentence_tokens st
             WHERE st.sentence_id = s.id AND NOT EXISTS (
               SELECT 1 FROM dialogue_tokens dt
               WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id AND dt.position = st.position
             )
             UNION ALL
-            SELECT dt.id, dt.position, NULL, dt.word_id
+            SELECT dt.id, dt.position, NULL, dt.word_id, dt.expanded
             FROM dialogue_tokens dt
             WHERE dt.dialogue_id = ds.dialogue_id AND dt.sentence_id = s.id
           ) tok JOIN words w ON w.id = tok.word_id
@@ -271,6 +278,8 @@ def refresh_dialogue_sentences_json(cur, dialogue_id, expansions_by_sentence):
     for sentence in sentences_json:
         new_expansions = expansions_by_sentence.get(sentence["id"], {})
         for token in sentence["tokens"]:
+            if token["expanded"] is not None:
+                continue  # written or removed by the creator
             word_id = token["word"]["id"]
             # Not for a word that was linked to something else by hand
             new_word_id, expanded = new_expansions.get(token["position"], (None, None))

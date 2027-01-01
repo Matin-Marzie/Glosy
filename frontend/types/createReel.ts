@@ -30,6 +30,8 @@ export interface DraftToken {
   // Found in the dictionary by its spelling, not chosen by anyone. Saved apart
   // from the edited ones, so that a better link can replace it later.
   isSuggested?: boolean;
+  // The word's full form, e.g. "برای من" for "برام". Empty if it was removed.
+  expanded?: string | null;
 }
 
 export interface DraftSubtitleLine {

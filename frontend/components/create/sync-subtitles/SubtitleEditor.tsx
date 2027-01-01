@@ -172,8 +172,8 @@ export function SubtitleEditor({
   );
 
   const handleChangeToken = useCallback(
-    (line: DraftSubtitleLine, position: number, word: DraftToken['word']) =>
-      setLines((prev) => setTokenInLines(prev, line, position, word)),
+    (line: DraftSubtitleLine, position: number, word: DraftToken['word'], expanded?: string) =>
+      setLines((prev) => setTokenInLines(prev, line, position, word, expanded)),
     [setLines]
   );
 

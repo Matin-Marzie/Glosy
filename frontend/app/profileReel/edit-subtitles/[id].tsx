@@ -44,8 +44,14 @@ const linesFromReel = (reel: Reel): DraftSubtitleLine[] => {
           word: { id: token.word.id, written_form: token.word.written_form },
           isEdited: false,
           isSuggested: !!token.suggested,
+          expanded: token.expanded,
         })),
-        ...(sentence.unlinked_positions || []).map((position) => ({ position, word: null, isEdited: false })),
+        ...(sentence.unlinked_positions || []).map((position) => ({
+          position,
+          word: null,
+          isEdited: false,
+          expanded: sentence.unlinked_expanded?.[position],
+        })),
       ],
       tokensText: sentence.text,
     }));

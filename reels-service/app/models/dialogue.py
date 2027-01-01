@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, Integer, SmallInteger, ForeignKey, DateTime
+from sqlalchemy import Column, BigInteger, Integer, SmallInteger, ForeignKey, DateTime, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -37,6 +37,9 @@ class DialogueToken(Base):
     position = Column(SmallInteger, nullable=False)
     # Empty: the link was removed by hand
     word_id = Column(Integer, ForeignKey("words.id"), nullable=True)
+    # The full form ("برای من" for "برام") written by hand. Empty text: removed
+    # by hand. None: not touched, so the one of backfill_tokens.py counts.
+    expanded = Column(Text, nullable=True)
 
 
 class DialogueSentence(Base):

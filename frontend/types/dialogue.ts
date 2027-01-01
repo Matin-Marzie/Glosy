@@ -13,9 +13,9 @@ export interface Token {
   position: number;
   part_of_speech: string;
   word: Word;
-  // Farsi only - "مادر من" for "مادرم", when the word is a dictionary root
-  // reached by stripping a possessive suffix off the original text. Null
-  // otherwise (nothing to show).
+  // The word's full form - "مادر من" for "مادرم" - written by the creator or
+  // found by backfill_tokens.py. Null if there is none, empty if the creator
+  // removed it.
   expanded: string | null;
   // Matched by its spelling only - see utils/draftTokens' addSuggestions
   suggested?: boolean;
@@ -41,6 +41,8 @@ export interface Sentence {
   tokens: Token[];
   // Words whose link the creator removed
   unlinked_positions?: number[];
+  // Their full forms, by position
+  unlinked_expanded?: Record<string, string>;
 }
 
 export interface Dialogue {

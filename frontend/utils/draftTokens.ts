@@ -63,28 +63,34 @@ export const getLineTokens = (line: DraftSubtitleLine): DraftToken[] => {
 };
 
 /** The line's fields after linking the word at `position` to `word`, or
- * removing its link (null). */
+ * removing its link (null). The full form stays, unless `expanded` is given. */
 const setLineToken = (
   line: DraftSubtitleLine,
   position: number,
-  word: DraftToken['word']
-): Pick<DraftSubtitleLine, 'tokens' | 'tokensText'> => ({
-  tokens: [
-    ...getLineTokens(line).filter((token) => token.position !== position),
-    { position, word, isEdited: true },
-  ],
-  tokensText: line.text,
-});
+  word: DraftToken['word'],
+  expanded?: string
+): Pick<DraftSubtitleLine, 'tokens' | 'tokensText'> => {
+  const tokens = getLineTokens(line);
+  const old = tokens.find((token) => token.position === position);
+  return {
+    tokens: [
+      ...tokens.filter((token) => token.position !== position),
+      { position, word, isEdited: true, expanded: expanded ?? old?.expanded },
+    ],
+    tokensText: line.text,
+  };
+};
 
-/** The lines after linking a word of `line`. Lines with the same text are one
- * sentence for the server, so they share their links. */
+/** The lines after linking a word of `line`, or changing its full form. Lines
+ * with the same text are one sentence for the server, so they share both. */
 export const setTokenInLines = (
   lines: DraftSubtitleLine[],
   line: DraftSubtitleLine,
   position: number,
-  word: DraftToken['word']
+  word: DraftToken['word'],
+  expanded?: string
 ): DraftSubtitleLine[] =>
-  lines.map((l) => (l.text.trim() === line.text.trim() ? { ...l, ...setLineToken(l, position, word) } : l));
+  lines.map((l) => (l.text.trim() === line.text.trim() ? { ...l, ...setLineToken(l, position, word, expanded) } : l));
 
 // The dictionary word to suggest among the ones spelled like `text`. A single
 // letter is the letter only if it's the whole line ("و" is mostly "and").

@@ -23,12 +23,10 @@ class TokenResponse(BaseModel):
     position: int # "position" will be renamed to "order"
     part_of_speech: Optional[str] = None
     word: WordResponse
-    # Farsi only - "مادر من" for "مادرم", when the root was reached by
-    # stripping a possessive suffix (see scripts/reels/lemmatizer.py).
-    # Display-only, not stored anywhere - merged directly into
-    # dialogues.sentences_json by scripts/reels/backfill_tokens.py, which
-    # does this service's tokenization offline (see
-    # ReelCreationService.create_with_dialogue's comment).
+    # The word's full form: "مادر من" for "مادرم". Written by the creator
+    # (dialogue_tokens.expanded; empty if they removed it), or found by
+    # scripts/reels/backfill_tokens.py when it strips a Farsi possessive
+    # suffix, and then stored only in dialogues.sentences_json.
     expanded: Optional[str] = None
     # A dictionary word with the same spelling, matched by the app when the
     # subtitles were saved. Kept only in dialogues.sentences_json, until

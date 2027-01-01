@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Dict, List, Optional
 from app.schemas.word import TokenResponse
 
 
@@ -29,6 +29,8 @@ class SentenceResponse(BaseModel):
     tokens: List[TokenResponse] = []
     # Words whose link the creator removed, so the editor doesn't suggest one
     unlinked_positions: List[int] = []
+    # Their full forms, by position
+    unlinked_expanded: Dict[int, str] = {}
 
     class Config:
         from_attributes = True

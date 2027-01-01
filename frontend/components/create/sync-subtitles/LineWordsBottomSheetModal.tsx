@@ -19,6 +19,8 @@ import { normalizeWord } from '@/utils/wordNormalizer';
 import type { DraftSubtitleLine, DraftToken } from '@/types/createReel';
 
 const MAX_RESULTS = 50;
+// Same limit as reels-service's MAX_EXPANDED_LENGTH
+const MAX_FULL_FORM_LENGTH = 100;
 
 // How far, or how fast, a swipe goes to the previous or next line
 const SWIPE_DISTANCE = 60;
@@ -35,11 +37,12 @@ interface LineWordsBottomSheetModalProps {
   languageName: string;
   isRightToLeft: boolean;
   isDark: boolean;
-  onChangeToken: (line: DraftSubtitleLine, position: number, word: DraftToken['word']) => void;
+  onChangeToken: (line: DraftSubtitleLine, position: number, word: DraftToken['word'], expanded?: string) => void;
 }
 
 // The words of one subtitle line and the dictionary word each links to. Tapping
-// a word opens a dictionary search in the same sheet, to link it to another.
+// a word opens a dictionary search in the same sheet, to link it to another. A
+// word can also get a full form ("برای من" for "برام"), with or without a link.
 // Swiping left or right goes to the next or previous line.
 export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsBottomSheetModalProps>(
   ({ lines, lineId, onChangeLine, languageCode, dictionary, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
@@ -49,6 +52,9 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     // The word being linked, or null while the line's words are listed
     const [position, setPosition] = useState<number | null>(null);
     const [search, setSearch] = useState('');
+    // The word whose full form is being written, and its text so far
+    const [fullFormPosition, setFullFormPosition] = useState<number | null>(null);
+    const [fullForm, setFullForm] = useState('');
     const { words, translationCode, findWords, isLoading, error, retry } = dictionary;
 
     const textColor = isDark ? { color: DARK_COLORS.text } : undefined;
@@ -103,6 +109,7 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
       setIsOpen(index >= 0);
       if (index < 0) {
         setPosition(null);
+        setFullFormPosition(null);
         setSlideFrom(null);
       }
     }, []);
@@ -112,11 +119,12 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
       if (!isOpen) return;
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
         if (position !== null) setPosition(null);
+        else if (fullFormPosition !== null) setFullFormPosition(null);
         else dismiss();
         return true;
       });
       return () => sub.remove();
-    }, [isOpen, position, dismiss]);
+    }, [isOpen, position, fullFormPosition, dismiss]);
 
     // Normalized once per dictionary, and only when a search is opened
     const isSearchOpen = position !== null;
@@ -154,6 +162,27 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
     const handleSelect = (word: DraftToken['word']) => {
       if (line && position !== null) onChangeToken(line, position, word);
       setPosition(null);
+    };
+
+    const fullFormToken = fullFormPosition !== null ? tokensByPosition.get(fullFormPosition) : null;
+    // Starts from the dictionary word, or else the word itself, so only the rest
+    // has to be typed. That alone says nothing new, so it can't be saved.
+    const getFullFormStart = (wordPosition: number) =>
+      tokensByPosition.get(wordPosition)?.word?.written_form ?? stripPunctuation(lineWords[wordPosition - 1] ?? '');
+    const canSaveFullForm =
+      fullFormPosition !== null && !!fullForm.trim() && fullForm.trim() !== getFullFormStart(fullFormPosition);
+
+    const handleOpenFullForm = (nextPosition: number) => {
+      setFullForm(tokensByPosition.get(nextPosition)?.expanded || getFullFormStart(nextPosition));
+      setFullFormPosition(nextPosition);
+      setSlideFrom(null);
+    };
+
+    const handleSaveFullForm = (text: string) => {
+      if (line && fullFormPosition !== null) {
+        onChangeToken(line, fullFormPosition, fullFormToken?.word ?? null, text);
+      }
+      setFullFormPosition(null);
     };
 
     const renderBackdrop = useCallback(
@@ -200,7 +229,46 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
         backgroundStyle={isDark ? { backgroundColor: DARK_COLORS.surface } : undefined}
         handleIndicatorStyle={isDark ? { backgroundColor: DARK_COLORS.border } : undefined}
       >
-        {position === null ? (
+        {fullFormPosition !== null ? (
+          <View style={styles.header}>
+            <View style={styles.searchTitleRow}>
+              <TouchableOpacity onPress={() => setFullFormPosition(null)} accessibilityLabel="Back to the words" hitSlop={10}>
+                <Ionicons name="chevron-back" size={24} color={isDark ? DARK_COLORS.text : '#333'} />
+              </TouchableOpacity>
+              <Text style={[styles.title, styles.searchTitle, textColor]} numberOfLines={1}>
+                Full form of {stripPunctuation(lineWords[fullFormPosition - 1] ?? '')}
+              </Text>
+              {!!fullFormToken?.expanded && (
+                <TouchableOpacity onPress={() => handleSaveFullForm('')} hitSlop={10}>
+                  <Text style={styles.removeText}>Remove</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            <BottomSheetTextInput
+              style={[
+                styles.searchInput,
+                isRightToLeft && styles.inputRtl,
+                isDark && { backgroundColor: DARK_COLORS.background, color: DARK_COLORS.text },
+              ]}
+              value={fullForm}
+              onChangeText={setFullForm}
+              maxLength={MAX_FULL_FORM_LENGTH}
+              autoFocus
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="done"
+              onSubmitEditing={() => canSaveFullForm && handleSaveFullForm(fullForm.trim())}
+            />
+            <Text style={[styles.subtitle, mutedColor]}>Viewers see it when they tap the word</Text>
+            <TouchableOpacity
+              style={[styles.doneButton, !canSaveFullForm && styles.disabled]}
+              onPress={() => handleSaveFullForm(fullForm.trim())}
+              disabled={!canSaveFullForm}
+            >
+              <Text style={styles.doneText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        ) : position === null ? (
           <GestureDetector gesture={swipe}>
             <View style={styles.fill} collapsable={false}>
               <Animated.View key={line?.localId} entering={slideIn} style={styles.fill}>
@@ -258,6 +326,19 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
                           </Text>
                           {!!translations && (
                             <Text style={[styles.meaning, mutedColor]} numberOfLines={1}>{translations}</Text>
+                          )}
+                          {/* Without the dictionary, a word may only seem to have no link */}
+                          {(!!linked || !!token?.expanded || (words.length > 0 && !!stripPunctuation(item))) && (
+                            <TouchableOpacity
+                              onPress={() => handleOpenFullForm(index + 1)}
+                              style={styles.fullFormButton}
+                              hitSlop={6}
+                              accessibilityLabel={token?.expanded ? `Full form: ${token.expanded}. Change it` : `Add the full form of ${item}`}
+                            >
+                              <Text style={token?.expanded ? [styles.fullForm, textColor] : styles.addFullForm}>
+                                {token?.expanded ? `= ${token.expanded}` : '+ Full form'}
+                              </Text>
+                            </TouchableOpacity>
                           )}
                         </View>
                         <Ionicons name={linked ? 'pencil' : 'add'} size={18} color={PRIMARY_COLOR} />
@@ -352,6 +433,12 @@ const styles = StyleSheet.create({
     color: '#333',
     backgroundColor: '#f2f2f2',
   },
+  inputRtl: { textAlign: 'right', writingDirection: 'rtl' },
+  doneButton: { marginTop: 12, padding: 12, borderRadius: 8, alignItems: 'center', backgroundColor: PRIMARY_COLOR },
+  doneText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  fullFormButton: { marginTop: 4 },
+  fullForm: { fontSize: 15, color: '#333' },
+  addFullForm: { fontSize: 13, color: PRIMARY_COLOR },
   removeText: { color: '#c0392b', fontWeight: '600' },
   row: {
     flexDirection: 'row',

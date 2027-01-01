@@ -10,6 +10,7 @@ MAX_DURATION_SECONDS = 90
 MAX_TITLE_LENGTH = 100
 MAX_LINE_TEXT_LENGTH = 500
 MAX_LINES = 200
+MAX_EXPANDED_LENGTH = 100
 
 
 class FileMeta(BaseModel):
@@ -57,6 +58,14 @@ class TokenIn(BaseModel):
 
     position: int = Field(ge=1)
     word_id: Optional[int] = None
+    # The word's full form ("برای من" for "برام"). Empty: removed by hand.
+    # None: not changed. Kept for a word without a link too, for when it gets one.
+    expanded: Optional[str] = Field(default=None, max_length=MAX_EXPANDED_LENGTH)
+
+    @field_validator("expanded")
+    @classmethod
+    def strip_expanded(cls, value: Optional[str]) -> Optional[str]:
+        return value.strip() if value is not None else None
 
 
 class SuggestedTokenIn(BaseModel):
