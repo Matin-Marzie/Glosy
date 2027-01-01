@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   View,
   Text,
   StyleSheet,
@@ -8,34 +10,77 @@ import {
   Dimensions,
   ScrollView,
 } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { FontAwesome } from '@expo/vector-icons';
-import { Word } from '../../../types/dialogue';
+import type { WordPopup } from '../../../types/dialogue';
+import { findWordTowards } from '@/utils/sentenceWords';
 import { useColorScheme } from '@/components/useColorScheme';
-import { DARK_COLORS } from '@/constants/App';
+import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
 import { useDictionaryContext } from '@/context/DictionaryContext';
 import { useVocabularyContext } from '@/context/VocabularyContext';
 import { VOCABULARY_ACTIONS } from '@/hooks/useVocabulary';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+// How far, or how fast, a swipe goes to the word on that side
+const SWIPE_DISTANCE = 50;
+const SWIPE_VELOCITY = 600;
+
 interface WordMeaningPopupProps {
-  word: Word | null;
-  // Farsi only - "مادر من" for "مادرم" - null when there's nothing to show.
-  expanded: string | null;
-  isVisible: boolean;
+  popup: WordPopup;
+  onChange: (popup: WordPopup) => void;
   onClose: () => void;
 }
 
-export const WordMeaningPopup = ({
-  word,
-  expanded,
-  isVisible,
-  onClose,
-}: WordMeaningPopupProps) => {
+// The meaning of a word of a subtitle line. Swiping, or the arrows, go to the
+// words next to it in the line.
+export const WordMeaningPopup = ({ popup, onChange, onClose }: WordMeaningPopupProps) => {
   const isDark = useColorScheme() === 'dark';
   const { getWordsByWrittenForm } = useDictionaryContext();
   const { userVocabulary, vocabularyDispatch } = useVocabularyContext();
-  if (!word || !isVisible) return null;
+  // The side the shown word came from; none for the one that was tapped
+  const [slideFrom, setSlideFrom] = useState<'left' | 'right' | null>(null);
+
+  // The word being added to the vocabulary, or removed from it
+  const [savingId, setSavingId] = useState<unknown>(null);
+
+  const { words, index, isRightToLeft } = popup;
+  const word = words[index].popup;
+  const lineHasLinks = words.some(({ popup: w }) => !!w && w.id !== null);
+  const lineHasFullForms = words.some(({ popup: w }) => !!w?.expanded);
+
+  const canGoTo = (side: 'left' | 'right') => findWordTowards(words, index, side, isRightToLeft) !== -1;
+  const goTo = (side: 'left' | 'right') => {
+    if (!canGoTo(side)) return;
+    setSlideFrom(side);
+    onChange({ ...popup, index: findWordTowards(words, index, side, isRightToLeft) });
+  };
+
+  // Sideways only: moving up or down scrolls the popup. Swiping left brings in
+  // the word on the right, and the other way round.
+  const swipe = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-15, 15])
+    .onEnd(({ translationX, velocityX }) => {
+      if (translationX < -SWIPE_DISTANCE || (translationX < 0 && velocityX < -SWIPE_VELOCITY)) goTo('right');
+      else if (translationX > SWIPE_DISTANCE || (translationX > 0 && velocityX > SWIPE_VELOCITY)) goTo('left');
+    });
+
+  const renderArrow = (side: 'left' | 'right') => (
+    <Pressable
+      onPress={() => goTo(side)}
+      disabled={!canGoTo(side)}
+      style={!canGoTo(side) && styles.disabled}
+      hitSlop={12}
+      accessibilityLabel={(side === 'right') !== isRightToLeft ? 'Next word' : 'Previous word'}
+    >
+      <FontAwesome name={side === 'left' ? 'chevron-left' : 'chevron-right'} size={16} color={isDark ? DARK_COLORS.textSecondary : '#666'} />
+    </Pressable>
+  );
+
+  if (!word) return null;
 
   // O(1) bucket lookup by written_form instead of scanning the whole
   // dictionary (the lookup normalizes written_form the same way the bucket
@@ -46,78 +91,143 @@ export const WordMeaningPopup = ({
   // dictionary.words comes from the Node API, where node-postgres returns
   // bigint columns as strings; word.id comes from reels-service (Python),
   // which serializes it as a JSON number - coerce both sides to compare.
-  const candidates = getWordsByWrittenForm(word.written_form);
+  // A word without a link (no id) isn't looked up: a dictionary word that's
+  // only spelled the same could have another meaning.
+  const candidates: any[] = word.id === null ? [] : getWordsByWrittenForm(word.written_form);
   const dictionaryEntry = candidates.length > 1
     ? candidates.find((entry: { id: unknown }) => String(entry.id) === String(word.id)) ?? candidates[0]
     : candidates[0];
-  const translation = dictionaryEntry?.translations?.join(', ') || '';
+  const translation = dictionaryEntry?.translations?.join(', ') || 'No translation available';
 
   // userVocabulary is keyed by the dictionary word's own id, not the reels
   // token's id (same id-source distinction as the translation lookup above)
   // - use the resolved dictionaryEntry, not word.id.
   const isInVocabulary = dictionaryEntry ? !!userVocabulary[dictionaryEntry.id] : false;
+  const isSaving = !!dictionaryEntry && savingId === dictionaryEntry.id;
+
+  const changeVocabulary = (type: string) => {
+    // The spinner comes first. The change renders every screen that uses the
+    // vocabulary, which can take a moment, so it waits two frames: by then the
+    // spinner is on the screen.
+    setSavingId(dictionaryEntry.id);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      vocabularyDispatch({ type, payload: { wordId: dictionaryEntry.id } });
+      setSavingId(null);
+    }));
+  };
+
   const handleToggleVocabulary = () => {
-    if (!dictionaryEntry) return;
-    vocabularyDispatch({
-      type: isInVocabulary ? VOCABULARY_ACTIONS.REMOVE : VOCABULARY_ACTIONS.ADD,
-      payload: { wordId: dictionaryEntry.id },
-    });
+    if (!isInVocabulary) {
+      changeVocabulary(VOCABULARY_ACTIONS.ADD);
+      return;
+    }
+    // Removing a word also loses its review progress
+    Alert.alert(
+      'Remove word?',
+      `Remove "${word.written_form}" from your vocabulary? Its progress will be lost.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: () => changeVocabulary(VOCABULARY_ACTIONS.REMOVE) },
+      ]
+    );
   };
 
   return (
-    <Modal
-      visible={isVisible && !!word}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.popupContainer, isDark && { backgroundColor: DARK_COLORS.surface }]} onPress={(e) => e.stopPropagation()}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            {/* Word header */}
-            <View style={styles.header}>
-              <View style={styles.wordSection}>
-                <Text style={[styles.wordText, isDark && { color: DARK_COLORS.text }]}>{word.written_form}</Text>
-                <Text style={[styles.translationText, isDark && { color: DARK_COLORS.text }]}>{translation}</Text>
-              </View>
-            </View>
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      {/* A modal is a window of its own on Android, where gestures need their own root */}
+      <GestureHandlerRootView style={styles.root}>
+        <Pressable style={styles.backdrop} onPress={onClose}>
+          <GestureDetector gesture={swipe}>
+            <Pressable style={[styles.popupContainer, isDark && { backgroundColor: DARK_COLORS.surface }]} onPress={(e) => e.stopPropagation()}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <Animated.View
+                  key={index}
+                  entering={slideFrom ? (slideFrom === 'right' ? FadeInRight : FadeInLeft).duration(200) : undefined}
+                >
+                  {/* Word header */}
+                  <View style={styles.header}>
+                    <View style={styles.wordSection}>
+                      <Text style={[styles.wordText, isDark && { color: DARK_COLORS.text }]}>{word.written_form}</Text>
+                      <Text style={[styles.translationText, isDark && { color: DARK_COLORS.text }]}>{translation}</Text>
+                    </View>
+                    {/* Add/remove vocabulary button - only for words of the dictionary */}
+                    {!!dictionaryEntry && (
+                      <Pressable
+                        onPress={handleToggleVocabulary}
+                        disabled={isSaving}
+                        hitSlop={12}
+                        accessibilityRole="button"
+                        accessibilityLabel={isInVocabulary ? 'Remove from Vocabulary' : 'Add to Vocabulary'}
+                      >
+                        {isSaving ? (
+                          <ActivityIndicator size={24} color={PRIMARY_COLOR} />
+                        ) : (
+                          <FontAwesome name={isInVocabulary ? 'check' : 'plus'} size={24} color={PRIMARY_COLOR} />
+                        )}
+                      </Pressable>
+                    )}
+                  </View>
 
-            {/* Level badge */}
-            <View style={[styles.levelBadge, isDark && { backgroundColor: '#312e81' }]}>
-              <Text style={[styles.levelText, isDark && { color: '#c7d2fe' }]}>{dictionaryEntry?.level}</Text>
-            </View>
+                  {/* Level badge. Like the full form, it keeps its space for the words
+                      without one if another word of the line has it, so the popup
+                      doesn't change height between words. */}
+                  {(!!dictionaryEntry?.level || lineHasLinks) && (
+                    <View style={[styles.levelBadge, isDark && { backgroundColor: '#312e81' }, !dictionaryEntry?.level && styles.invisible]}>
+                      <Text style={[styles.levelText, isDark && { color: '#c7d2fe' }]}>{dictionaryEntry?.level || ' '}</Text>
+                    </View>
+                  )}
 
-            {/* Expanded form (e.g. "مادر من" for "مادرم") - Farsi only, absent otherwise */}
-            {!!expanded && (
-              <View style={styles.expandedSection}>
-                <Text style={[styles.expandedLabel, isDark && { color: DARK_COLORS.textSecondary }]}>Full form</Text>
-                <Text style={[styles.expandedText, isDark && { color: DARK_COLORS.text }]}>{expanded}</Text>
-              </View>
-            )}
+                  {/* Full form (e.g. "مادر من" for "مادرم") */}
+                  {lineHasFullForms && (
+                    <View style={[styles.expandedSection, !word.expanded && styles.invisible]}>
+                      <Text style={[styles.expandedLabel, isDark && { color: DARK_COLORS.textSecondary }]}>Full form</Text>
+                      <Text style={[styles.expandedText, isDark && { color: DARK_COLORS.text }]}>{word.expanded || ' '}</Text>
+                    </View>
+                  )}
+                </Animated.View>
+              </ScrollView>
 
-            {/* Add/remove vocabulary button */}
-            <Pressable
-              style={[styles.addButton, isInVocabulary && styles.addButtonActive]}
-              onPress={handleToggleVocabulary}
-            >
-              <FontAwesome name={isInVocabulary ? 'bookmark' : 'bookmark-o'} size={18} color="#fff" />
-              <Text style={styles.addButtonText}>
-                {isInVocabulary ? 'Remove from Vocabulary' : 'Add to Vocabulary'}
-              </Text>
+              {words.length > 1 && (
+                <View style={styles.navigation}>
+                  {renderArrow('left')}
+                  {/* The line, with the shown word in color */}
+                  <Text
+                    style={[
+                      styles.sentence,
+                      { writingDirection: isRightToLeft ? 'rtl' : 'ltr' },
+                      isDark && { color: DARK_COLORS.textSecondary },
+                    ]}
+                  >
+                    {words.map(({ text }, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && ' '}
+                        <Text style={i === index && styles.shownWord}>{text}</Text>
+                      </React.Fragment>
+                    ))}
+                  </Text>
+                  {renderArrow('right')}
+                </View>
+              )}
             </Pressable>
-          </ScrollView>
-
-          {/* Close button - stays fixed above the scrollable content */}
-          <Pressable style={styles.closeButton} onPress={onClose}>
-            <FontAwesome name="times" size={24} color={isDark ? DARK_COLORS.textSecondary : '#666'} />
-          </Pressable>
+          </GestureDetector>
         </Pressable>
-      </Pressable>
+      </GestureHandlerRootView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  disabled: { opacity: 0.25 },
+  invisible: { opacity: 0 },
+  navigation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingTop: 4,
+  },
+  sentence: { flex: 1, fontSize: 16, lineHeight: 24, textAlign: 'center', color: '#666' },
+  shownWord: { color: PRIMARY_COLOR, fontWeight: '700' },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -137,13 +247,9 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-  scrollContent: {
-    // Room for the fixed close button in the top-right corner so it never
-    // overlaps the word title.
-    paddingRight: 28,
-  },
   header: {
     flexDirection: 'row',
+    gap: 12,
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     marginBottom: 12,
@@ -192,30 +298,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#374151',
     lineHeight: 24,
-  },
-  addButton: {
-    flexDirection: 'row',
-    backgroundColor: '#3b82f6',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  addButtonActive: {
-    backgroundColor: '#e74c3c',
-  },
-  addButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-    marginLeft: 8,
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    padding: 8,
   },
 });

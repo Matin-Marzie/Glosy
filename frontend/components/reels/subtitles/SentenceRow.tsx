@@ -6,7 +6,8 @@ import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSw
 import type { SharedValue } from 'react-native-reanimated';
 import { SwipeActionReveal, SwipeActionScale } from '@/components/SwipeActionScale';
 import { DARK_COLORS, PRIMARY_COLOR } from '@/constants/App';
-import type { Sentence, Token } from '../../../types/dialogue';
+import { getSentenceWords } from '@/utils/sentenceWords';
+import type { Sentence, WordPopup } from '../../../types/dialogue';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SWIPE_THRESHOLD = SCREEN_WIDTH / 2;
@@ -18,11 +19,11 @@ interface SentenceRowProps {
     isRightToLeft: boolean;
     isSaved: boolean;
     onPress: (sentence: Sentence) => void;
-    onTokenPress: (token: Token) => void;
+    onWordPress: (popup: WordPopup) => void;
     onSavePress: (sentence: Sentence) => void;
 }
 
-export function SentenceRow({ sentence, isCurrentLine, isDark, isRightToLeft, isSaved, onPress, onTokenPress, onSavePress }: SentenceRowProps) {
+export function SentenceRow({ sentence, isCurrentLine, isDark, isRightToLeft, isSaved, onPress, onWordPress, onSavePress }: SentenceRowProps) {
     // Always kept in logical (reading) order - reversing this array before
     // wrapping would reverse the WHOLE sentence into lines (last words
     // filling the first line), not just the word order within each line.
@@ -30,10 +31,7 @@ export function SentenceRow({ sentence, isCurrentLine, isDark, isRightToLeft, is
     // each line right-to-left; flex-wrap still assigns words to lines in
     // array order regardless of row vs row-reverse, so line 1 always gets
     // the sentence's first words.
-    const words = sentence.text
-        .trim()
-        .split(/\s+/)
-        .map((word, index) => ({ word, position: index + 1 }));
+    const words = getSentenceWords(sentence);
 
     const swipeableRef = useRef<SwipeableMethods>(null);
 
@@ -80,30 +78,28 @@ export function SentenceRow({ sentence, isCurrentLine, isDark, isRightToLeft, is
                     {/* Token buttons — not nested in Pressable to avoid touch conflicts */}
                     <View style={[styles.sentenceTextContainer, isRightToLeft && styles.sentenceTextContainerRtl]}>
                         <View style={[styles.tokensRow, isRightToLeft && styles.tokensRowRtl]}>
-                            {words.map(({ word, position }) => {
-                                const token = sentence.tokens?.find((t) => t.position === position);
-
-                                if (!token) {
+                            {words.map(({ text, popup }, index) => {
+                                if (!popup) {
                                     return (
                                         <Text
-                                            key={`${sentence.id}-${position}`}
+                                            key={`${sentence.id}-${index}`}
                                             style={[styles.sentenceText, isDark && { color: DARK_COLORS.text }, isRightToLeft && styles.textRtl]}
                                         >
-                                            {word}
+                                            {text}
                                         </Text>
                                     );
                                 }
 
                                 return (
                                     <Pressable
-                                        key={`${sentence.id}-${position}`}
+                                        key={`${sentence.id}-${index}`}
                                         style={styles.tokenButton}
                                         onPress={(event) => {
                                             event.stopPropagation();
-                                            onTokenPress(token);
+                                            onWordPress({ words, index, isRightToLeft });
                                         }}
                                     >
-                                        <Text style={[styles.tokenText, isDark && { color: DARK_COLORS.text }, isRightToLeft && styles.textRtl]}>{word}</Text>
+                                        <Text style={[styles.tokenText, isDark && { color: DARK_COLORS.text }, isRightToLeft && styles.textRtl]}>{text}</Text>
                                     </Pressable>
                                 );
                             })}

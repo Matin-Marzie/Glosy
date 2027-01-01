@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { SharedValue } from 'react-native-reanimated';
 import { withTiming } from 'react-native-reanimated';
 import { Dimensions } from 'react-native';
-import type { Sentence, Token } from '../../../types/dialogue';
+import type { Sentence } from '../../../types/dialogue';
 import { LANGUAGES_META } from '../../../constants/SupportedLanguages';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useSentenceContext } from '@/context/SentenceContext';
@@ -232,13 +232,6 @@ export const DialogueBottomSheetModal = forwardRef<BottomSheetModal, DialogueBot
         };
     }, []);
 
-    const handleTokenPress = useCallback(
-        (token: Token) => {
-            onWordPress(token.word, token.expanded);
-        },
-        [onWordPress]
-    );
-
     // Optimistic local-only save/unsave, synced later by useBackendSync -
     // same pattern as adding/removing a word from vocabulary. text/translation
     // are carried along for display only (not sent to the backend, which
@@ -269,11 +262,11 @@ export const DialogueBottomSheetModal = forwardRef<BottomSheetModal, DialogueBot
                 isRightToLeft={isRightToLeft}
                 isSaved={!!savedSentences[sentence.id]}
                 onPress={handleSentencePress}
-                onTokenPress={handleTokenPress}
+                onWordPress={onWordPress}
                 onSavePress={handleSaveSentence}
             />
         ),
-        [currentLineIndex, handleSentencePress, handleTokenPress, handleSaveSentence, savedSentences, isRightToLeft, isDark]
+        [currentLineIndex, handleSentencePress, onWordPress, handleSaveSentence, savedSentences, isRightToLeft, isDark]
     );
 
     // BottomSheetModal is always mounted (so the portal is ready before

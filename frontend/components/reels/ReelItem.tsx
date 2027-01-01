@@ -26,7 +26,7 @@ import { fetchReelDialogue } from '@/api/reels';
 import { useAuth } from '@/context/AuthContext';
 import { useProgress } from '@/context/ProgressContext';
 import { getNativeLanguageCode, resolveSentenceTranslation } from '@/utils/resolveReelTranslations';
-import type { Reel, Word, Dialogue } from '../../types/dialogue';
+import type { Reel, WordPopup, Dialogue } from '../../types/dialogue';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -71,8 +71,7 @@ export const ReelItem = React.memo(
         setDialogue(item.dialogue);
       }
     }, [item.dialogue]);
-    const [popupWord, setPopupWord] = useState<Word | null>(null);
-    const [popupExpanded, setPopupExpanded] = useState<string | null>(null);
+    const [wordPopup, setWordPopup] = useState<WordPopup | null>(null);
     const pauseIconOpacity = useSharedValue(0);
     const animatedPauseIconStyle = useAnimatedStyle(() => ({
       opacity: pauseIconOpacity.value,
@@ -247,11 +246,7 @@ export const ReelItem = React.memo(
     }, [dialogue, item.id, userProgress, sheetHeight]);
 
     const handleDialogueClose = useCallback(() => dialogueSheetRef.current?.dismiss(), []);
-    const handleWordPress = useCallback((word: Word, expanded: string | null) => {
-      setPopupWord(word);
-      setPopupExpanded(expanded);
-    }, []);
-    const handlePopupClose = useCallback(() => setPopupWord(null), []);
+    const handlePopupClose = useCallback(() => setWordPopup(null), []);
 
     // item.dialogue may be null/absent for reels fetched without dialogue
     // (see the lazy fetch above) - merge in whatever's been loaded since.
@@ -308,16 +303,13 @@ export const ReelItem = React.memo(
           reel={reelForDialogueSheet}
           isLoading={isDialogueLoading}
           player={player}
-          onWordPress={handleWordPress}
+          onWordPress={setWordPopup}
           sheetHeight={sheetHeight}
         />
 
-        <WordMeaningPopup
-          word={popupWord}
-          expanded={popupExpanded}
-          isVisible={!!popupWord}
-          onClose={handlePopupClose}
-        />
+        {wordPopup && (
+          <WordMeaningPopup popup={wordPopup} onChange={setWordPopup} onClose={handlePopupClose} />
+        )}
       </View>
     );
   }

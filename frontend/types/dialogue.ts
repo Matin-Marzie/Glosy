@@ -8,6 +8,29 @@ export interface Word {
   image_url: string | null;
 }
 
+// What the word popup shows: a dictionary word, or a word as it's written in the
+// subtitles, with no id, if it has no link
+export interface TappedWord {
+  id: number | null;
+  written_form: string;
+  // See Token.expanded
+  expanded: string | null;
+}
+
+// A word of a line as it's written, and what its popup shows: null for only
+// punctuation, like "-", which has no popup
+export interface SentenceWord {
+  text: string;
+  popup: TappedWord | null;
+}
+
+// The open word popup: the words of the line, and the one that's shown
+export interface WordPopup {
+  words: SentenceWord[];
+  index: number;
+  isRightToLeft: boolean;
+}
+
 export interface Token {
   id: number;
   position: number;
