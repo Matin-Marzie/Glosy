@@ -3523,7 +3523,7 @@ VALUES
 (203841, 'فَراهَم', 'adjective', NULL, NULL, 3, 'B1', NULL), -- provided / available (فراهم کردن = to provide)
 (203842, 'فَرماندار', 'noun', NULL, NULL, 3, 'B2', NULL), -- governor
 (203843, 'بازگَشت', 'noun', NULL, NULL, 3, 'B1', NULL), -- return
-(203844, 'دو‌شَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Monday
+(203844, 'دوشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Monday
 (203845, 'خِرَد', 'noun', NULL, NULL, 3, 'B2', NULL), -- wisdom / reason
 (203846, 'پایه', 'noun', NULL, NULL, 3, 'B1', NULL), -- base / foundation; grade
 (203847, 'تَوهین', 'noun', NULL, NULL, 3, 'B1', NULL), -- insult (توهین کردن = to insult)
@@ -3699,7 +3699,7 @@ VALUES
 (204018, 'پَنجه', 'noun', NULL, NULL, 3, 'A2', NULL), -- claw / paw; toes
 (204019, 'قاچاق', 'noun', NULL, NULL, 3, 'B1', NULL), -- smuggling
 (204020, 'اَدَب', 'noun', NULL, NULL, 3, 'B1', NULL), -- politeness / manners
-(204021, 'خُداِنگَهدار', 'interjection', NULL, NULL, 3, 'A2', NULL), -- goodbye (formal)
+(204021, 'خُدانِگَهدار', 'interjection', NULL, NULL, 3, 'A2', NULL), -- goodbye (formal)
 (204022, 'موزیک', 'noun', NULL, NULL, 3, 'A2', NULL), -- music (loanword, informal)
 (204023, 'اِفتِضاح', 'adjective', NULL, NULL, 3, 'C1', NULL), -- disaster / scandal
 (204024, 'دَستبَند', 'noun', NULL, NULL, 3, 'B1', NULL), -- handcuffs / bracelet
@@ -3865,7 +3865,7 @@ VALUES
 (204187, 'دائِم', 'adjective', NULL, NULL, 3, 'B1', NULL), -- constant / permanent
 (204188, 'مِصر', 'noun', NULL, NULL, 3, 'EX', NULL), -- Egypt (country name)
 (204189, 'عَکس‌العَمَل', 'noun', NULL, NULL, 3, 'C1', NULL), -- reaction
-(204190, 'چَهار‌شَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Wednesday
+(204190, 'چَهارشَنبه', 'noun', NULL, NULL, 3, 'A1', NULL), -- Wednesday
 (204191, 'سِپَر', 'noun', NULL, NULL, 3, 'B1', NULL), -- shield / bumper
 (204192, 'نَقض', 'noun', NULL, NULL, 3, 'B1', NULL), -- violation (نقض کردن = to violate)
 (204193, 'مُدرن', 'adjective', NULL, NULL, 3, 'A2', NULL), -- modern (loanword)
@@ -12505,7 +12505,7 @@ VALUES
 (214415, 'پامچال', 'noun', NULL, NULL, 3, 'B2', NULL), -- primrose
 (214416, 'تُرُب', 'noun', NULL, NULL, 3, 'B1', NULL), -- radish
 (214417, 'رَد شُدَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to pass, to cross
-(214418, 'اِنشالّله', 'interjection', NULL, NULL, 3, 'A2', NULL), -- God willing
+(214418, 'اِنشااَللّه', 'interjection', NULL, NULL, 3, 'A2', NULL), -- God willing
 (214419, 'کِی', 'adverb', NULL, NULL, 3, 'A1', NULL), -- when
 (214420, 'را', 'particle', NULL, NULL, 3, 'A1', NULL), -- marks the direct object
 (214421, 'قاطی کَردَن', 'verb', NULL, NULL, 3, 'B1', NULL), -- to mix up, to confuse
@@ -12541,4 +12541,25 @@ VALUES
 (214451, 'رو به راه', 'adjective', NULL, NULL, 3, 'B2', NULL), -- in order, going well
 (214452, 'دَوا', 'noun', NULL, NULL, 3, 'B1', NULL), -- medicine, remedy
 (214453, 'خامه', 'noun', NULL, NULL, 3, 'A2', NULL), -- cream
-(214454, 'قَلَمی', 'adjective', NULL, NULL, 3, 'C1', NULL); -- slender
+(214454, 'قَلَمی', 'adjective', NULL, NULL, 3, 'C1', NULL), -- slender
+(214455, 'توت', 'noun', NULL, NULL, 3, 'A2', NULL), -- mulberry
+(214456, 'گوجه‌سَبز', 'noun', NULL, NULL, 3, 'B1', NULL), -- green plum
+(214457, 'شُله‌زَرد', 'noun', NULL, NULL, 3, 'B2', NULL), -- saffron rice pudding
+(214458, 'زَرده', 'noun', NULL, NULL, 3, 'B1', NULL), -- egg yolk
+(214459, 'کوزه', 'noun', NULL, NULL, 3, 'B1', NULL), -- jug
+(214460, 'مِدادتَراش', 'noun', NULL, NULL, 3, 'A2', NULL), -- pencil sharpener
+(214461, 'نارِنج', 'noun', NULL, NULL, 3, 'B1', NULL), -- bitter orange
+(214462, 'عَقرَبه', 'noun', NULL, NULL, 3, 'B1', NULL), -- hand of a clock
+(214463, 'عابِررو', 'noun', NULL, NULL, 3, 'B1', NULL), -- crosswalk
+(214464, 'سَرنِوِشت', 'noun', NULL, NULL, 3, 'B1', NULL), -- destiny
+(214465, 'به سویِ', 'preposition', NULL, NULL, 3, 'B2', NULL), -- toward
+(214466, 'آدَمی', 'noun', NULL, NULL, 3, 'B2', NULL), -- human being
+(214467, 'عِزّ', 'noun', NULL, NULL, 3, 'C1', NULL), -- honor
+(214468, 'خُدایا', 'interjection', NULL, NULL, 3, 'A2', NULL), -- oh God
+(214469, 'یه عالَمه', 'adverb', NULL, NULL, 3, 'B1', NULL), -- loads of
+(214470, 'پیله', 'noun', NULL, NULL, 3, 'B2', NULL), -- cocoon
+(214471, 'یاد دادَن', 'verb', NULL, NULL, 3, 'A2', NULL), -- to teach
+(214472, 'قَد کِشیدَن', 'verb', NULL, NULL, 3, 'B2', NULL), -- to grow up
+(214473, 'قُربانَت', 'interjection', NULL, NULL, 3, 'B1', NULL), -- bless you (affectionate)
+(214474, 'هَستی', 'noun', NULL, NULL, 3, 'B2', NULL), -- existence
+(214475, 'هَمه‌کَس', 'pronoun', NULL, NULL, 3, 'A2', NULL); -- everyone
