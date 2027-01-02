@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Pressable, FlatList, ActivityIndicator } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, FlatList, ActivityIndicator, Keyboard } from 'react-native';
 import { PRIMARY_COLOR } from '@/constants/App';
 import type { DraftSubtitleLine } from '@/types/createReel';
 import { SubtitleReviewRow } from './SubtitleReviewRow';
@@ -59,6 +59,17 @@ export function SubtitleReviewPanel({
 }: SubtitleReviewPanelProps) {
   const listRef = useRef<FlatList<DraftSubtitleLine>>(null);
 
+  // On Android the keyboard shrinks the screen, which would push the buttons up
+  // above it. They are hidden instead, so the lines get that space.
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    const subs = [
+      Keyboard.addListener('keyboardDidShow', () => setIsKeyboardOpen(true)),
+      Keyboard.addListener('keyboardDidHide', () => setIsKeyboardOpen(false)),
+    ];
+    return () => subs.forEach((sub) => sub.remove());
+  }, []);
+
   // Keep the currently-playing line centered as the video advances. Rows
   // have variable height (multiline text, a variable number of
   // translations), so scrollToIndex can't rely on an exact getItemLayout -
@@ -106,7 +117,7 @@ export function SubtitleReviewPanel({
         onScrollToIndexFailed={handleScrollToIndexFailed}
       />
 
-      <View style={styles.row}>
+      <View style={[styles.row, isKeyboardOpen && styles.hidden]}>
         <Pressable style={styles.secondaryButton} onPress={onAddAnotherLine} disabled={isPublishing}>
           <Text style={styles.secondaryButtonText}>Add Another Line</Text>
         </Pressable>
@@ -148,5 +159,6 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: { color: PRIMARY_COLOR, fontWeight: 'bold' },
   row: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  hidden: { display: 'none' },
   publishingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });
