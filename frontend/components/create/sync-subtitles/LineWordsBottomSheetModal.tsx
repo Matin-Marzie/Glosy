@@ -26,6 +26,12 @@ const MAX_FULL_FORM_LENGTH = 100;
 const SWIPE_DISTANCE = 60;
 const SWIPE_VELOCITY = 600;
 
+// Leaves sideways swipes to the lines. Kept out of the component: a new array on
+// each render makes the sheet rebuild its drag gesture, and a list that appears
+// in that same render may then not scroll.
+const SHEET_ACTIVE_OFFSET_Y: [number, number] = [-10, 10];
+const SHEET_FAIL_OFFSET_X: [number, number] = [-15, 15];
+
 interface LineWordsBottomSheetModalProps {
   lines: DraftSubtitleLine[];
   // The line whose words are shown
@@ -47,7 +53,7 @@ interface LineWordsBottomSheetModalProps {
 export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsBottomSheetModalProps>(
   ({ lines, lineId, onChangeLine, languageCode, dictionary, languageName, isRightToLeft, isDark, onChangeToken }, ref) => {
     const insets = useSafeAreaInsets();
-    const snapPoints = useMemo(() => ['75%'], []);
+    const snapPoints = useMemo(() => ['75%', '100%'], []);
     const [isOpen, setIsOpen] = useState(false);
     // The word being linked, or null while the line's words are listed
     const [position, setPosition] = useState<number | null>(null);
@@ -217,13 +223,14 @@ export const LineWordsBottomSheetModal = forwardRef<BottomSheetModal, LineWordsB
         index={0}
         snapPoints={snapPoints}
         enableDynamicSizing={false}
+        // Keeps the full-height sheet below the status bar
+        topInset={insets.top}
         enablePanDownToClose
         keyboardBehavior={Platform.OS === 'ios' ? 'extend' : 'interactive'}
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
-        // Leaves sideways swipes to the lines
-        activeOffsetY={[-10, 10]}
-        failOffsetX={[-15, 15]}
+        activeOffsetY={SHEET_ACTIVE_OFFSET_Y}
+        failOffsetX={SHEET_FAIL_OFFSET_X}
         onChange={handleSheetChange}
         backdropComponent={renderBackdrop}
         backgroundStyle={isDark ? { backgroundColor: DARK_COLORS.surface } : undefined}
